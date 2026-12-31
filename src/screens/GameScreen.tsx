@@ -12,6 +12,7 @@ import {
 } from '../game/audio/WebSoundEngine';
 import { FlatEarthSatire } from '../game/engine/FlatEarthSatire';
 import { GameCombatSystemsObserver } from './gameObserverTypes';
+import { useGameKeyboard } from './useGameKeyboard';
 import { GameEngine } from '../game/engine/GameEngine';
 import { GameStateManager } from '../game/engine/GameStateManager';
 import { buildLevel, findNextLevelId } from '../game/engine/LevelFactory';
@@ -57,26 +58,50 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const viewportWidthRef = useRef(860);
   const engineRef = useRef<GameEngine | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const bossRushTimerRef = useRef<number | null>(null);
   const handledEndRef = useRef(false);
   const lastMusicSigRef = useRef('');
+  const onSelectLevelRef = useRef(onSelectLevel);
+  const initializedKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    onSelectLevelRef.current = onSelectLevel;
+  }, [onSelectLevel]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      if (bossRushTimerRef.current) window.clearTimeout(bossRushTimerRef.current);
+    };
+  }, []);
 
   const showToast = useCallback((title: string, body: string, accent: string) => {
-    setLiveToast({ title, body, accent });
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setLiveToast(null), 2800);
+    try {
+      setLiveToast({ title, body, accent });
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => setLiveToast(null), 2800);
+    } catch {
+      // Never let toast errors disrupt active gameplay
+    }
   }, []);
 
   const syncAchievements = useCallback(
     (inRunSaved = 0) => {
-      const { newlyUnlocked } = evaluateAchievements(repo.getCurrentProgress(), inRunSaved);
-      if (newlyUnlocked.length > 0) {
-        repo.unlockAchievements(newlyUnlocked.map((a) => a.id));
-        const first = newlyUnlocked[0];
-        showToast(
-          GameLocale.tr('ÚSPĚCH ODEMČEN!', 'ACHIEVEMENT UNLOCKED!'),
-          GameLocale.isEnglish ? first.titleEn : first.title,
-          '#FFD600'
-        );
+      try {
+        const { newlyUnlocked } = evaluateAchievements(repo.getCurrentProgress(), inRunSaved);
+        if (newlyUnlocked.length > 0) {
+          repo.unlockAchievements(newlyUnlocked.map((a) => a.id));
+          const first = newlyUnlocked[0];
+          if (first) {
+            showToast(
+              GameLocale.tr('ÚSPĚCH ODEMČEN!', 'ACHIEVEMENT UNLOCKED!'),
+              GameLocale.isEnglish ? first.titleEn : first.title,
+              '#FFD600'
+            );
+          }
+        }
+      } catch {
+        // Guard against achievement evaluation or storage errors crashing the run
       }
     },
     [repo, showToast]
@@ -113,21 +138,25 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         },
         onComboUp: () => sound.playSoundEvent(GameSoundEvent.COMBO_UP),
         onCollectiblePicked: (id, kind) => {
-          sound.playSoundEvent(GameSoundEvent.COLLECTIBLE);
-          haptics.vibrateCollectible();
-          const { newlyUnlockedSkins } = repo.recordAchievementActivity({
-            collectedItemId: id,
-            collectedKindName: kind,
-          });
-          if (newlyUnlockedSkins.length > 0) {
-            const spec = getSkinSpec(newlyUnlockedSkins[0]);
-            showToast(
-              GameLocale.tr('NOVÝ SKIN ODEMČEN!', 'NEW SKIN UNLOCKED!'),
-              GameLocale.isEnglish ? spec.titleEn : spec.titleCz,
-              '#D2A8FF'
-            );
+          try {
+            sound.playSoundEvent(GameSoundEvent.COLLECTIBLE);
+            haptics.vibrateCollectible();
+            const { newlyUnlockedSkins } = repo.recordAchievementActivity({
+              collectedItemId: id,
+              collectedKindName: kind,
+            });
+            if (newlyUnlockedSkins.length > 0) {
+              const spec = getSkinSpec(newlyUnlockedSkins[0]);
+              showToast(
+                GameLocale.tr('NOVÝ SKIN ODEMČEN!', 'NEW SKIN UNLOCKED!'),
+                GameLocale.isEnglish ? spec.titleEn : spec.titleCz,
+                '#D2A8FF'
+              );
+            }
+            syncAchievements(engineRef.current?.snapshot().convertedCount ?? 0);
+          } catch {
+            // Never let collectible card/persistence errors reset or crash gameplay
           }
-          syncAchievements(engineRef.current?.snapshot().convertedCount ?? 0);
         },
         onPlayerHurt: () => {
           sound.playSoundEvent(GameSoundEvent.HURT);
@@ -179,8 +208,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 `${res.session.currentIndex + 1}/${res.session.bossQueue.length}`,
                 '#FFD600'
               );
-              window.setTimeout(() => {
-                onSelectLevel(res.session.bossQueue[res.session.currentIndex]);
+              if (bossRushTimerRef.current) window.clearTimeout(bossRushTimerRef.current);
+              bossRushTimerRef.current = window.setTimeout(() => {
+                onSelectLevelRef.current(res.session.bossQueue[res.session.currentIndex]);
                 setRunSeed((n) => n + 1);
               }, 900);
               return;
@@ -229,12 +259,18 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       lastMusicSigRef.current = '';
       return engine;
     },
-    [sound, haptics, repo, showToast, syncAchievements, stateManager, onSelectLevel]
+    [sound, haptics, repo, showToast, syncAchievements, stateManager]
   );
 
-  const [snapshot, setSnapshot] = useState<GameSnapshot>(() => createEngineForLevel(levelId).snapshot());
+  const [snapshot, setSnapshot] = useState<GameSnapshot>(() => {
+    initializedKeyRef.current = `${levelId}:${runSeed}`;
+    return createEngineForLevel(levelId).snapshot();
+  });
 
   useEffect(() => {
+    const key = `${levelId}:${runSeed}`;
+    if (initializedKeyRef.current === key && engineRef.current) return;
+    initializedKeyRef.current = key;
     const engine = createEngineForLevel(levelId);
     setSnapshot(engine.snapshot());
   }, [levelId, runSeed, createEngineForLevel]);
@@ -275,47 +311,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     return () => window.cancelAnimationFrame(rafId);
   }, [sound]);
 
-  // Keyboard controls
-  useEffect(() => {
-    const pressed = new Set<string>();
-    const syncMove = () => {
-      const left = pressed.has('ArrowLeft') || pressed.has('KeyA');
-      const right = pressed.has('ArrowRight') || pressed.has('KeyD');
-      engineRef.current?.dispatchMove(left && !right ? -1 : right && !left ? 1 : 0);
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space'].includes(e.code)) {
-        e.preventDefault();
-      }
-      pressed.add(e.code);
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowRight' || e.code === 'KeyD') {
-        syncMove();
-      } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-        engineRef.current?.dispatchJump(true);
-      } else if (e.code === 'KeyF' || e.code === 'Enter' || e.code === 'KeyX' || e.code === 'KeyJ') {
-        engineRef.current?.dispatchSlap();
-      } else if (e.code === 'KeyP' || e.code === 'Escape') {
-        engineRef.current?.togglePause();
-      }
-    };
-
-    const onKeyUp = (e: KeyboardEvent) => {
-      pressed.delete(e.code);
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowRight' || e.code === 'KeyD') {
-        syncMove();
-      } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-        engineRef.current?.dispatchJump(false);
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-    };
-  }, []);
+  useGameKeyboard(engineRef);
 
   const handleToggleMute = () => {
     const nextMuted = !muted;

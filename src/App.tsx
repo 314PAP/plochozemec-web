@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorBoundary, RotatePhoneOverlay } from './components/ArcadeUiComponents';
 import { LocalProgressRepository } from './data/LocalProgressRepository';
 import {
@@ -34,12 +34,22 @@ export const App: React.FC = () => {
 
   const isEnglish = save.languageCode === 'en';
 
-  const syncViewFromManager = () => {
+  const syncViewFromManager = useCallback(() => {
     const m = stateManagerRef.current;
     setViewState(m.state);
     setActiveSubMenu(m.activeSubMenu);
     setSelectedLevelId(m.selectedLevelId);
-  };
+  }, []);
+
+  const handleOpenLeaderboard = useCallback(() => {
+    stateManagerRef.current.openMenuSection(SubMenuTab.LEADERBOARD);
+    syncViewFromManager();
+  }, [syncViewFromManager]);
+
+  const handleBackToMap = useCallback(() => {
+    stateManagerRef.current.openWorldMap();
+    syncViewFromManager();
+  }, [syncViewFromManager]);
 
   useEffect(() => {
     const unsub = repo.subscribe((next) => setSave(next));
@@ -119,17 +129,9 @@ export const App: React.FC = () => {
         sound={sound}
         haptics={haptics}
         stateManager={stateManagerRef.current}
-        onSelectLevel={(id) => {
-          setSelectedLevelId(id);
-        }}
-        onOpenLeaderboard={() => {
-          stateManagerRef.current.openMenuSection(SubMenuTab.LEADERBOARD);
-          syncViewFromManager();
-        }}
-        onBackToMap={() => {
-          stateManagerRef.current.openWorldMap();
-          syncViewFromManager();
-        }}
+        onSelectLevel={setSelectedLevelId}
+        onOpenLeaderboard={handleOpenLeaderboard}
+        onBackToMap={handleBackToMap}
       />
     );
   } else if (viewState === GameState.WORLD_MAP) {
