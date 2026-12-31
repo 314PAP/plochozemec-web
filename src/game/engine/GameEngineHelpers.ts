@@ -122,11 +122,13 @@ export function runSignposts(host: EngineHelperHost): void {
       ) {
         host.shownSignpostIds.add(sign.id);
         sign.triggered = true;
+        const sTitle = getLocalizedSignTitle(sign);
+        const sBody = getLocalizedSignMessage(sign);
         host.bannerMessage = {
-          title: getLocalizedSignTitle(sign),
-          body: getLocalizedSignMessage(sign),
+          title: sTitle,
+          body: sBody,
           accentHex: 0xff4cc9f0,
-          remainingSeconds: 4.5,
+          remainingSeconds: Math.max(4.5, 3.5 + (sTitle.length + sBody.length) * 0.07),
         };
       }
     }

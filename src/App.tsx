@@ -205,6 +205,7 @@ export const App: React.FC = () => {
           onPreviewSfx={() => sound.playSoundEvent(GameSoundEvent.COLLECTIBLE)}
           onUpdateHaptics={(en) => repo.updateHapticsEnabled(en)}
           onUpdateLanguage={(code) => repo.updateLanguage(code)}
+          onUpdateReadingSpeed={(speed) => repo.updateReadingSpeed(speed)}
           onExportJson={() => repo.exportToJsonString()}
           onResetProgress={() => repo.resetProgress()}
           onSwitchProfile={() => {

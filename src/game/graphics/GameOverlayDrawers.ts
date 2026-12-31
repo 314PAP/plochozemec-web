@@ -109,12 +109,12 @@ export function drawFloatingBubbles(
     const sy = bubble.y * scale;
     if (sx < -160 || sx > viewWidth + 160) continue;
 
-    const fadeAlpha = Math.max(0.12, Math.min(1, bubble.remainingSeconds / 0.35));
-    const lines = formatBubbleTextTwoLines(bubble.text, 24);
-    const lineHeight = 17;
-    const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), 62);
-    const padX = 14;
-    const padY = 8;
+    const fadeAlpha = Math.max(0.08, Math.min(1, bubble.remainingSeconds / 0.55));
+    const lines = formatBubbleTextTwoLines(bubble.text, 28);
+    const lineHeight = 18;
+    const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), 68);
+    const padX = 15;
+    const padY = 9;
     const bw = textW + padX * 2;
     const bh = lines.length * lineHeight + padY * 2;
     const tailH = 8;

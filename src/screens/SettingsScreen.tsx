@@ -15,7 +15,8 @@ import {
   RetroArcadeBackdrop,
 } from '../components/ArcadeUiComponents';
 import { strings } from '../i18n/locale';
-import { GameProgressSave } from '../types/game';
+import { getReadingSpeedLabel, READING_SPEED_OPTIONS } from '../game/engine/subtitleTiming';
+import { GameProgressSave, ReadingSpeed } from '../types/game';
 
 export interface SettingsScreenProps {
   save: GameProgressSave;
@@ -26,6 +27,7 @@ export interface SettingsScreenProps {
   onPreviewSfx: () => void;
   onUpdateHaptics: (enabled: boolean) => void;
   onUpdateLanguage: (code: 'cs' | 'en') => void;
+  onUpdateReadingSpeed: (speed: ReadingSpeed) => void;
   onExportJson: () => string;
   onResetProgress: () => void;
   onSwitchProfile: () => void;
@@ -41,6 +43,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onPreviewSfx,
   onUpdateHaptics,
   onUpdateLanguage,
+  onUpdateReadingSpeed,
   onExportJson,
   onResetProgress,
   onSwitchProfile,
@@ -166,6 +169,35 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   >
                     ENGLISH
                   </button>
+                </div>
+
+                <div className="mt-3.5 border-t border-[#2B4466] pt-3">
+                  <div
+                    className="font-body font-bold text-[#FFE875]"
+                    style={{ fontSize: 'clamp(0.88rem, 1.45vw, 1.04rem)' }}
+                  >
+                    {isEnglish ? 'Subtitle reading speed' : 'Rychlost titulků'}
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    {READING_SPEED_OPTIONS.map((opt) => {
+                      const active = (save.readingSpeed ?? 'normal') === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => onUpdateReadingSpeed(opt)}
+                          className={`btn-press cursor-pointer rounded-xl border-2 py-1.5 font-body font-bold ${
+                            active
+                              ? 'border-[#FFD600] bg-[#FFD600]/22 text-[#FFE875]'
+                              : 'border-[#35547A] bg-[#16263A] text-[#D8ECFF]'
+                          }`}
+                          style={{ fontSize: 'clamp(0.82rem, 1.35vw, 0.96rem)' }}
+                        >
+                          {getReadingSpeedLabel(opt, isEnglish)}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>

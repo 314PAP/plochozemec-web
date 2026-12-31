@@ -21,6 +21,7 @@ import {
   computeBossRushBonusScore,
   computeLevelsCleared,
 } from './AchievementEvaluator';
+import { sanitizeReadingSpeed } from '../game/engine/subtitleTiming';
 
 export const PROGRESS_STORAGE_KEY = 'plochozemec_progress_v1';
 export const LEADERBOARD_STORAGE_KEY = 'plochozemec_leaderboard_v1';
@@ -53,6 +54,7 @@ export function createDefaultProgressSave(): GameProgressSave {
     bossRushBestBossCount: 0,
     bossRushUnlockedRewards: [],
     languageCode: 'cs',
+    readingSpeed: 'normal',
   };
 }
 
@@ -148,6 +150,7 @@ export function sanitizeSave(raw: Partial<GameProgressSave> | null | undefined):
       ? Array.from(new Set(raw.bossRushUnlockedRewards.filter((x): x is string => typeof x === 'string' && x.trim().length > 0)))
       : [],
     languageCode: raw.languageCode === 'en' ? 'en' : 'cs',
+    readingSpeed: sanitizeReadingSpeed(raw.readingSpeed),
   };
 }
 

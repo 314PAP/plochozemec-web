@@ -8,20 +8,19 @@ import {
   strings,
 } from '../i18n/locale';
 import { GameSnapshot } from '../types/game';
-
-function argbToHex(argb: number): string {
-  const r = (argb >>> 16) & 0xff;
-  const g = (argb >>> 8) & 0xff;
-  const b = argb & 0xff;
-  return `rgb(${r},${g},${b})`;
-}
+import type { SubtitleQueueItem } from '../screens/useSubtitleQueue';
+import { SubtitleQueueOverlay } from './SubtitleQueueOverlay';
 
 export interface GameHudBarProps {
   snapshot: GameSnapshot;
   muted: boolean;
   onToggleMute: () => void;
   onTogglePause: () => void;
-  liveToast: { title: string; body: string; accent: string } | null;
+  subtitleItem: SubtitleQueueItem | null;
+  subtitleVisible: boolean;
+  subtitleQueuedCount: number;
+  subtitleActiveKey: number;
+  onDismissSubtitle: () => void;
 }
 
 export const GameHudBar: React.FC<GameHudBarProps> = ({
@@ -29,7 +28,11 @@ export const GameHudBar: React.FC<GameHudBarProps> = ({
   muted,
   onToggleMute,
   onTogglePause,
-  liveToast,
+  subtitleItem,
+  subtitleVisible,
+  subtitleQueuedCount,
+  subtitleActiveKey,
+  onDismissSubtitle,
 }) => {
   const s = strings();
   const hasBoss = snapshot.activeBossHp !== null && snapshot.activeBossMaxHp !== null;
@@ -239,53 +242,14 @@ export const GameHudBar: React.FC<GameHudBarProps> = ({
         </div>
       )}
 
-      {/* High-readability banners & toasts */}
-      {(liveToast || (snapshot.activeBannerTitle && snapshot.bannerRemainingSeconds > 0)) && (
-        <div className="mx-auto mt-1 max-w-[min(92vw,42rem)]">
-          {liveToast ? (
-            <div
-              className="rounded-xl border-2 bg-[#0B1726]/94 px-4 py-2 text-center shadow-xl"
-              style={{ borderColor: liveToast.accent }}
-            >
-              <div
-                className="font-arcade"
-                style={{ color: liveToast.accent, fontSize: 'clamp(0.82rem, 1.9vh, 1.05rem)' }}
-              >
-                {liveToast.title}
-              </div>
-              <div
-                className="mt-0.5 font-body font-semibold text-[#F4F8FF]"
-                style={{ fontSize: 'clamp(0.86rem, 1.9vh, 1.06rem)' }}
-              >
-                {liveToast.body}
-              </div>
-            </div>
-          ) : (
-            <div
-              className="rounded-xl border-2 bg-[#0B1726]/90 px-4 py-2 text-center shadow-lg backdrop-blur-sm"
-              style={{ borderColor: argbToHex(snapshot.activeBannerAccentHex) }}
-            >
-              <div
-                className="font-arcade"
-                style={{
-                  color: argbToHex(snapshot.activeBannerAccentHex),
-                  fontSize: 'clamp(0.8rem, 1.85vh, 1.02rem)',
-                }}
-              >
-                {snapshot.activeBannerTitle}
-              </div>
-              {snapshot.activeBannerBody && (
-                <div
-                  className="mt-0.5 font-body font-medium leading-snug text-[#E6F2FF]"
-                  style={{ fontSize: 'clamp(0.84rem, 1.85vh, 1.04rem)' }}
-                >
-                  {snapshot.activeBannerBody}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+      {/* FIFO readable subtitle queue with smooth fade & tap-to-dismiss */}
+      <SubtitleQueueOverlay
+        item={subtitleItem}
+        visible={subtitleVisible}
+        queuedCount={subtitleQueuedCount}
+        activeKey={subtitleActiveKey}
+        onDismiss={onDismissSubtitle}
+      />
     </div>
   );
 };

@@ -209,6 +209,8 @@ export interface LevelRecord {
   globersSavedInBest: number;
 }
 
+export type ReadingSpeed = 'slow' | 'normal' | 'fast';
+
 export interface GameProgressSave {
   schemaVersion: number;
   playerName: string;
@@ -230,6 +232,7 @@ export interface GameProgressSave {
   bossRushBestBossCount: number;
   bossRushUnlockedRewards: string[];
   languageCode: string;
+  readingSpeed: ReadingSpeed;
 }
 
 export interface LeaderboardEntry {

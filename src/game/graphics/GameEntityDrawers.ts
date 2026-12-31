@@ -1,5 +1,6 @@
 import { CollectibleKind, EnemyKind, GameSnapshot, isEnemyBoss, ProjectileKind, SpecialAbilityType } from "../../types/game";
 import { getCollectibleSprite, getEnemySprite, getSavedFlatEartherSprite } from "./PixelArtSprites";
+import { drawEnemyPersonalityOverlay } from "./characterExpressiveness";
 
 export function drawCollectibles(
   ctx: CanvasRenderingContext2D,
@@ -212,9 +213,15 @@ export function drawEnemies(
     const sprite = enemy.convertedToFlatEarther
       ? getSavedFlatEartherSprite()
       : getEnemySprite(enemy.kind);
+    const breathPhase = Math.sin(snapshot.elapsedSeconds * (enemy.convertedToFlatEarther ? 3.2 : 5.5) + enemy.x * 0.08);
+    const squashY = 1 + breathPhase * 0.045;
+    const squashX = 1 - breathPhase * 0.035;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.globalAlpha = enemy.hurtFlashTimer > 0 ? 0.52 : 1.0;
+    ctx.globalAlpha = enemy.hurtFlashTimer > 0 ? 0.58 : 1.0;
+    ctx.translate(cx, sy + sh);
+    ctx.scale(squashX, squashY);
+    ctx.translate(-cx, -(sy + sh));
     if (!enemy.facingRight && !enemy.convertedToFlatEarther) {
       ctx.translate(cx, 0);
       ctx.scale(-1, 1);
@@ -222,6 +229,9 @@ export function drawEnemies(
     }
     ctx.drawImage(sprite, sx, sy, sw, sh);
     ctx.restore();
+
+    const playerScreenX = (snapshot.player.x + snapshot.player.width * 0.5 - camX) * scale;
+    drawEnemyPersonalityOverlay(ctx, enemy, sx, sy, sw, sh, scale, snapshot.elapsedSeconds, playerScreenX);
 
     if (!enemy.convertedToFlatEarther && enemy.maxHp > 1 && enemy.hp < enemy.maxHp) {
       const barW = Math.max(32, sw * 0.95);

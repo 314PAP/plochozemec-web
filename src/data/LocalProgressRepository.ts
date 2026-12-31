@@ -1,5 +1,6 @@
 import { BOSS_RUSH_REWARD_TIERS, DOMINIK_SKINS, GameLocale, getSkinSpec, isSkinUnlocked } from "../i18n/locale";
-import { AuthUser, BossRushRecord, BossRushRewardTier, DominikSkin, GameProgressSave, LeaderboardEntry, LevelRecord } from "../types/game";
+import { AuthUser, BossRushRecord, BossRushRewardTier, DominikSkin, GameProgressSave, LeaderboardEntry, LevelRecord, ReadingSpeed } from "../types/game";
+import { sanitizeReadingSpeed } from "../game/engine/subtitleTiming";
 import { computeBossesDefeated, computeLevelsCleared } from "./AchievementEvaluator";
 import { BOSSRUSH_STORAGE_KEY, LEADERBOARD_STORAGE_KEY, PROGRESS_STORAGE_KEY, AUTH_STORAGE_KEY, computeTotalScore, createDefaultProgressSave, sanitizeSave, sanitizeVolume, unlockNextStages } from "./progressHelpers";
 export { createDefaultProgressSave, computeTotalScore, computeBestRecordScore, extractUnlockedBossIds } from "./progressHelpers";
@@ -238,6 +239,10 @@ export class LocalProgressRepository {
     const safeCode = languageCode === 'en' ? 'en' : 'cs';
     GameLocale.setLanguageCode(safeCode);
     return this.commit({ ...this.currentSave, languageCode: safeCode });
+  }
+
+  updateReadingSpeed(speed: ReadingSpeed): GameProgressSave {
+    return this.commit({ ...this.currentSave, readingSpeed: sanitizeReadingSpeed(speed) });
   }
 
   recordBossRushCompletion(

@@ -23,6 +23,7 @@ import {
 } from '../../i18n/locale';
 import { FlatEarthSatire } from './FlatEarthSatire';
 import { DominikQuips } from './dominikQuips';
+import { computeBubbleDurationSeconds } from './subtitleTiming';
 import { overlapsRect } from './FloorCollisionDetector';
 import {
   emitCollectibleBurst,
@@ -350,12 +351,13 @@ export function convertEnemyToFlatEarther(ctx: GameSimulationContext, enemy: Ene
       accentColorArgb: ctx.comboCount >= 4 ? 0xffff2a85 : 0xffffd600,
     });
     if (ctx.comboCount % 3 === 0) {
+      const q = DominikQuips.combo(ctx.score + ctx.comboCount);
       ctx.bubbles.push({
         id: `dquip_${enemy.id}_${ctx.elapsedSeconds}`,
         x: ctx.player.x + ctx.player.width * 0.5,
         y: ctx.player.y - 16,
-        text: DominikQuips.combo(ctx.score + ctx.comboCount),
-        remainingSeconds: 2.2,
+        text: q,
+        remainingSeconds: computeBubbleDurationSeconds(q, 'normal'),
         accentColorArgb: 0xff00e5ff,
       });
     }
@@ -388,7 +390,7 @@ export function convertEnemyToFlatEarther(ctx: GameSimulationContext, enemy: Ene
     y: enemy.y - 12,
     text: quote,
     accentColorArgb: 0xff39e75f,
-    remainingSeconds: 2.8,
+    remainingSeconds: computeBubbleDurationSeconds(quote, 'normal'),
   });
 
   emitGlobeShatter(enemy.x + enemy.width * 0.5, enemy.y + 12, enemy.kind, isBoss, ctx.particles);

@@ -261,16 +261,23 @@ export function drawPlatforms(
           }
         }
 
+        ctx.fillStyle = rgba(topStrip, 0.2);
+        ctx.fillRect(sx, sy - 3 * scale, sw, 4 * scale);
+
         ctx.fillStyle = topStrip;
-        ctx.fillRect(sx, sy, sw, 7.5 * scale);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-        ctx.fillRect(sx, sy, sw, 2.2 * scale);
+        roundRectPath(ctx, sx, sy, sw, 8 * scale, 2.5 * scale);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.fillRect(sx + 2, sy + 0.5, Math.max(2, sw - 4), 2.4 * scale);
         ctx.fillStyle = rgba(topStrip, 0.85);
         const tuftStep = Math.max(10, 18 * scale);
         for (let tuftX = sx + 4 * scale; tuftX < sx + sw - 8 * scale; tuftX += tuftStep) {
-          ctx.fillRect(tuftX, sy + 7 * scale, 5 * scale, 3 * scale);
+          ctx.fillRect(tuftX, sy + 7.5 * scale, 5 * scale, 3 * scale);
         }
-        ctx.fillStyle = 'rgba(6, 11, 18, 0.34)';
+        ctx.strokeStyle = 'rgba(148, 197, 255, 0.16)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(sx, sy, sw, sh);
+        ctx.fillStyle = 'rgba(6, 11, 18, 0.36)';
         ctx.fillRect(sx, sy + sh - 2.5 * scale, sw, 2.5 * scale);
         break;
       }

@@ -8,6 +8,7 @@ import {
 } from '../i18n/locale';
 import { GameSnapshot } from '../types/game';
 import { ArcadeStarsRow } from './ArcadeUiComponents';
+import { VictoryConfettiOverlay } from './VictoryConfettiOverlay';
 
 export interface PauseModalProps {
   musicVolume: number;
@@ -36,8 +37,8 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   const isMuted = !musicEnabled && !sfxEnabled;
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#060B13]/80 p-3 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border-2 border-[#00E5FF] bg-[#0D1B2A]/96 p-5 text-center shadow-[0_0_32px_rgba(0,229,255,0.28)]">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#060B13]/80 p-3 backdrop-blur-md">
+      <div className="glass-panel screen-enter w-full max-w-md rounded-3xl border-2 border-[#00E5FF] p-5 text-center shadow-[0_0_32px_rgba(0,229,255,0.28)]">
         <h2
           className="font-arcade text-[#5CEEFF]"
           style={{ fontSize: 'clamp(1.1rem, 2.8vw, 1.45rem)' }}
@@ -179,9 +180,10 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
   const fullHpOk = snapshot.player.hp >= 3;
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#060B13]/84 p-3 backdrop-blur-sm">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#060B13]/82 p-3 backdrop-blur-md">
+      {isWin && <VictoryConfettiOverlay />}
       <div
-        className="w-full max-w-lg rounded-2xl border-2 bg-[#0D1B2A]/97 p-5 text-center shadow-2xl"
+        className="glass-panel screen-enter relative z-30 w-full max-w-lg rounded-3xl border-2 p-5 text-center shadow-2xl"
         style={{ borderColor: accent }}
       >
         <div className="flex flex-wrap items-center justify-center gap-2">

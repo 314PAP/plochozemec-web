@@ -117,28 +117,50 @@ export const DailyFactTickerCard: React.FC<{ isEnglish: boolean; className?: str
 }) => {
   const facts = FlatEarthSatire.currentDailyFacts(isEnglish);
   const [index, setIndex] = useState(() => Math.floor(Math.random() * Math.max(1, facts.length)));
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setIndex((prev) => (prev + 1) % Math.max(1, facts.length));
-    }, 8500);
-    return () => window.clearInterval(id);
-  }, [facts.length]);
+  const [fading, setFading] = useState(false);
 
   const safeText = facts[index % Math.max(1, facts.length)] ?? '';
+  const durationMs = Math.max(4500, Math.min(12000, 3500 + safeText.length * 70));
+
+  useEffect(() => {
+    const fadeTimer = window.setTimeout(() => setFading(true), Math.max(1000, durationMs - 260));
+    const nextTimer = window.setTimeout(() => {
+      setIndex((prev) => (prev + 1) % Math.max(1, facts.length));
+      setFading(false);
+    }, durationMs);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(nextTimer);
+    };
+  }, [index, durationMs, facts.length]);
+
+  const handleNext = () => {
+    setFading(false);
+    setIndex((prev) => (prev + 1) % Math.max(1, facts.length));
+  };
 
   return (
     <button
       type="button"
-      onClick={() => setIndex((prev) => (prev + 1) % Math.max(1, facts.length))}
-      className={`w-full cursor-pointer rounded-xl border border-[#FFD600]/50 bg-[#0D1B2A]/92 px-4 py-2 text-left transition hover:border-[#FFD600] hover:bg-[#16263A]/95 ${className}`}
+      onClick={handleNext}
+      title={isEnglish ? 'Tap for next fact' : 'Klepni pro další fakt'}
+      className={`glass-panel btn-press relative w-full cursor-pointer overflow-hidden rounded-2xl border border-[#FFD600]/55 px-4 py-2.5 text-left hover:border-[#FFD600] ${className}`}
     >
       <p
-        className="font-body font-medium leading-snug text-[#FFF0A0]"
-        style={{ fontSize: 'clamp(0.84rem, 1.45vw, 1.05rem)' }}
+        className={`font-body font-medium leading-snug text-[#FFF0A0] transition-opacity duration-250 ${
+          fading ? 'opacity-20' : 'opacity-100'
+        }`}
+        style={{ fontSize: 'clamp(0.88rem, 1.5vw, 1.08rem)' }}
       >
         {safeText}
       </p>
+      <span className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10">
+        <span
+          key={index}
+          className="block h-full bg-[#FFD600]/70 subtitle-progress"
+          style={{ animationDuration: `${durationMs}ms` }}
+        />
+      </span>
     </button>
   );
 };

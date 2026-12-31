@@ -9,6 +9,7 @@ import {
 } from '../../types/game';
 import { getDominikFrame, getSwatterFrame } from './PixelArtSprites';
 import { drawSkinVisualFlair } from "./DominikSkinFlair";
+import { drawDominikFaceExpression, drawSwatterMotionTrail } from "./characterExpressiveness";
 
 function resolveDominikFrameIndex(player: PlayerState): number {
   if (player.actionState === PlayerActionState.HURT) {
@@ -172,6 +173,8 @@ export function drawDominik(
   ctx.drawImage(spriteCanvas, sx, sy, sw, sh);
   ctx.restore();
 
+  drawDominikFaceExpression(ctx, player, sx, sy, sw, sh, scale, elapsedSeconds);
+
   // Motion trails
   if (Math.abs(player.vx) > 210 || hasTea) {
     const trailDir = player.facingRight ? -1 : 1;
@@ -239,6 +242,7 @@ export function drawDominik(
   }
 
   // Animated swatter sprite
+  drawSwatterMotionTrail(ctx, player, sx, sy, sw, sh, scale, hasTurbo, hasCurved);
   const swatterSprite = getSwatterFrame(hasCurved || hasTurbo, resolveSwatterFrameIndex(player));
   const swingAngleDeg = player.slapTimer <= 0 ? 0 : player.facingRight ? 22 : -22;
   const swCx = swatterX + swatterSize * 0.5;
