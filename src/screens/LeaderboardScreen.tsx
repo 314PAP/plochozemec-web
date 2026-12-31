@@ -3,6 +3,7 @@ import { ArrowLeft, RefreshCw, Timer, Trophy } from 'lucide-react';
 import { PipapDevBadge, RetroArcadeBackdrop } from '../components/ArcadeUiComponents';
 import { LocalProgressRepository } from '../data/LocalProgressRepository';
 import { formatTimeMillis, strings } from '../i18n/locale';
+import { KeyboardHintBadge, useScreenKeyboard } from './useScreenKeyboard';
 
 export interface LeaderboardScreenProps {
   repo: LocalProgressRepository;
@@ -23,6 +24,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
 
   const scores = repo.getLeaderboardEntries();
   const rushRecords = repo.getBossRushRecords();
+  useScreenKeyboard({ onBack });
 
   return (
     <RetroArcadeBackdrop>
@@ -45,6 +47,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
               {s.leaderboardTitle}
             </h1>
             <PipapDevBadge className="hidden sm:inline-flex" />
+            <KeyboardHintBadge className="hidden lg:inline-flex" />
           </div>
 
           <button

@@ -4,6 +4,7 @@ import { PipapDevBadge, RetroArcadeBackdrop } from '../components/ArcadeUiCompon
 import { DominikSpriteCanvas } from '../game/graphics/DominikRenderer';
 import { DOMINIK_SKINS, isSkinUnlocked, strings } from '../i18n/locale';
 import { GameProgressSave, PlayerActionState } from '../types/game';
+import { KeyboardHintBadge, useScreenKeyboard } from './useScreenKeyboard';
 
 export interface SkinsScreenProps {
   save: GameProgressSave;
@@ -20,6 +21,7 @@ export const SkinsScreen: React.FC<SkinsScreenProps> = ({
 }) => {
   const s = strings();
   const [elapsed, setElapsed] = useState(0);
+  useScreenKeyboard({ onBack });
 
   useEffect(() => {
     const id = window.setInterval(() => setElapsed((t) => t + 0.1), 100);
@@ -50,6 +52,7 @@ export const SkinsScreen: React.FC<SkinsScreenProps> = ({
               {s.skinsTitle}
             </h1>
             <PipapDevBadge className="hidden sm:inline-flex" />
+            <KeyboardHintBadge className="hidden lg:inline-flex" />
           </div>
           <div
             className="font-body font-bold text-[#FFE875] tabular-nums"

@@ -57,11 +57,66 @@ export class WarmSynthMusicEngine {
   setMood(mood: MusicMood): void {
     const changed = this.currentMood !== mood;
     this.currentMood = mood;
-    if (changed && this.ctx && this.lowpass) {
+    if (changed && this.ctx && this.lowpass && this.masterGain) {
       const now = this.ctx.currentTime;
+      // Smooth warm crossfade dip & filter sweep between biomes/situations
       this.lowpass.frequency.cancelScheduledValues(now);
-      this.lowpass.frequency.setTargetAtTime(MOOD_CONFIGS[mood].cutoffHz, now, 0.22);
+      this.lowpass.frequency.setTargetAtTime(Math.max(480, MOOD_CONFIGS[mood].cutoffHz * 0.65), now, 0.08);
+      this.lowpass.frequency.setTargetAtTime(MOOD_CONFIGS[mood].cutoffHz, now + 0.16, 0.3);
+      if (this.playing) {
+        const target = Math.max(0.0001, this.volume * this.duckFactor * 0.42);
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setTargetAtTime(Math.max(0.0001, target * 0.25), now, 0.06);
+        this.masterGain.gain.setTargetAtTime(target, now + 0.18, 0.28);
+      }
     }
+  }
+
+  playVictoryJingle(): void {
+    if (!this.ctx || this.volume <= 0.01) return;
+    const now = this.ctx.currentTime;
+    const vol = Math.min(0.24, this.volume * 0.32);
+    // Warm C-major ascending fanfare (no harsh high pitches)
+    const notes = [261.63, 329.63, 392.0, 523.25, 659.25];
+    notes.forEach((hz, idx) => {
+      this.playDirectJingleNote(hz, now + idx * 0.095, idx === notes.length - 1 ? 0.58 : 0.22, vol, 'triangle');
+    });
+  }
+
+  playDefeatJingle(): void {
+    if (!this.ctx || this.volume <= 0.01) return;
+    const now = this.ctx.currentTime;
+    const vol = Math.min(0.22, this.volume * 0.28);
+    // Soft descending minor motif
+    const notes = [329.63, 293.66, 261.63, 220.0];
+    notes.forEach((hz, idx) => {
+      this.playDirectJingleNote(hz, now + idx * 0.13, idx === notes.length - 1 ? 0.55 : 0.22, vol, 'sine');
+    });
+  }
+
+  private playDirectJingleNote(
+    freq: number,
+    time: number,
+    dur: number,
+    gainAmt: number,
+    wave: OscillatorType
+  ): void {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(freq, time);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1400, time);
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(gainAmt, time + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    osc.connect(filter);
+    filter.connect(g);
+    g.connect(this.ctx.destination);
+    osc.start(time);
+    osc.stop(time + dur + 0.04);
   }
 
   start(): void {

@@ -144,20 +144,20 @@ export const DailyFactTickerCard: React.FC<{ isEnglish: boolean; className?: str
       type="button"
       onClick={handleNext}
       title={isEnglish ? 'Tap for next fact' : 'Klepni pro další fakt'}
-      className={`glass-panel btn-press relative w-full cursor-pointer overflow-hidden rounded-2xl border border-[#FFD600]/55 px-4 py-2.5 text-left hover:border-[#FFD600] ${className}`}
+      className={`glass-panel btn-press relative w-full cursor-pointer overflow-hidden rounded-2xl border-2 border-[#FFD600]/65 bg-[#07111F]/94 px-5 py-3 text-left shadow-[0_10px_30px_rgba(0,0,0,0.45)] hover:border-[#FFD600] ${className}`}
     >
       <p
-        className={`font-body font-medium leading-snug text-[#FFF0A0] transition-opacity duration-250 ${
+        className={`font-body font-semibold leading-snug text-[#FFF3A8] transition-opacity duration-250 ${
           fading ? 'opacity-20' : 'opacity-100'
         }`}
-        style={{ fontSize: 'clamp(0.88rem, 1.5vw, 1.08rem)' }}
+        style={{ fontSize: 'clamp(1rem, 1.8vw, 1.32rem)' }}
       >
         {safeText}
       </p>
-      <span className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10">
+      <span className="absolute inset-x-0 bottom-0 h-1 bg-white/10">
         <span
           key={index}
-          className="block h-full bg-[#FFD600]/70 subtitle-progress"
+          className="block h-full bg-[#FFD600]/80 subtitle-progress"
           style={{ animationDuration: `${durationMs}ms` }}
         />
       </span>

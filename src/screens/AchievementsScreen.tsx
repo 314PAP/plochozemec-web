@@ -7,6 +7,7 @@ import {
 } from '../data/AchievementEvaluator';
 import { strings } from '../i18n/locale';
 import { GameProgressSave } from '../types/game';
+import { KeyboardHintBadge, useScreenKeyboard } from './useScreenKeyboard';
 
 export interface AchievementsScreenProps {
   save: GameProgressSave;
@@ -23,6 +24,7 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({
   const { items } = evaluateAchievements(save);
   const unlockedCount = items.filter((i) => i.unlocked).length;
   const bonusScore = computeAchievementBonusScore(save);
+  useScreenKeyboard({ onBack });
 
   return (
     <RetroArcadeBackdrop>
@@ -45,6 +47,7 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({
               {s.achievementsTitle}
             </h1>
             <PipapDevBadge className="hidden sm:inline-flex" />
+            <KeyboardHintBadge className="hidden lg:inline-flex" />
           </div>
 
           <div

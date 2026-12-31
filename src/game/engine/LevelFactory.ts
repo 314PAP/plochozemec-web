@@ -1,9 +1,10 @@
 import { LevelDefinition } from '../../types/game';
 import { buildBonusBossLevels } from './levels/bonusLevels';
 import { buildCampaignLevels } from './levels/campaignLevels';
+import { extendCampaignLevel } from './levels/levelExtender';
 
 const ALL_TEMPLATES: LevelDefinition[] = [
-  ...buildCampaignLevels(),
+  ...buildCampaignLevels().map(extendCampaignLevel),
   ...buildBonusBossLevels(),
 ];
 

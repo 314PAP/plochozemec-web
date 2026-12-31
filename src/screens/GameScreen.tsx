@@ -52,6 +52,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const lastBannerSigRef = useRef('');
   const onSelectLevelRef = useRef(onSelectLevel);
   const initializedKeyRef = useRef<string | null>(null);
+  const blockedUntilRef = useRef(0);
+  const blockGameplayBriefly = useCallback((ms = 340) => {
+    blockedUntilRef.current = performance.now() + ms;
+  }, []);
 
   useEffect(() => { onSelectLevelRef.current = onSelectLevel; }, [onSelectLevel]);
   useEffect(() => () => { if (bossRushTimerRef.current) window.clearTimeout(bossRushTimerRef.current); }, []);
@@ -221,20 +225,72 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     setSnapshot(createEngineForLevel(levelId).snapshot());
   }, [levelId, runSeed, createEngineForLevel]);
 
-  // Press Enter/Space to close level intro, or H to dismiss active subtitle early
+  const startFromIntro = useCallback(() => {
+    blockGameplayBriefly(360);
+    setIntroData(null);
+    engineRef.current?.setPaused(false);
+  }, [blockGameplayBriefly]);
+
+  const resumeFromPause = useCallback(() => {
+    blockGameplayBriefly(320);
+    engineRef.current?.setPaused(false);
+  }, [blockGameplayBriefly]);
+
+  const showEndModal = bossRushResult.completed || snapshot.isGameOver || (snapshot.isVictory && !snapshot.bossRushMode);
+  const gameplayActive = !introData && !snapshot.isPaused && !showEndModal;
+  const nextLevelId = findNextLevelId(snapshot.levelId);
+
+  // Full PC keyboard flow for modals (intro / pause / end) with repeat guard & debounce
   useEffect(() => {
+    const modalOpenAt = performance.now() + 260;
     const onKey = (e: KeyboardEvent) => {
-      if (introData && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        setIntroData(null);
-        engineRef.current?.setPaused(false);
-      } else if (!introData && subs.current && e.key.toLowerCase() === 'h') {
+      if (e.repeat) {
+        if (e.key === ' ' || e.key === 'Enter') e.preventDefault();
+        return;
+      }
+      if (introData && !showEndModal) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (performance.now() >= modalOpenAt) startFromIntro();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          onBackToMap();
+        }
+        return;
+      }
+      if (showEndModal) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (performance.now() < modalOpenAt) return;
+          const isWin = snapshot.isVictory || bossRushResult.completed;
+          if (isWin && nextLevelId && !snapshot.bossRushMode) {
+            stateManager.startGame(nextLevelId);
+            onSelectLevel(nextLevelId);
+            setRunSeed((n) => n + 1);
+          } else {
+            onSelectLevel(stateManager.restartLevel());
+            setRunSeed((n) => n + 1);
+          }
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          onBackToMap();
+        }
+        return;
+      }
+      if (snapshot.isPaused) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+          e.preventDefault();
+          if (performance.now() >= modalOpenAt) resumeFromPause();
+        }
+        return;
+      }
+      if (subs.current && e.key.toLowerCase() === 'h') {
         subs.dismissCurrent();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [introData, subs.current, subs.dismissCurrent]);
+  }, [introData, showEndModal, snapshot.isPaused, snapshot.isVictory, snapshot.bossRushMode, bossRushResult.completed, nextLevelId, onBackToMap, onSelectLevel, startFromIntro, resumeFromPause, stateManager, subs.current, subs.dismissCurrent]);
 
   // Main 60 fps loop
   useEffect(() => {
@@ -273,7 +329,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     return () => window.cancelAnimationFrame(rafId);
   }, [sound, subs.enqueue]);
 
-  useGameKeyboard(engineRef);
+  useGameKeyboard(engineRef, blockedUntilRef, gameplayActive);
 
   const handleToggleMute = () => {
     const nextMuted = !muted;
@@ -289,8 +345,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   };
 
   const selectedSkin = (save.selectedSkinId as DominikSkin) || DominikSkin.CLASSIC;
-  const nextLevelId = findNextLevelId(snapshot.levelId);
-  const showEndModal = bossRushResult.completed || snapshot.isGameOver || (snapshot.isVictory && !snapshot.bossRushMode);
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#080E17]">
@@ -323,7 +377,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           introText={introData.body}
           goalText={introData.goal}
           isBoss={introData.isBoss}
-          onStart={() => { setIntroData(null); engineRef.current?.setPaused(false); }}
+          onStart={startFromIntro}
         />
       )}
 
@@ -335,7 +389,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           sfxEnabled={save.sfxEnabled}
           onChangeVolumes={(mv, sv) => { sound.setMusicVolume(mv); sound.setSfxVolume(sv); repo.updateAudioVolumes(mv, sv); }}
           onToggleAudioEnabled={(me, se) => { setMuted(!me && !se); sound.setMusicEnabled(me); sound.setSfxEnabled(se); repo.updateAudioSettings(me, se); }}
-          onResume={() => engineRef.current?.setPaused(false)}
+          onResume={resumeFromPause}
           onRestart={handleRetry}
           onBackToMap={onBackToMap}
         />

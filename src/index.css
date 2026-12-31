@@ -95,6 +95,15 @@
   transform: translateY(1px) scale(0.97);
 }
 
+/* High-visibility keyboard navigation focus ring (no mouse needed on PC) */
+button:focus-visible,
+a:focus-visible,
+input[type="range"]:focus-visible {
+  outline: 3px solid #ffd600;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(0, 229, 255, 0.28);
+}
+
 @keyframes subtitle-shrink {
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }

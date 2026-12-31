@@ -20,6 +20,7 @@ import { computeLevelsCleared } from '../data/AchievementEvaluator';
 import { computeTotalScore } from '../data/LocalProgressRepository';
 import { DominikSpriteCanvas } from '../game/graphics/DominikRenderer';
 import { strings } from '../i18n/locale';
+import { KeyboardHintBadge, useScreenKeyboard } from './useScreenKeyboard';
 import {
   CollectibleKind,
   DominikSkin,
@@ -48,6 +49,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 }) => {
   const s = strings();
   const [animTime, setAnimTime] = useState(0);
+
+  useScreenKeyboard({ onPrimary: onStartCampaign });
 
   useEffect(() => {
     const id = window.setInterval(() => setAnimTime((t) => t + 0.08), 80);
@@ -211,9 +214,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
         </div>
 
-        {/* Bottom daily fact ticker */}
-        <div className="mx-auto w-full max-w-5xl">
+        {/* Bottom daily fact ticker + PC keyboard hint */}
+        <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-1.5">
           <DailyFactTickerCard isEnglish={isEnglish} />
+          <KeyboardHintBadge showEsc={false} />
         </div>
       </div>
     </div>

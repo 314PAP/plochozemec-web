@@ -29,13 +29,19 @@ export enum GameMusicSituation {
   MAIN_MENU = 'MAIN_MENU',
   WORLD_MAP = 'WORLD_MAP',
   LEVEL_ADVENTURE = 'LEVEL_ADVENTURE',
+  BIOME_OCEAN = 'BIOME_OCEAN',
   BIOME_ICE = 'BIOME_ICE',
   BIOME_LAB = 'BIOME_LAB',
+  BIOME_FACTORY = 'BIOME_FACTORY',
+  BIOME_STUDIO = 'BIOME_STUDIO',
+  BIOME_COSMIC = 'BIOME_COSMIC',
   PORTAL_OPEN = 'PORTAL_OPEN',
   DANGER_CRITICAL = 'DANGER_CRITICAL',
   BOSS_BATTLE = 'BOSS_BATTLE',
   BOSS_RUSH = 'BOSS_RUSH',
 }
+
+const OCEAN_THEMES = new Set<WorldTheme>([WorldTheme.GLASS_OCEAN]);
 
 const ICE_THEMES = new Set<WorldTheme>([
   WorldTheme.ICE_WALL,
@@ -44,13 +50,25 @@ const ICE_THEMES = new Set<WorldTheme>([
   WorldTheme.BOSS_ANTARCTICA,
 ]);
 
+const FACTORY_THEMES = new Set<WorldTheme>([
+  WorldTheme.SATELLITE_FACTORY,
+  WorldTheme.SOLAR_CLOCKWORK,
+]);
+
+const STUDIO_THEMES = new Set<WorldTheme>([
+  WorldTheme.MOON_STUDIO,
+  WorldTheme.PERSPECTIVE_TOWER,
+]);
+
+const COSMIC_THEMES = new Set<WorldTheme>([
+  WorldTheme.FIRMAMENT_DOME,
+  WorldTheme.STAR_PROJECTOR,
+  WorldTheme.BERMUDA_VOID,
+  WorldTheme.EDGE_ABYSS,
+]);
+
 const LAB_THEMES = new Set<WorldTheme>([
   WorldTheme.FOUCAULT_LAB,
-  WorldTheme.MOON_STUDIO,
-  WorldTheme.SATELLITE_FACTORY,
-  WorldTheme.BERMUDA_VOID,
-  WorldTheme.STAR_PROJECTOR,
-  WorldTheme.SOLAR_CLOCKWORK,
   WorldTheme.CARTOGRAPHY_VAULT,
   WorldTheme.HYPERBOREA_CORE,
 ]);
@@ -59,8 +77,12 @@ const SITUATION_TO_MOOD: Record<GameMusicSituation, MusicMood> = {
   [GameMusicSituation.MAIN_MENU]: 'menu',
   [GameMusicSituation.WORLD_MAP]: 'map',
   [GameMusicSituation.LEVEL_ADVENTURE]: 'adventure',
+  [GameMusicSituation.BIOME_OCEAN]: 'ocean',
   [GameMusicSituation.BIOME_ICE]: 'ice',
   [GameMusicSituation.BIOME_LAB]: 'lab',
+  [GameMusicSituation.BIOME_FACTORY]: 'factory',
+  [GameMusicSituation.BIOME_STUDIO]: 'studio',
+  [GameMusicSituation.BIOME_COSMIC]: 'cosmic',
   [GameMusicSituation.PORTAL_OPEN]: 'portal',
   [GameMusicSituation.DANGER_CRITICAL]: 'danger',
   [GameMusicSituation.BOSS_BATTLE]: 'boss',
@@ -80,7 +102,11 @@ export const SituationalMusicResolver = {
     if (params.isBonusBoss || params.isBossActive) return GameMusicSituation.BOSS_BATTLE;
     if (params.isCriticalDanger) return GameMusicSituation.DANGER_CRITICAL;
     if (params.isPortalUnlocked) return GameMusicSituation.PORTAL_OPEN;
+    if (OCEAN_THEMES.has(params.theme)) return GameMusicSituation.BIOME_OCEAN;
     if (ICE_THEMES.has(params.theme)) return GameMusicSituation.BIOME_ICE;
+    if (FACTORY_THEMES.has(params.theme)) return GameMusicSituation.BIOME_FACTORY;
+    if (STUDIO_THEMES.has(params.theme)) return GameMusicSituation.BIOME_STUDIO;
+    if (COSMIC_THEMES.has(params.theme)) return GameMusicSituation.BIOME_COSMIC;
     if (LAB_THEMES.has(params.theme)) return GameMusicSituation.BIOME_LAB;
     return GameMusicSituation.LEVEL_ADVENTURE;
   },
@@ -237,6 +263,11 @@ export class WebSoundEngine {
       this.playSoundEvent(GameSoundEvent.BOSS_WARNING);
       this.setMusicSituation(GameMusicSituation.BOSS_BATTLE);
       return;
+    }
+    if (event === GameSoundEvent.VICTORY && this.musicEnabled && this.userUnlocked) {
+      this.synthMusic.playVictoryJingle();
+    } else if (event === GameSoundEvent.GAME_OVER && this.musicEnabled && this.userUnlocked) {
+      this.synthMusic.playDefeatJingle();
     }
     if (!this.sfxEnabled || this.sfxVolume <= 0.01) return;
     const spec = SFX_SPECS[event];

@@ -17,6 +17,7 @@ import {
 import { strings } from '../i18n/locale';
 import { getReadingSpeedLabel, READING_SPEED_OPTIONS } from '../game/engine/subtitleTiming';
 import { GameProgressSave, ReadingSpeed } from '../types/game';
+import { KeyboardHintBadge, useScreenKeyboard } from './useScreenKeyboard';
 
 export interface SettingsScreenProps {
   save: GameProgressSave;
@@ -55,6 +56,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [exportNotice, setExportNotice] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  useScreenKeyboard({
+    onBack: () => {
+      if (showResetConfirm) setShowResetConfirm(false);
+      else if (showPrivacy) setShowPrivacy(false);
+      else onBack();
+    },
+  });
 
   const handleSaveName = (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,7 +107,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               {s.settingsTitle}
             </h1>
           </div>
-          <PipapDevBadge />
+          <div className="flex items-center gap-2">
+            <KeyboardHintBadge className="hidden lg:inline-flex" />
+            <PipapDevBadge />
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto pr-1">

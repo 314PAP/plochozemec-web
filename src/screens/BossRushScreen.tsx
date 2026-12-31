@@ -10,6 +10,7 @@ import {
   strings,
 } from '../i18n/locale';
 import { GameProgressSave } from '../types/game';
+import { KeyboardHintBadge, useScreenKeyboard } from './useScreenKeyboard';
 
 export interface BossRushScreenProps {
   save: GameProgressSave;
@@ -30,6 +31,12 @@ export const BossRushScreen: React.FC<BossRushScreenProps> = ({
   const unlockedBossIds = extractUnlockedBossIds(save.unlockedLevelIds);
   const canStart = unlockedBossIds.length > 0;
   const records = repo.getBossRushRecords().slice(0, 6);
+  useScreenKeyboard({
+    onBack,
+    onPrimary: () => {
+      if (canStart) onStartBossRush(unlockedBossIds);
+    },
+  });
 
   return (
     <RetroArcadeBackdrop>
@@ -52,6 +59,7 @@ export const BossRushScreen: React.FC<BossRushScreenProps> = ({
               {s.bossRushTitle}
             </h1>
             <PipapDevBadge className="hidden sm:inline-flex" />
+            <KeyboardHintBadge className="hidden lg:inline-flex" />
           </div>
 
           <div

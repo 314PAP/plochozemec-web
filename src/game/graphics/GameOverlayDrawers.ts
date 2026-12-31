@@ -100,70 +100,70 @@ export function drawFloatingBubbles(
   scale: number
 ): void {
   ctx.save();
-  ctx.font = '700 13.5px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = '800 16px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
 
   for (const bubble of snapshot.bubbles) {
     const sx = (bubble.x - camX) * scale;
     const sy = bubble.y * scale;
-    if (sx < -160 || sx > viewWidth + 160) continue;
+    if (sx < -200 || sx > viewWidth + 200) continue;
 
     const fadeAlpha = Math.max(0.08, Math.min(1, bubble.remainingSeconds / 0.55));
     const lines = formatBubbleTextTwoLines(bubble.text, 28);
-    const lineHeight = 18;
-    const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), 68);
-    const padX = 15;
-    const padY = 9;
+    const lineHeight = 22;
+    const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), 82);
+    const padX = 18;
+    const padY = 11;
     const bw = textW + padX * 2;
     const bh = lines.length * lineHeight + padY * 2;
-    const tailH = 8;
-    const left = Math.max(8, Math.min(Math.max(8, viewWidth - bw - 8), sx - bw * 0.5));
-    const top = Math.max(10, sy - bh - tailH);
-    const borderCol = argbToRgba(bubble.accentColorArgb, 0.92 * fadeAlpha);
+    const tailH = 9;
+    const left = Math.max(10, Math.min(Math.max(10, viewWidth - bw - 10), sx - bw * 0.5));
+    const top = Math.max(12, sy - bh - tailH);
+    const borderCol = argbToRgba(bubble.accentColorArgb, 0.96 * fadeAlpha);
 
-    ctx.fillStyle = `rgba(3, 7, 18, ${(0.55 * fadeAlpha).toFixed(3)})`;
+    ctx.fillStyle = `rgba(2, 6, 15, ${(0.66 * fadeAlpha).toFixed(3)})`;
     ctx.beginPath();
-    ctx.roundRect(left + 2.5, top + 3.5, bw, bh, 9);
+    ctx.roundRect(left + 3, top + 4, bw, bh, 11);
     ctx.fill();
 
     const bgGrad = ctx.createLinearGradient(0, top, 0, top + bh);
-    bgGrad.addColorStop(0, `rgba(15, 23, 42, ${(0.94 * fadeAlpha).toFixed(3)})`);
-    bgGrad.addColorStop(1, `rgba(30, 41, 59, ${(0.96 * fadeAlpha).toFixed(3)})`);
+    bgGrad.addColorStop(0, `rgba(10, 18, 34, ${(0.96 * fadeAlpha).toFixed(3)})`);
+    bgGrad.addColorStop(1, `rgba(20, 32, 54, ${(0.98 * fadeAlpha).toFixed(3)})`);
     ctx.fillStyle = bgGrad;
     ctx.beginPath();
-    ctx.roundRect(left, top, bw, bh, 9);
+    ctx.roundRect(left, top, bw, bh, 11);
     ctx.fill();
 
-    ctx.fillStyle = `rgba(255, 255, 255, ${(0.14 * fadeAlpha).toFixed(3)})`;
+    ctx.fillStyle = `rgba(255, 255, 255, ${(0.16 * fadeAlpha).toFixed(3)})`;
     ctx.beginPath();
-    ctx.roundRect(left + 3, top + 1.5, Math.max(4, bw - 6), 2.5, 2);
+    ctx.roundRect(left + 4, top + 2, Math.max(4, bw - 8), 2.5, 2);
+    ctx.fill();
+
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.roundRect(left, top, bw, bh, 11);
+    ctx.stroke();
+
+    const tailCenterX = Math.max(left + 14, Math.min(left + bw - 14, sx));
+    ctx.fillStyle = `rgba(20, 32, 54, ${(0.98 * fadeAlpha).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(tailCenterX - 7, top + bh - 1);
+    ctx.lineTo(tailCenterX, top + bh + tailH);
+    ctx.lineTo(tailCenterX + 7, top + bh - 1);
+    ctx.closePath();
     ctx.fill();
 
     ctx.strokeStyle = borderCol;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.roundRect(left, top, bw, bh, 9);
+    ctx.moveTo(tailCenterX - 7, top + bh);
+    ctx.lineTo(tailCenterX, top + bh + tailH);
+    ctx.lineTo(tailCenterX + 7, top + bh);
     ctx.stroke();
 
-    const tailCenterX = Math.max(left + 12, Math.min(left + bw - 12, sx));
-    ctx.fillStyle = `rgba(30, 41, 59, ${(0.96 * fadeAlpha).toFixed(3)})`;
-    ctx.beginPath();
-    ctx.moveTo(tailCenterX - 6, top + bh - 1);
-    ctx.lineTo(tailCenterX, top + bh + tailH);
-    ctx.lineTo(tailCenterX + 6, top + bh - 1);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = borderCol;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(tailCenterX - 6, top + bh);
-    ctx.lineTo(tailCenterX, top + bh + tailH);
-    ctx.lineTo(tailCenterX + 6, top + bh);
-    ctx.stroke();
-
-    ctx.fillStyle = `rgba(248, 250, 252, ${fadeAlpha.toFixed(3)})`;
+    ctx.fillStyle = `rgba(255, 255, 255, ${fadeAlpha.toFixed(3)})`;
     lines.forEach((line, idx) => {
       ctx.fillText(line, left + bw * 0.5, top + padY + idx * lineHeight);
     });
@@ -180,20 +180,20 @@ export function drawOffscreenObjectiveIndicators(
   scale: number,
   verticalOffsetPx: number
 ): void {
-  const pulse = Math.sin(snapshot.elapsedSeconds * 6) * 0.5 + 0.5;
+  const pulse = Math.sin(snapshot.elapsedSeconds * 5.2) * 0.5 + 0.5;
   const minY = Math.max(64, height * 0.22);
   const maxY = Math.max(minY + 20, height * 0.72);
 
   const drawPill = (label: string, pointsRight: boolean, centerY: number, accentRgb: string) => {
     ctx.save();
-    ctx.font = '800 13px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.font = '800 15px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     const textW = ctx.measureText(label).width;
-    const padH = 12;
-    const padV = 7;
+    const padH = 14;
+    const padV = 8;
     const pillW = textW + padH * 2;
-    const pillH = 14 + padV * 2;
+    const pillH = 16 + padV * 2;
     const margin = 10 + pulse * 4;
     const left = pointsRight
       ? Math.max(8, width - pillW - margin)

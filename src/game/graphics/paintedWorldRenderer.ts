@@ -27,6 +27,40 @@ export function drawPaintedSunRays(
     ctx.closePath();
     ctx.fill();
   }
+
+  // Gentle horizon mist glow band for aerial depth
+  const mistGrad = ctx.createLinearGradient(0, height * 0.56, 0, height);
+  mistGrad.addColorStop(0, 'rgba(0,0,0,0)');
+  mistGrad.addColorStop(0.58, rgba(pal.horizonGlow, 0.14));
+  mistGrad.addColorStop(1, rgba(pal.mountainFar, 0.28));
+  ctx.fillStyle = mistGrad;
+  ctx.fillRect(0, height * 0.56, width, height * 0.44);
+
+  // Soft aurora ribbons in cold / cosmic / studio skies (calm slow drift, epilepsy-safe)
+  const showAurora =
+    theme === WorldTheme.ICE_WALL ||
+    theme === WorldTheme.PENGUIN_FORTRESS ||
+    theme === WorldTheme.SILICON_TUNDRA ||
+    theme === WorldTheme.BOSS_ANTARCTICA ||
+    theme === WorldTheme.FIRMAMENT_DOME ||
+    theme === WorldTheme.STAR_PROJECTOR ||
+    theme === WorldTheme.EDGE_ABYSS;
+  if (showAurora) {
+    for (let r = 0; r < 2; r++) {
+      ctx.beginPath();
+      const baseY = height * (0.2 + r * 0.09);
+      ctx.moveTo(0, baseY);
+      for (let x = 0; x <= width + 40; x += 40) {
+        const y = baseY + Math.sin(x * 0.006 + time * 0.32 + r * 2.1) * 18;
+        ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = r === 0 ? 'rgba(56, 239, 125, 0.14)' : 'rgba(56, 189, 248, 0.13)';
+      ctx.lineWidth = 22;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+  }
+
   ctx.restore();
 }
 
@@ -174,6 +208,20 @@ export function drawPaintedBiomeScenery(
       ctx.fill();
     }
   }
+
+  // Soft drifting ambient dust motes / warm fireflies for living painted atmosphere
+  for (let m = 0; m < 10; m++) {
+    const mx = ((((m * 173 - camX * 0.32 + time * (10 + (m % 3) * 4)) % (width + 60)) + (width + 60)) % (width + 60)) - 30;
+    const my = height * (0.26 + ((m * 0.17) % 0.56)) + Math.sin(time * 0.9 + m * 1.6) * 14;
+    const alpha = 0.22 + 0.18 * Math.sin(time * 1.3 + m * 2.3);
+    const radius = 1.8 + (m % 3) * 1.1;
+    const colHex = isIce ? '#E0F7FF' : isTech || isStudio ? pal.domeAccent : '#FFE875';
+    ctx.fillStyle = rgba(colHex, alpha);
+    ctx.beginPath();
+    ctx.arc(mx, my, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   ctx.restore();
 }
 

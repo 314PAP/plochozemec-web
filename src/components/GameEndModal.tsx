@@ -94,9 +94,10 @@ export const PauseModal: React.FC<PauseModalProps> = ({
         <div className="mt-4 flex flex-col gap-2">
           <button
             type="button"
+            autoFocus
             onClick={onResume}
             className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#39E75F] bg-[#39E75F]/20 py-2.5 font-body font-extrabold text-[#7DFF9C] hover:bg-[#39E75F]/30"
-            style={{ fontSize: 'clamp(0.92rem, 1.6vw, 1.08rem)' }}
+            style={{ fontSize: 'clamp(0.96rem, 1.65vw, 1.14rem)' }}
           >
             <Play className="h-5 w-5" />
             {s.hudResume}
@@ -121,6 +122,9 @@ export const PauseModal: React.FC<PauseModalProps> = ({
               {s.hudBackToMap}
             </button>
           </div>
+          <p className="hidden pt-1 font-body text-xs font-semibold text-[#CBE8FF] md:block">
+            {GameLocale.tr('Mezerník / Esc = pokračovat', 'Space / Esc = resume')}
+          </p>
         </div>
       </div>
     </div>
@@ -202,8 +206,8 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
 
         {quote && (
           <p
-            className="mt-2 font-body font-medium leading-relaxed text-[#E6F2FF]"
-            style={{ fontSize: 'clamp(0.9rem, 1.5vw, 1.08rem)' }}
+            className="mt-2.5 font-body font-semibold leading-relaxed text-[#F5FAFF]"
+            style={{ fontSize: 'clamp(1.06rem, 1.85vw, 1.34rem)' }}
           >
             „{quote}“
           </p>
@@ -284,9 +288,10 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
           {isWin && nextLevelId && !snapshot.bossRushMode ? (
             <button
               type="button"
+              autoFocus
               onClick={() => onNextLevel(nextLevelId)}
               className="col-span-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#39E75F] bg-[#39E75F]/20 py-2.5 font-body font-extrabold text-[#7DFF9C] hover:bg-[#39E75F]/30"
-              style={{ fontSize: 'clamp(0.95rem, 1.65vw, 1.12rem)' }}
+              style={{ fontSize: 'clamp(1rem, 1.75vw, 1.18rem)' }}
             >
               <Play className="h-5 w-5" />
               {s.navNextWorld}
@@ -294,9 +299,10 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
           ) : (
             <button
               type="button"
+              autoFocus
               onClick={onRetry}
               className="col-span-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#00E5FF] bg-[#00E5FF]/20 py-2.5 font-body font-extrabold text-[#5CEEFF] hover:bg-[#00E5FF]/30"
-              style={{ fontSize: 'clamp(0.95rem, 1.65vw, 1.12rem)' }}
+              style={{ fontSize: 'clamp(1rem, 1.75vw, 1.18rem)' }}
             >
               <RotateCcw className="h-5 w-5" />
               {isWin ? s.navPlayAgain : s.navRetry}
@@ -321,6 +327,9 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
             {s.navBackMenu.split(' ')[0]}
           </button>
         </div>
+        <p className="mt-2.5 hidden font-body text-xs font-semibold text-[#CBE8FF] md:block">
+          {GameLocale.tr('Mezerník / Enter = pokračovat · Esc = mapa', 'Space / Enter = continue · Esc = map')}
+        </p>
       </div>
     </div>
   );

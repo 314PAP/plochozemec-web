@@ -7,6 +7,7 @@ import {
 } from '../components/ArcadeUiComponents';
 import { FlatEarthEmblemSvg } from '../components/FlatEarthArtwork';
 import { strings } from '../i18n/locale';
+import { KeyboardHintBadge, useScreenKeyboard } from './useScreenKeyboard';
 
 export interface AuthScreenProps {
   defaultName: string;
@@ -24,6 +25,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   const s = strings();
   const [name, setName] = useState(defaultName || 'Dominik');
   const [showPrivacy, setShowPrivacy] = useState(false);
+
+  useScreenKeyboard({
+    onBack: showPrivacy ? () => setShowPrivacy(false) : undefined,
+    onPrimary: showPrivacy
+      ? () => setShowPrivacy(false)
+      : () => onEnterGame(name.trim() || 'Dominik', false),
+  });
 
   const handleNamedEnter = (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,6 +145,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               >
                 {s.authPrivacyNotice}
               </button>
+            </div>
+            <div className="pt-1 flex justify-end">
+              <KeyboardHintBadge showEsc={false} />
             </div>
           </div>
         </div>

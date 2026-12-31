@@ -201,10 +201,16 @@ export function drawEnemies(
       ctx.arc(cx, cy, sw * 0.74 + pulse, 0, Math.PI * 2);
       ctx.stroke();
 
+      // Soft boss ground reflection light
+      ctx.fillStyle = `rgba(${rgb}, 0.18)`;
+      ctx.beginPath();
+      ctx.ellipse(cx, baseSy + sh + 2 * scale, sw * 0.72, 6 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
       // Rotating outer boss energy arcs for extra finale punch
       const rot = snapshot.elapsedSeconds * 1.8;
-      ctx.strokeStyle = `rgba(${rgb}, 0.45)`;
-      ctx.lineWidth = 2.6 * scale;
+      ctx.strokeStyle = `rgba(${rgb}, 0.48)`;
+      ctx.lineWidth = 2.8 * scale;
       for (let arc = 0; arc < 3; arc++) {
         const a0 = rot + arc * ((Math.PI * 2) / 3);
         ctx.beginPath();
@@ -372,5 +378,10 @@ export function drawProjectiles(
       ctx.arc(sx, sy, r, 0, Math.PI * 2);
       ctx.stroke();
     }
+    // Crisp specular core glint for instant readability against busy backgrounds
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.beginPath();
+    ctx.arc(sx - r * 0.25, sy - r * 0.25, Math.max(1.5, r * 0.28), 0, Math.PI * 2);
+    ctx.fill();
   }
 }

@@ -23,6 +23,7 @@ import {
 } from '../game/engine/levels/levelLocalizationsEn';
 import { strings } from '../i18n/locale';
 import { GameProgressSave, SubMenuTab } from '../types/game';
+import { KeyboardHintBadge, useScreenKeyboard } from './useScreenKeyboard';
 
 export interface WorldMapScreenProps {
   save: GameProgressSave;
@@ -45,6 +46,13 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
   const bossLevels = getBonusBossLevels();
   const unlockedSet = new Set(save.unlockedLevelIds);
   const visibleLevels = tab === 'main' ? mainLevels : bossLevels;
+  const firstUnlocked = visibleLevels.find((l) => unlockedSet.has(l.id));
+  useScreenKeyboard({
+    onBack: onBackMenu,
+    onPrimary: () => {
+      if (firstUnlocked) onSelectLevel(firstUnlocked.id);
+    },
+  });
 
   return (
     <RetroArcadeBackdrop>
@@ -207,7 +215,10 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
           </div>
         </div>
 
-        <DailyFactTickerCard isEnglish={isEnglish} />
+        <div className="flex flex-col items-center gap-1.5">
+          <DailyFactTickerCard isEnglish={isEnglish} />
+          <KeyboardHintBadge />
+        </div>
       </div>
     </RetroArcadeBackdrop>
   );
