@@ -22,6 +22,7 @@ import {
   localizedBossTitle,
 } from '../../i18n/locale';
 import { FlatEarthSatire } from './FlatEarthSatire';
+import { DominikQuips } from './dominikQuips';
 import { overlapsRect } from './FloorCollisionDetector';
 import {
   emitCollectibleBurst,
@@ -55,6 +56,7 @@ export interface GameEventObserver {
   onBossWarning?: () => void;
   onBossEncounterStarted?: () => void;
   onBossHit?: (remainingHp: number) => void;
+  onCheckpointReached?: () => void;
   onPortalUnlocked?: () => void;
   onLevelVictory?: (score: number, savedGlobers: number, isBonusBoss: boolean) => void;
   onGameOver?: () => void;
@@ -113,14 +115,7 @@ export function evaluateSlapHits(ctx: GameSimulationContext): void {
         remainingSeconds: 1.4,
         accentColorArgb: 0xff00e5ff,
       });
-      emitSwatterImpact(
-        enemy.x + enemy.width * 0.5,
-        enemy.y + enemy.height * 0.45,
-        0xff00e5ff,
-        16,
-        true,
-        ctx.particles
-      );
+      emitSwatterImpact(enemy.x + enemy.width * 0.5, enemy.y + enemy.height * 0.45, 0xff00e5ff, 16, true, ctx.particles);
       ctx.triggerMicroShake(5.5, 0.14);
       ctx.triggerHitstop(0.065);
       ctx.observer?.onBossChargeParried?.();
@@ -129,14 +124,7 @@ export function evaluateSlapHits(ctx: GameSimulationContext): void {
     }
 
     if (isEnemyBoss(enemy.kind) && enemy.shieldActive) {
-      emitSwatterImpact(
-        hitbox.x + hitbox.width * 0.5,
-        enemy.y + enemy.height * 0.45,
-        0xff4cc9f0,
-        10,
-        true,
-        ctx.particles
-      );
+      emitSwatterImpact(hitbox.x + hitbox.width * 0.5, enemy.y + enemy.height * 0.45, 0xff4cc9f0, 10, true, ctx.particles);
       ctx.triggerMicroShake(2.5, 0.08);
       enemy.hurtFlashTimer = 0.28;
       let blockMsg: string;
@@ -245,18 +233,12 @@ export function damageOrConvertEnemy(
     }
 
     enemy.hp -= 1;
-    enemy.hurtFlashTimer = 0.4;
+    enemy.hurtFlashTimer = 0.42;
+    enemy.vx += ctx.player.facingRight ? 85 : -85;
     ctx.score += fromReflectedProjectile ? 450 : 250;
-    emitSwatterImpact(
-      enemy.x + enemy.width * 0.5,
-      enemy.y + enemy.height * 0.45,
-      0xffff3d57,
-      14,
-      !brokeShield,
-      ctx.particles
-    );
-    ctx.triggerMicroShake(brokeShield ? 5.5 : 4.0, 0.12);
-    ctx.triggerHitstop(brokeShield ? 0.055 : 0.042);
+    emitSwatterImpact(enemy.x + enemy.width * 0.5, enemy.y + enemy.height * 0.45, 0xffff3d57, 18, !brokeShield, ctx.particles);
+    ctx.triggerMicroShake(brokeShield ? 6.5 : 4.8, 0.14);
+    ctx.triggerHitstop(brokeShield ? 0.075 : 0.052);
 
     let newPhase = 1;
     if (enemy.kind === EnemyKind.BOSS_GREAT_GLOBE) {
@@ -349,22 +331,34 @@ export function convertEnemyToFlatEarther(ctx: GameSimulationContext, enemy: Ene
   enemy.thankYouMessage = quote;
 
   ctx.comboCount += 1;
-  ctx.comboResetTimer = 3.8;
+  ctx.comboResetTimer = 5.0;
   const isBoss = isEnemyBoss(enemy.kind);
   const basePoints = isBoss ? 1500 : 200;
-  const gainedPoints = basePoints + (ctx.comboCount - 1) * 50;
+  const multiplier = 1 + Math.min(2, (ctx.comboCount - 1) * 0.25);
+  const gainedPoints = Math.round(basePoints * multiplier);
   ctx.score += gainedPoints;
 
   if (ctx.comboCount >= 2) {
     ctx.observer?.onComboUp?.(ctx.comboCount);
+    const multLabel = multiplier.toFixed(2).replace(/\.00$/, '').replace(/0$/, '');
     ctx.bubbles.push({
       id: `combo_${enemy.id}_${ctx.elapsedSeconds}`,
       x: enemy.x + enemy.width * 0.5,
-      y: enemy.y - 34,
-      text: `+${gainedPoints} (${ctx.comboCount}x!)`,
-      remainingSeconds: 1.25,
+      y: enemy.y - 38,
+      text: `+${gainedPoints} (×${multLabel}!)`,
+      remainingSeconds: 1.45,
       accentColorArgb: ctx.comboCount >= 4 ? 0xffff2a85 : 0xffffd600,
     });
+    if (ctx.comboCount % 3 === 0) {
+      ctx.bubbles.push({
+        id: `dquip_${enemy.id}_${ctx.elapsedSeconds}`,
+        x: ctx.player.x + ctx.player.width * 0.5,
+        y: ctx.player.y - 16,
+        text: DominikQuips.combo(ctx.score + ctx.comboCount),
+        remainingSeconds: 2.2,
+        accentColorArgb: 0xff00e5ff,
+      });
+    }
   }
 
   let grantedAbility: SpecialAbilityType | null = null;
@@ -397,13 +391,7 @@ export function convertEnemyToFlatEarther(ctx: GameSimulationContext, enemy: Ene
     remainingSeconds: 2.8,
   });
 
-  emitGlobeShatter(
-    enemy.x + enemy.width * 0.5,
-    enemy.y + 12,
-    enemy.kind,
-    isBoss,
-    ctx.particles
-  );
+  emitGlobeShatter(enemy.x + enemy.width * 0.5, enemy.y + 12, enemy.kind, isBoss, ctx.particles);
   ctx.triggerMicroShake(isBoss ? 7.5 : 4.0, isBoss ? 0.22 : 0.11);
   ctx.triggerHitstop(isBoss ? 0.075 : 0.035);
   ctx.observer?.onGloberSaved?.(quote, grantedAbility);

@@ -26,21 +26,21 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
 
   return (
     <RetroArcadeBackdrop>
-      <div className="safe-area-shell flex h-full w-full flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#2B4466] bg-[#0D1B2A]/90 px-3 py-1.5">
-          <div className="flex items-center gap-2">
+      <div className="safe-area-shell flex h-full w-full flex-col gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#35547A] bg-[#0D1B2A]/92 px-3.5 py-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onBack}
-              className="flex cursor-pointer items-center gap-1 rounded-xl border border-[#2B4466] bg-[#16263A] px-2.5 py-1 font-arcade text-[#A8E6FF] hover:border-[#00E5FF]"
-              style={{ fontSize: 'clamp(0.5rem, 1.3vh, 0.65rem)' }}
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3 py-1.5 font-body font-bold text-[#D8ECFF] hover:border-[#00E5FF]"
+              style={{ fontSize: 'clamp(0.84rem, 1.4vw, 1rem)' }}
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-4 w-4" />
               {s.navBack}
             </button>
             <h1
-              className="font-arcade text-[#FFD600]"
-              style={{ fontSize: 'clamp(0.68rem, 2vh, 0.98rem)' }}
+              className="font-arcade text-[#FFE875]"
+              style={{ fontSize: 'clamp(1rem, 2.3vw, 1.38rem)' }}
             >
               {s.leaderboardTitle}
             </h1>
@@ -50,39 +50,38 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
           <button
             type="button"
             onClick={() => setTick((n) => n + 1)}
-            className="flex cursor-pointer items-center gap-1 rounded-xl border border-[#00E5FF]/55 bg-[#16263A] px-2.5 py-1 font-arcade text-[#00E5FF] hover:bg-[#00E5FF]/20"
-            style={{ fontSize: 'clamp(0.48rem, 1.2vh, 0.62rem)' }}
+            className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#00E5FF]/60 bg-[#16263A] px-3 py-1.5 font-body text-sm font-bold text-[#5CEEFF] hover:bg-[#00E5FF]/20"
           >
-            <RefreshCw className="h-3 w-3" />
+            <RefreshCw className="h-4 w-4" />
             {s.leaderboardRefresh}
           </button>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2.5">
           <button
             type="button"
             onClick={() => setTab('score')}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-xl border-2 px-3 py-1 font-arcade ${
+            className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-4 py-1.5 font-body font-bold ${
               tab === 'score'
-                ? 'border-[#FFD600] bg-[#FFD600]/20 text-[#FFD600]'
-                : 'border-[#2B4466] bg-[#0D1B2A]/85 text-[#A8E6FF]'
+                ? 'border-[#FFD600] bg-[#FFD600]/20 text-[#FFE875]'
+                : 'border-[#35547A] bg-[#0D1B2A]/90 text-[#CBE8FF]'
             }`}
-            style={{ fontSize: 'clamp(0.5rem, 1.3vh, 0.66rem)' }}
+            style={{ fontSize: 'clamp(0.86rem, 1.45vw, 1.02rem)' }}
           >
-            <Trophy className="h-3.5 w-3.5" />
+            <Trophy className="h-4 w-4" />
             {s.leaderboardTabScore}
           </button>
           <button
             type="button"
             onClick={() => setTab('bossRush')}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-xl border-2 px-3 py-1 font-arcade ${
+            className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-4 py-1.5 font-body font-bold ${
               tab === 'bossRush'
-                ? 'border-[#FF3D57] bg-[#FF3D57]/20 text-[#FF9F1C]'
-                : 'border-[#2B4466] bg-[#0D1B2A]/85 text-[#A8E6FF]'
+                ? 'border-[#FF3D57] bg-[#FF3D57]/20 text-[#FFB35C]'
+                : 'border-[#35547A] bg-[#0D1B2A]/90 text-[#CBE8FF]'
             }`}
-            style={{ fontSize: 'clamp(0.5rem, 1.3vh, 0.66rem)' }}
+            style={{ fontSize: 'clamp(0.86rem, 1.45vw, 1.02rem)' }}
           >
-            <Timer className="h-3.5 w-3.5" />
+            <Timer className="h-4 w-4" />
             {s.leaderboardTabBossRush}
           </button>
         </div>
@@ -90,42 +89,48 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
         <div className="flex-1 overflow-y-auto pr-1">
           {tab === 'score' ? (
             scores.length === 0 ? (
-              <div className="rounded-2xl border border-[#2B4466] bg-[#0D1B2A]/85 p-6 text-center text-sm text-[#A8E6FF]">
+              <div className="rounded-2xl border-2 border-[#35547A] bg-[#0D1B2A]/90 p-8 text-center font-body text-base text-[#D8ECFF]">
                 {s.leaderboardEmpty}
               </div>
             ) : (
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {scores.map((entry, idx) => {
                   const isYou = entry.userId === currentUid;
                   return (
                     <div
                       key={`${entry.userId}_${idx}`}
-                      className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 ${
+                      className={`flex items-center justify-between gap-3 rounded-xl border-2 px-4 py-2.5 ${
                         isYou
-                          ? 'border-[#00E5FF] bg-[#0E2B3D]/90'
-                          : 'border-[#2B4466] bg-[#0D1B2A]/85'
+                          ? 'border-[#00E5FF] bg-[#0E2B3D]/92'
+                          : 'border-[#35547A] bg-[#0D1B2A]/90'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-7 font-arcade text-sm text-[#FFD600]">#{idx + 1}</span>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-9 font-arcade text-base text-[#FFE875] tabular-nums">#{idx + 1}</span>
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate font-arcade text-xs text-[#F4F8FF]">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="truncate font-body font-extrabold text-[#F4F8FF]"
+                              style={{ fontSize: 'clamp(0.95rem, 1.5vw, 1.12rem)' }}
+                            >
                               {entry.displayName}
                             </span>
                             {isYou && (
-                              <span className="rounded bg-[#00E5FF]/25 px-1.5 py-0.5 font-arcade text-[0.5rem] text-[#00E5FF]">
-                                {s.leaderboardYouTag}
+                              <span className="font-body text-xs font-bold text-[#5CEEFF]">
+                                ({s.leaderboardYouTag})
                               </span>
                             )}
                           </div>
-                          <div className="text-[0.68rem] text-[#A8E6FF]/80">
-                            {s.leaderboardStatPrefix}: {entry.levelsCleared}/22 •{' '}
+                          <div className="font-body text-sm text-[#CBE8FF]">
+                            {s.leaderboardStatPrefix}: {entry.levelsCleared}/22 ·{' '}
                             {s.menuGlobersLabel}: {entry.savedGlobersCount}
                           </div>
                         </div>
                       </div>
-                      <span className="font-arcade text-sm text-[#39E75F]">
+                      <span
+                        className="font-arcade text-[#7DFF9C] tabular-nums"
+                        style={{ fontSize: 'clamp(0.95rem, 1.6vw, 1.2rem)' }}
+                      >
                         {entry.totalScore.toLocaleString(isEnglish ? 'en-US' : 'cs-CZ')}
                       </span>
                     </div>
@@ -134,32 +139,32 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
               </div>
             )
           ) : rushRecords.length === 0 ? (
-            <div className="rounded-2xl border border-[#2B4466] bg-[#0D1B2A]/85 p-6 text-center text-sm text-[#A8E6FF]">
+            <div className="rounded-2xl border-2 border-[#35547A] bg-[#0D1B2A]/90 p-8 text-center font-body text-base text-[#D8ECFF]">
               {s.leaderboardEmptyBossRush}
             </div>
           ) : (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               {rushRecords.map((rec, idx) => (
                 <div
                   key={`${rec.userId}_${rec.updatedAtMillis}_${idx}`}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-[#FF3D57]/45 bg-[#1B1220]/85 px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#FF3D57]/55 bg-[#1B1220]/90 px-4 py-2.5"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-7 font-arcade text-sm text-[#FF9F1C]">#{idx + 1}</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-9 font-arcade text-base text-[#FFB35C] tabular-nums">#{idx + 1}</span>
                     <div className="min-w-0">
-                      <div className="truncate font-arcade text-xs text-[#F4F8FF]">
+                      <div className="truncate font-body text-base font-extrabold text-[#F4F8FF]">
                         {rec.displayName}
                       </div>
-                      <div className="text-[0.68rem] text-[#A8E6FF]/80">
-                        {rec.bossesClearedCount} boss • {rec.rewardTitle}
+                      <div className="font-body text-sm text-[#CBE8FF]">
+                        {rec.bossesClearedCount} boss · {rec.rewardTitle}
                       </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-arcade text-xs text-[#00E5FF]">
+                  <div className="text-right tabular-nums">
+                    <div className="font-arcade text-sm text-[#5CEEFF]">
                       {formatTimeMillis(rec.bestTimeMillis)}
                     </div>
-                    <div className="font-arcade text-[0.58rem] text-[#FFD600]">
+                    <div className="font-body text-sm font-bold text-[#FFE875]">
                       {rec.totalScore.toLocaleString(isEnglish ? 'en-US' : 'cs-CZ')} b
                     </div>
                   </div>

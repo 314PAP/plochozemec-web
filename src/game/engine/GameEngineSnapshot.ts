@@ -16,6 +16,7 @@ export interface SnapshotHost {
   shakeTimer: number; shakeIntensity: number; bannerMessage: { title: string; body: string; accentHex: number; remainingSeconds: number } | null;
   isPaused: boolean; isVictory: boolean; isGameOver: boolean; lastDeathTitle: string; lastDeathMessage: string; lastFellIntoPit: boolean;
   reflectedInRun: number; parriedInRun: number; bossRushMeta: { active: boolean; totalElapsedMillis: number; currentStage: number; totalStages: number };
+  checkpoint: { hasCheckpoint: boolean; x: number; y: number; reached: boolean };
   hasAbility: (t: SpecialAbilityType) => boolean; isPortalUnlocked: () => boolean; computeStars: () => number;
 }
 
@@ -49,7 +50,7 @@ export function buildGameSnapshot(host: SnapshotHost): GameSnapshot {
       Math.min(1, host.player.slapCooldown / Math.max(0.05, maxCooldown))
     );
     const comboRemainingFraction =
-      host.comboCount > 1 ? Math.max(0, Math.min(1, host.comboResetTimer / 3.8)) : 0;
+      host.comboCount > 1 ? Math.max(0, Math.min(1, host.comboResetTimer / 5.0)) : 0;
 
     const activeBoss = host.enemies.find(
       (e) => isEnemyBoss(e.kind) && !e.convertedToFlatEarther
@@ -123,5 +124,9 @@ export function buildGameSnapshot(host: SnapshotHost): GameSnapshot {
         : '',
       reflectedProjectilesInRun: host.reflectedInRun,
       parriedChargesInRun: host.parriedInRun,
+      hasCheckpoint: host.checkpoint.hasCheckpoint,
+      checkpointX: host.checkpoint.x,
+      checkpointY: host.checkpoint.y,
+      checkpointReached: host.checkpoint.reached,
     };
   }

@@ -14,11 +14,11 @@ export interface DominikPhysicsStepResult {
   bounced: boolean;
 }
 
-export const MAX_FALL_SPEED = 820;
-export const COYOTE_TIME_SECONDS = 0.11;
-export const JUMP_BUFFER_SECONDS = 0.12;
-export const JUMP_CUTOFF_THRESHOLD = -180;
-export const JUMP_CUTOFF_FACTOR = 0.55;
+export const MAX_FALL_SPEED = 780;
+export const COYOTE_TIME_SECONDS = 0.16;
+export const JUMP_BUFFER_SECONDS = 0.17;
+export const JUMP_CUTOFF_THRESHOLD = -165;
+export const JUMP_CUTOFF_FACTOR = 0.5;
 
 export function applyJumpCutoff(player: PlayerState): void {
   if (player.vy < JUMP_CUTOFF_THRESHOLD) {

@@ -87,6 +87,10 @@ export interface GameSnapshot {
   activeBossStrategyHint: string;
   reflectedProjectilesInRun: number;
   parriedChargesInRun: number;
+  hasCheckpoint: boolean;
+  checkpointX: number;
+  checkpointY: number;
+  checkpointReached: boolean;
 }
 
 export enum SubMenuTab {

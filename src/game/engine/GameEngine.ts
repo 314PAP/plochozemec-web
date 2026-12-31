@@ -1,5 +1,7 @@
 import { applyLoadLevel, createInitialPlayer, runEnemyBodyCollisions, runHazardCollisions, runHurtPlayer, runPortalExit, runScoreBossEncounter, runSignposts, runTimers } from "./GameEngineHelpers";
 import { buildGameSnapshot } from "./GameEngineSnapshot";
+import { checkAndActivateCheckpoint, CheckpointState, computeLevelCheckpoint, respawnPlayerSafely } from "./checkpointHelper";
+import { DominikQuips } from "./dominikQuips";
 import {
   ActiveAbilityState,
   Collectible,
@@ -132,12 +134,8 @@ export class GameEngine implements GameSimulationContext {
   private portalPreviouslyUnlocked = false;
   reflectedInRun = 0;
   parriedInRun = 0;
-  bossRushMeta: BossRushHudContext = {
-    active: false,
-    totalElapsedMillis: 0,
-    currentStage: 1,
-    totalStages: 1,
-  };
+  checkpoint: CheckpointState;
+  bossRushMeta: BossRushHudContext = { active: false, totalElapsedMillis: 0, currentStage: 1, totalStages: 1 };
 
   constructor(
     initialLevel: LevelDefinition,
@@ -161,6 +159,7 @@ export class GameEngine implements GameSimulationContext {
       remainingSeconds: 4.2,
     };
     this.scoreBossEncounter.reset(initialLevel);
+    this.checkpoint = computeLevelCheckpoint(initialLevel);
     this.portalPreviouslyUnlocked = this.isPortalUnlocked();
   }
 
@@ -178,7 +177,10 @@ export class GameEngine implements GameSimulationContext {
     this.isPaused = !this.isPaused;
   }
 
-  loadLevel(newLevel: LevelDefinition): void { applyLoadLevel(this, newLevel); }
+  loadLevel(newLevel: LevelDefinition): void {
+    applyLoadLevel(this, newLevel);
+    this.checkpoint = computeLevelCheckpoint(newLevel);
+  }
   dispatchMove(direction: number): void {
     this.moveDirection = Math.max(-1, Math.min(1, Math.round(direction)));
   }
@@ -213,21 +215,18 @@ export class GameEngine implements GameSimulationContext {
     );
     this.observer?.onPlayerSlap?.();
 
-    const prevObserver = this.observer;
-    const trackedObserver: GameEventObserver = {
-      ...prevObserver,
-      onProjectileReflected: () => {
-        this.reflectedInRun += 1;
-        prevObserver?.onProjectileReflected?.();
-      },
-      onBossChargeParried: () => {
-        this.parriedInRun += 1;
-        prevObserver?.onBossChargeParried?.();
-      },
+    this.runTrackedSlapHits();
+  }
+
+  private runTrackedSlapHits(): void {
+    const prev = this.observer;
+    this.observer = {
+      ...prev,
+      onProjectileReflected: () => { this.reflectedInRun += 1; prev?.onProjectileReflected?.(); },
+      onBossChargeParried: () => { this.parriedInRun += 1; prev?.onBossChargeParried?.(); },
     };
-    this.observer = trackedObserver;
     evaluateSlapHits(this);
-    this.observer = prevObserver;
+    this.observer = prev;
   }
 
   step(rawDt: number, viewportWidth = 860): void {
@@ -262,9 +261,21 @@ export class GameEngine implements GameSimulationContext {
     this.checkEnemyBodyCollisions();
     this.updateScoreBossEncounter(dt);
 
+    if (checkAndActivateCheckpoint(this.player, this.checkpoint, this.elapsedSeconds, this.bubbles, (x, y, c, n) => this.spawnBurst(x, y, c, n))) {
+      this.observer?.onCheckpointReached?.();
+    }
+
     const nowUnlocked = this.isPortalUnlocked();
     if (!this.portalPreviouslyUnlocked && nowUnlocked) {
       this.portalPreviouslyUnlocked = true;
+      this.bubbles.push({
+        id: `portal_q_${Math.round(this.elapsedSeconds * 10)}`,
+        x: this.player.x + this.player.width * 0.5,
+        y: this.player.y - 16,
+        text: DominikQuips.portal(this.score),
+        accentColorArgb: 0xff39e75f,
+        remainingSeconds: 2.5,
+      });
       this.observer?.onPortalUnlocked?.();
     } else {
       this.portalPreviouslyUnlocked = nowUnlocked;
@@ -311,6 +322,14 @@ export class GameEngine implements GameSimulationContext {
     emitMovementEffects(this, stepResult);
 
     if (stepResult.collision.fellBelowWorld) {
+      this.player.hp -= 1;
+      this.comboCount = 0;
+      this.comboResetTimer = 0;
+      if (this.player.hp > 0) {
+        respawnPlayerSafely(this.player, this.checkpoint, this.level.spawnX, this.level.spawnY, this.elapsedSeconds, this.bubbles, (x, y, c, n) => this.spawnBurst(x, y, c, n));
+        this.observer?.onPlayerHurt?.();
+        return;
+      }
       this.player.hp = 0;
       this.isGameOver = true;
       this.lastFellIntoPit = true;
@@ -321,22 +340,7 @@ export class GameEngine implements GameSimulationContext {
       return;
     }
 
-    if (this.player.slapTimer > 0) {
-      const prevObserver = this.observer;
-      this.observer = {
-        ...prevObserver,
-        onProjectileReflected: () => {
-          this.reflectedInRun += 1;
-          prevObserver?.onProjectileReflected?.();
-        },
-        onBossChargeParried: () => {
-          this.parriedInRun += 1;
-          prevObserver?.onBossChargeParried?.();
-        },
-      };
-      evaluateSlapHits(this);
-      this.observer = prevObserver;
-    }
+    if (this.player.slapTimer > 0) this.runTrackedSlapHits();
   }
 
   private checkSignposts(): void { runSignposts(this); }

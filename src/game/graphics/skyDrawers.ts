@@ -1,4 +1,5 @@
 import { WeatherState, WeatherType, WorldTheme } from "../../types/game";
+import { drawBiomeHorizonWaterOrIce, drawVolumetricClouds } from "./biomeDecorDrawers";
 import { paletteFor, rgba } from "./themePalettes";
 export function roundRectPath(
   ctx: CanvasRenderingContext2D,
@@ -226,19 +227,7 @@ export function drawParallaxBackground(
   ctx.fill();
   ctx.restore();
 
-  // Clouds
-  for (let c = 0; c <= 4; c++) {
-    const span = width + 240;
-    const cxCloud = (((c * 240 + time * (8 + (c % 2) * 5) - camX * 0.1) % span) + span) % span - 120;
-    const cyCloud = height * (0.22 + (c % 3) * 0.11);
-    const cw = 76 + (c % 3) * 28;
-    ctx.fillStyle = rgba(pal.domeAccent, 0.08);
-    roundRectPath(ctx, cxCloud, cyCloud, cw, 16, 8);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
-    roundRectPath(ctx, cxCloud + 12, cyCloud - 8, cw * 0.58, 14, 7);
-    ctx.fill();
-  }
+  drawVolumetricClouds(ctx, width, height, theme, camX, time);
 
   // Biome landmarks
   if (theme === WorldTheme.MOON_STUDIO || theme === WorldTheme.BOSS_STUDIO) {
@@ -369,6 +358,9 @@ export function drawParallaxBackground(
     ctx.lineTo(mx + 92, height - peakHeight);
     ctx.stroke();
   }
+
+  // Animated water waves / ice sheen at the horizon
+  drawBiomeHorizonWaterOrIce(ctx, width, height, theme, camX, time);
 
   // Horizon mist glow
   const hGlow = ctx.createLinearGradient(0, height * 0.7, 0, height);

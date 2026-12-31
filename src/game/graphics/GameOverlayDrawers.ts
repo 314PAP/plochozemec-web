@@ -100,24 +100,24 @@ export function drawFloatingBubbles(
   scale: number
 ): void {
   ctx.save();
-  ctx.font = '10px "Silkscreen", monospace';
+  ctx.font = '700 13.5px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
 
   for (const bubble of snapshot.bubbles) {
     const sx = (bubble.x - camX) * scale;
     const sy = bubble.y * scale;
-    if (sx < -140 || sx > viewWidth + 140) continue;
+    if (sx < -160 || sx > viewWidth + 160) continue;
 
     const fadeAlpha = Math.max(0.12, Math.min(1, bubble.remainingSeconds / 0.35));
-    const lines = formatBubbleTextTwoLines(bubble.text);
-    const lineHeight = 13;
-    const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), 48);
-    const padX = 12;
-    const padY = 7;
+    const lines = formatBubbleTextTwoLines(bubble.text, 24);
+    const lineHeight = 17;
+    const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), 62);
+    const padX = 14;
+    const padY = 8;
     const bw = textW + padX * 2;
     const bh = lines.length * lineHeight + padY * 2;
-    const tailH = 7;
+    const tailH = 8;
     const left = Math.max(8, Math.min(Math.max(8, viewWidth - bw - 8), sx - bw * 0.5));
     const top = Math.max(10, sy - bh - tailH);
     const borderCol = argbToRgba(bubble.accentColorArgb, 0.92 * fadeAlpha);
@@ -186,14 +186,14 @@ export function drawOffscreenObjectiveIndicators(
 
   const drawPill = (label: string, pointsRight: boolean, centerY: number, accentRgb: string) => {
     ctx.save();
-    ctx.font = '10px "Silkscreen", monospace';
+    ctx.font = '800 13px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     const textW = ctx.measureText(label).width;
-    const padH = 10;
-    const padV = 6;
+    const padH = 12;
+    const padV = 7;
     const pillW = textW + padH * 2;
-    const pillH = 12 + padV * 2;
+    const pillH = 14 + padV * 2;
     const margin = 10 + pulse * 4;
     const left = pointsRight
       ? Math.max(8, width - pillW - margin)
@@ -301,10 +301,10 @@ export function drawGravityShockFlatEarthOverlay(
     'CURVE CORRECTION: 0.00° • DISK IS FLAT'
   );
   ctx.save();
-  ctx.font = '9px "Silkscreen", monospace';
+  ctx.font = '800 12px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillStyle = `rgba(0, 229, 255, ${(0.85 * alpha).toFixed(3)})`;
-  ctx.fillText(labelText, width * 0.5, Math.max(18, horizonY - 4));
+  ctx.fillStyle = `rgba(0, 229, 255, ${(0.92 * alpha).toFixed(3)})`;
+  ctx.fillText(labelText, width * 0.5, Math.max(20, horizonY - 6));
   ctx.restore();
 }

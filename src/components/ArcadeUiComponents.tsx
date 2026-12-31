@@ -50,10 +50,9 @@ export function computeLevelStars(
 
 export const PipapDevBadge: React.FC<{ className?: string }> = ({ className = '' }) => (
   <span
-    className={`inline-flex items-center gap-1.5 rounded-full border border-[#00E5FF]/40 bg-[#0D1B2A]/85 px-2.5 py-0.5 font-arcade text-[#00E5FF] shadow-[0_0_12px_rgba(0,229,255,0.22)] ${className}`}
-    style={{ fontSize: 'clamp(0.5rem, 1.15vw, 0.65rem)' }}
+    className={`inline-flex items-center gap-1.5 rounded-lg border border-[#00E5FF]/45 bg-[#0D1B2A]/90 px-3 py-1 font-arcade text-[#00E5FF] shadow-[0_0_12px_rgba(0,229,255,0.2)] whitespace-nowrap shrink-0 ${className}`}
+    style={{ fontSize: 'clamp(0.7rem, 1.3vw, 0.88rem)' }}
   >
-    <span className="h-1.5 w-1.5 rounded-full bg-[#39E75F]" />
     PIPAP DEV
   </span>
 );
@@ -61,37 +60,37 @@ export const PipapDevBadge: React.FC<{ className?: string }> = ({ className = ''
 export const RotatePhoneOverlay: React.FC<{ isEnglish: boolean }> = ({ isEnglish }) => (
   <div className="landscape-only-warning fixed inset-0 z-50 flex-col items-center justify-center bg-[#080E17]/97 px-6 text-center backdrop-blur-md">
     <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[#00E5FF] bg-[#0D1B2A] text-[#00E5FF] shadow-[0_0_24px_rgba(0,229,255,0.3)] animate-gentle-pulse">
-      <RotateCw className="h-8 w-8" />
+      <RotateCw className="h-9 w-9" />
     </div>
     <h2
       className="font-arcade text-[#FFD600] tracking-wider"
-      style={{ fontSize: 'clamp(0.95rem, 4vw, 1.3rem)' }}
+      style={{ fontSize: 'clamp(1.1rem, 4.5vw, 1.55rem)' }}
     >
       {isEnglish ? 'ROTATE YOUR PHONE' : 'OTOČ TELEFON NA ŠÍŘKU'}
     </h2>
     <p
-      className="mt-2 max-w-xs text-[#A8E6FF]/90"
-      style={{ fontSize: 'clamp(0.75rem, 3vw, 0.95rem)' }}
+      className="mt-3 max-w-sm font-body text-[#E2F1FF] leading-relaxed"
+      style={{ fontSize: 'clamp(0.95rem, 3.4vw, 1.15rem)' }}
     >
       {isEnglish
         ? 'Plochozemec is built for horizontal landscape play (16:9 / Samsung).'
         : 'Plochozemec je určený pro hraní na šířku (landscape) s dotykovým ovládáním.'}
     </p>
-    <PipapDevBadge className="mt-4" />
+    <PipapDevBadge className="mt-5" />
   </div>
 );
 
-const DETERMINISTIC_STARS = Array.from({ length: 28 }, (_, i) => ({
+const DETERMINISTIC_STARS = Array.from({ length: 34 }, (_, i) => ({
   x: (i * 37.3) % 100,
-  y: (i * 19.7) % 62,
-  size: i % 5 === 0 ? 3 : i % 3 === 0 ? 2 : 1.5,
+  y: (i * 19.7) % 66,
+  size: i % 5 === 0 ? 3.5 : i % 3 === 0 ? 2.5 : 1.5,
   opacity: 0.35 + (i % 4) * 0.16,
 }));
 
 export const RetroArcadeBackdrop: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
   <div className="relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#060B13] via-[#0D1B2A] to-[#08121E]">
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute left-1/2 top-[-28%] h-[78%] w-[135%] -translate-x-1/2 rounded-full border-2 border-[#00E5FF]/20 bg-[radial-gradient(ellipse_at_bottom,rgba(0,229,255,0.14)_0%,rgba(157,78,221,0.08)_38%,transparent_72%)]" />
+      <div className="absolute left-1/2 top-[-28%] h-[78%] w-[135%] -translate-x-1/2 rounded-full border-2 border-[#00E5FF]/20 bg-[radial-gradient(ellipse_at_bottom,rgba(0,229,255,0.16)_0%,rgba(157,78,221,0.08)_38%,transparent_72%)]" />
       <div className="absolute inset-x-0 bottom-0 h-[34%] bg-[linear-gradient(to_top,rgba(0,229,255,0.12)_0%,transparent_100%)]" />
       <div className="absolute inset-x-0 bottom-0 h-[28%] opacity-25 [background-image:linear-gradient(to_right,rgba(0,229,255,0.35)_1px,transparent_1px),linear-gradient(to_top,rgba(0,229,255,0.35)_1px,transparent_1px)] [background-size:48px_28px]" />
       {DETERMINISTIC_STARS.map((star, idx) => (
@@ -122,7 +121,7 @@ export const DailyFactTickerCard: React.FC<{ isEnglish: boolean; className?: str
   useEffect(() => {
     const id = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % Math.max(1, facts.length));
-    }, 7500);
+    }, 8500);
     return () => window.clearInterval(id);
   }, [facts.length]);
 
@@ -132,11 +131,11 @@ export const DailyFactTickerCard: React.FC<{ isEnglish: boolean; className?: str
     <button
       type="button"
       onClick={() => setIndex((prev) => (prev + 1) % Math.max(1, facts.length))}
-      className={`w-full cursor-pointer rounded-xl border border-[#FFD600]/45 bg-[#0D1B2A]/88 px-3 py-1.5 text-left transition hover:border-[#FFD600] hover:bg-[#16263A]/90 ${className}`}
+      className={`w-full cursor-pointer rounded-xl border border-[#FFD600]/50 bg-[#0D1B2A]/92 px-4 py-2 text-left transition hover:border-[#FFD600] hover:bg-[#16263A]/95 ${className}`}
     >
       <p
-        className="font-body leading-snug text-[#FFE885]"
-        style={{ fontSize: 'clamp(0.62rem, 1.35vw, 0.78rem)' }}
+        className="font-body font-medium leading-snug text-[#FFF0A0]"
+        style={{ fontSize: 'clamp(0.84rem, 1.45vw, 1.05rem)' }}
       >
         {safeText}
       </p>
@@ -148,7 +147,7 @@ export const ArcadeStarsRow: React.FC<{
   stars: number;
   maxStars?: number;
   sizeClass?: string;
-}> = ({ stars, maxStars = 3, sizeClass = 'h-3.5 w-3.5' }) => (
+}> = ({ stars, maxStars = 3, sizeClass = 'h-4 w-4' }) => (
   <div className="inline-flex items-center gap-0.5">
     {Array.from({ length: maxStars }, (_, i) => {
       const filled = i < stars;
@@ -156,7 +155,7 @@ export const ArcadeStarsRow: React.FC<{
         <Star
           key={i}
           className={`${sizeClass} ${
-            filled ? 'fill-[#FFD600] text-[#FFD600]' : 'fill-transparent text-[#3B5270]'
+            filled ? 'fill-[#FFD600] text-[#FFD600]' : 'fill-transparent text-[#466184]'
           }`}
         />
       );
@@ -167,48 +166,48 @@ export const ArcadeStarsRow: React.FC<{
 export const PrivacyPolicyDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const s = strings();
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border-2 border-[#00E5FF] bg-[#0D1B2A] p-4 shadow-[0_0_32px_rgba(0,229,255,0.28)]">
-        <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#2B4466] pb-2">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-xl rounded-2xl border-2 border-[#00E5FF] bg-[#0D1B2A] p-5 shadow-[0_0_32px_rgba(0,229,255,0.28)]">
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#2B4466] pb-3">
           <h2
             className="font-arcade text-[#00E5FF]"
-            style={{ fontSize: 'clamp(0.8rem, 2.2vw, 1.05rem)' }}
+            style={{ fontSize: 'clamp(1rem, 2.4vw, 1.3rem)' }}
           >
             {s.privacyTitle}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[#2B4466] p-1 text-[#A8E6FF] hover:border-[#00E5FF] hover:text-white"
+            className="cursor-pointer rounded-lg border border-[#2B4466] p-1.5 text-[#D8ECFF] hover:border-[#00E5FF] hover:text-white"
             aria-label={s.privacyClose}
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
         <div
-          className="space-y-2.5 text-[#D8EBFF]"
-          style={{ fontSize: 'clamp(0.7rem, 1.5vw, 0.85rem)' }}
+          className="space-y-3 font-body leading-relaxed text-[#E4F2FF]"
+          style={{ fontSize: 'clamp(0.9rem, 1.45vw, 1.06rem)' }}
         >
           <div>
-            <h3 className="font-arcade text-[#FFD600]">{s.privacySectionAccountTitle}</h3>
-            <p className="mt-0.5 text-[#A8E6FF]/90">{s.privacySectionAccountBody}</p>
+            <h3 className="font-bold text-[#FFD600]">{s.privacySectionAccountTitle}</h3>
+            <p className="mt-1 text-[#C8E4FF]">{s.privacySectionAccountBody}</p>
           </div>
           <div>
-            <h3 className="font-arcade text-[#FFD600]">{s.privacySectionCloudTitle}</h3>
-            <p className="mt-0.5 text-[#A8E6FF]/90">{s.privacySectionCloudBody}</p>
+            <h3 className="font-bold text-[#FFD600]">{s.privacySectionCloudTitle}</h3>
+            <p className="mt-1 text-[#C8E4FF]">{s.privacySectionCloudBody}</p>
           </div>
           <div>
-            <h3 className="font-arcade text-[#FFD600]">{s.privacySectionControlsTitle}</h3>
-            <p className="mt-0.5 text-[#A8E6FF]/90">{s.privacySectionControlsBody}</p>
+            <h3 className="font-bold text-[#FFD600]">{s.privacySectionControlsTitle}</h3>
+            <p className="mt-1 text-[#C8E4FF]">{s.privacySectionControlsBody}</p>
           </div>
         </div>
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-5 flex items-center justify-between">
           <PipapDevBadge />
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xl border border-[#00E5FF] bg-[#00E5FF]/15 px-4 py-1.5 font-arcade text-[#00E5FF] hover:bg-[#00E5FF]/25"
-            style={{ fontSize: 'clamp(0.65rem, 1.4vw, 0.78rem)' }}
+            className="cursor-pointer rounded-xl border-2 border-[#00E5FF] bg-[#00E5FF]/20 px-5 py-2 font-body font-bold text-[#00E5FF] hover:bg-[#00E5FF]/30"
+            style={{ fontSize: 'clamp(0.88rem, 1.45vw, 1.02rem)' }}
           >
             {s.privacyClose}
           </button>
@@ -234,7 +233,7 @@ export const PixelSpritePreview: React.FC<PixelSpritePreviewProps> = ({
   collectibleKind,
   turbo = false,
   frameIndex = 0,
-  sizePx = 32,
+  sizePx = 38,
   className = '',
 }) => {
   const ref = useRef<HTMLCanvasElement | null>(null);
@@ -262,7 +261,10 @@ export const PixelSpritePreview: React.FC<PixelSpritePreviewProps> = ({
     <canvas
       ref={ref}
       className={`pixelated shrink-0 ${className}`}
-      style={{ width: `clamp(22px, ${sizePx * 0.14}vh, ${sizePx}px)`, height: `clamp(22px, ${sizePx * 0.14}vh, ${sizePx}px)` }}
+      style={{
+        width: `clamp(26px, ${sizePx * 0.16}vh, ${sizePx}px)`,
+        height: `clamp(26px, ${sizePx * 0.16}vh, ${sizePx}px)`,
+      }}
     />
   );
 };
@@ -285,8 +287,8 @@ export class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="flex h-[100dvh] w-full flex-col items-center justify-center bg-[#080E17] p-6 text-center text-[#F4F8FF]">
-          <h1 className="font-arcade text-lg text-[#FF3D57]">PLOCHOZEMEC ERROR</h1>
-          <p className="mt-2 max-w-md text-sm text-[#A8E6FF]">
+          <h1 className="font-arcade text-xl text-[#FF3D57]">PLOCHOZEMEC ERROR</h1>
+          <p className="mt-3 max-w-md font-body text-base text-[#D8ECFF]">
             {GameLocale.tr(
               'Něco se pokazilo při vykreslování. Obnov stránku.',
               'Something went wrong while rendering. Reload the page.'
@@ -295,7 +297,7 @@ export class ErrorBoundary extends React.Component<
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-4 cursor-pointer rounded-xl border border-[#00E5FF] bg-[#00E5FF]/20 px-5 py-2 font-arcade text-xs text-[#00E5FF]"
+            className="mt-5 cursor-pointer rounded-xl border-2 border-[#00E5FF] bg-[#00E5FF]/20 px-6 py-2.5 font-body text-base font-bold text-[#00E5FF]"
           >
             {GameLocale.tr('OBNOVIT HRU', 'RELOAD GAME')}
           </button>

@@ -179,6 +179,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         onTeaBoost: () => sound.playSoundEvent(GameSoundEvent.TEA_BOOST),
         onBossWarning: () => sound.playSoundEvent(GameSoundEvent.BOSS_WARNING),
         onBossEncounterStarted: () => sound.playSoundEvent(GameSoundEvent.BOSS_ENCOUNTER_START),
+        onCheckpointReached: () => { sound.playSoundEvent(GameSoundEvent.COMBO_UP); haptics.vibrateCollectible(); },
         onPortalUnlocked: () => sound.playSoundEvent(GameSoundEvent.PORTAL_OPEN),
         onGameOver: () => {
           if (handledEndRef.current) return;
@@ -363,6 +364,21 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
       {snapshot.isPaused && !showEndModal && (
         <PauseModal
+          musicVolume={save.musicVolume}
+          sfxVolume={save.sfxVolume}
+          musicEnabled={save.musicEnabled}
+          sfxEnabled={save.sfxEnabled}
+          onChangeVolumes={(mv, sv) => {
+            sound.setMusicVolume(mv);
+            sound.setSfxVolume(sv);
+            repo.updateAudioVolumes(mv, sv);
+          }}
+          onToggleAudioEnabled={(me, se) => {
+            setMuted(!me && !se);
+            sound.setMusicEnabled(me);
+            sound.setSfxEnabled(se);
+            repo.updateAudioSettings(me, se);
+          }}
           onResume={() => engineRef.current?.setPaused(false)}
           onRestart={handleRetry}
           onBackToMap={onBackToMap}

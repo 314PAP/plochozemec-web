@@ -12,6 +12,7 @@ import {
 } from '../../types/game';
 import { drawDominik } from './DominikRenderer';
 import {
+  drawCheckpointFlag,
   drawHazards,
   drawParallaxBackground,
   drawPlatforms,
@@ -20,6 +21,7 @@ import {
   drawVignetteOverlay,
   drawWeatherOverlay,
 } from './GameBackdropRenderer';
+import { drawCoinMagnetLines } from './biomeDecorDrawers';
 import {
   getCollectibleSprite,
   getEnemySprite,
@@ -54,7 +56,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       const w = Math.max(320, Math.round(rect.width));
       const h = Math.max(240, Math.round(rect.height));
       sizeRef.current = { w, h };
-      const dpr = Math.min(2, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
+      const dpr = Math.min(3, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -92,8 +94,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     ctx.translate(0, shakeY + verticalOffsetPx);
     drawSignposts(ctx, logicalW, snapshot, camX, scale);
     drawPlatforms(ctx, logicalW, snapshot, camX, scale);
+    drawCheckpointFlag(ctx, logicalW, snapshot, camX, scale);
     drawHazards(ctx, logicalW, snapshot, camX, scale);
     drawPortal(ctx, snapshot, camX, scale);
+    drawCoinMagnetLines(ctx, logicalW, snapshot, camX, scale);
     drawCollectibles(ctx, logicalW, snapshot, camX, scale);
     drawEnemies(ctx, logicalW, snapshot, camX, scale);
     drawDominik(
@@ -132,7 +136,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     <div ref={containerRef} className="relative w-full h-full overflow-hidden bg-[#080E17]">
       <canvas
         ref={canvasRef}
-        className="block w-full h-full pixelated"
+        className="block w-full h-full"
         style={
           shockActive
             ? {

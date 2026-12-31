@@ -1,21 +1,5 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Silkscreen";
-  src: url("./fonts/silkscreen.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Space Grotesk";
-  src: url("./fonts/space_grotesk.ttf") format("truetype");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 @layer base {
   html,
   body,
@@ -26,7 +10,10 @@
     padding: 0;
     background-color: #080e17;
     color: #f4f8ff;
-    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: clamp(14px, 1.05vw, 18px);
+    line-height: 1.48;
+    letter-spacing: 0.01em;
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
@@ -35,18 +22,25 @@
 }
 
 .safe-area-shell {
-  padding-top: max(0.35rem, env(safe-area-inset-top));
-  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
-  padding-left: max(0.5rem, env(safe-area-inset-left));
-  padding-right: max(0.5rem, env(safe-area-inset-right));
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
 }
 
+/* Pixel display font reserved strictly for hero logos, short badges, and big numeric counters */
 .font-arcade {
-  font-family: "Silkscreen", monospace;
+  font-family: "Silkscreen", "Plus Jakarta Sans", monospace;
+  letter-spacing: 0.03em;
 }
 
+/* Clean high-legibility font with full Czech diacritics for UI, buttons, descriptions, and toasts */
 .font-body {
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .pixelated {
@@ -65,18 +59,25 @@
 }
 
 @keyframes gentle-pulse {
-  0%, 100% { opacity: 0.85; transform: scale(1); }
+  0%, 100% { opacity: 0.9; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.03); }
 }
 
 .animate-gentle-pulse {
-  animation: gentle-pulse 2.6s ease-in-out infinite;
+  animation: gentle-pulse 2.8s ease-in-out infinite;
+}
+
+/* Comfortable touch-friendly range sliders */
+input[type="range"] {
+  height: 0.55rem;
+  border-radius: 9999px;
+  cursor: pointer;
 }
 
 /* Custom arcade scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -84,7 +85,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2b4466;
+  background: #35547a;
   border-radius: 9999px;
 }
 

@@ -1,14 +1,14 @@
 import { EnemyEntity, PlayerState, Projectile } from '../../types/game';
 import { overlapsRect } from './FloorCollisionDetector';
 
-export const SWING_DURATION_SECONDS = 0.22;
-export const SWING_COOLDOWN_SECONDS = 0.28;
-export const TURBO_SWING_COOLDOWN_SECONDS = 0.14;
-export const BASE_REACH = 48;
-export const CURVED_EXTRA_REACH = 24;
-export const TURBO_EXTRA_REACH = 18;
-const VERTICAL_PADDING = 6;
-const HORIZONTAL_BODY_OVERLAP = 4;
+export const SWING_DURATION_SECONDS = 0.24;
+export const SWING_COOLDOWN_SECONDS = 0.22;
+export const TURBO_SWING_COOLDOWN_SECONDS = 0.12;
+export const BASE_REACH = 64;
+export const CURVED_EXTRA_REACH = 26;
+export const TURBO_EXTRA_REACH = 20;
+const VERTICAL_PADDING = 12;
+const HORIZONTAL_BODY_OVERLAP = 8;
 
 export interface SwatterHitbox {
   x: number;

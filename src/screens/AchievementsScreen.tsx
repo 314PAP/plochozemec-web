@@ -26,21 +26,21 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({
 
   return (
     <RetroArcadeBackdrop>
-      <div className="safe-area-shell flex h-full w-full flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#2B4466] bg-[#0D1B2A]/90 px-3 py-1.5">
-          <div className="flex items-center gap-2">
+      <div className="safe-area-shell flex h-full w-full flex-col gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#35547A] bg-[#0D1B2A]/92 px-3.5 py-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onBack}
-              className="flex cursor-pointer items-center gap-1 rounded-xl border border-[#2B4466] bg-[#16263A] px-2.5 py-1 font-arcade text-[#A8E6FF] hover:border-[#00E5FF]"
-              style={{ fontSize: 'clamp(0.5rem, 1.3vh, 0.65rem)' }}
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3 py-1.5 font-body font-bold text-[#D8ECFF] hover:border-[#00E5FF]"
+              style={{ fontSize: 'clamp(0.84rem, 1.4vw, 1rem)' }}
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-4 w-4" />
               {s.navBack}
             </button>
             <h1
-              className="font-arcade text-[#39E75F]"
-              style={{ fontSize: 'clamp(0.68rem, 2vh, 0.98rem)' }}
+              className="font-arcade text-[#7DFF9C]"
+              style={{ fontSize: 'clamp(1rem, 2.3vw, 1.38rem)' }}
             >
               {s.achievementsTitle}
             </h1>
@@ -48,20 +48,19 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({
           </div>
 
           <div
-            className="flex items-center gap-2 font-arcade text-[#FFD600]"
-            style={{ fontSize: 'clamp(0.5rem, 1.3vh, 0.66rem)' }}
+            className="flex items-center gap-3 font-body font-bold text-[#FFE875] tabular-nums"
+            style={{ fontSize: 'clamp(0.84rem, 1.4vw, 1rem)' }}
           >
             <span>
               {s.achievementsUnlockedCount}: {unlockedCount}/{items.length}
             </span>
-            <span className="text-[#39E75F]">
+            <span className="text-[#7DFF9C]">
               {s.achievementsBonusLabel} +{bonusScore.toLocaleString(isEnglish ? 'en-US' : 'cs-CZ')}
             </span>
           </div>
         </div>
 
-        {/* Summary bar */}
-        <div className="h-2.5 w-full overflow-hidden rounded-full border border-[#2B4466] bg-[#0D1B2A]">
+        <div className="h-3 w-full overflow-hidden rounded-full border border-[#35547A] bg-[#0D1B2A]">
           <div
             className="h-full bg-gradient-to-r from-[#00E5FF] to-[#39E75F] transition-all duration-300"
             style={{ width: `${Math.round((unlockedCount / Math.max(1, items.length)) * 100)}%` }}
@@ -69,7 +68,7 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({
         </div>
 
         <div className="flex-1 overflow-y-auto pr-1">
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
             {items.map(({ definition: def, progressCurrent, unlocked }) => {
               const pct = Math.min(100, Math.round((progressCurrent / Math.max(1, def.target)) * 100));
               const title = isEnglish ? def.titleEn : def.title;
@@ -78,44 +77,44 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({
               return (
                 <div
                   key={def.id}
-                  className={`flex flex-col justify-between rounded-2xl border-2 p-2.5 ${
+                  className={`flex flex-col justify-between rounded-2xl border-2 p-3.5 ${
                     unlocked
-                      ? 'border-[#39E75F]/75 bg-[#0C241E]/88'
-                      : 'border-[#2B4466] bg-[#0D1B2A]/88'
+                      ? 'border-[#39E75F]/75 bg-[#0C241E]/90'
+                      : 'border-[#35547A] bg-[#0D1B2A]/90'
                   }`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <span
-                        className="font-arcade leading-snug text-[#F4F8FF]"
-                        style={{ fontSize: 'clamp(0.5rem, 1.3vh, 0.64rem)' }}
+                        className="font-body font-extrabold leading-snug text-[#F4F8FF]"
+                        style={{ fontSize: 'clamp(0.92rem, 1.5vw, 1.1rem)' }}
                       >
                         {title}
                       </span>
                       {unlocked ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#39E75F]" />
+                        <CheckCircle2 className="h-5 w-5 shrink-0 text-[#39E75F]" />
                       ) : (
-                        <Award className="h-4 w-4 shrink-0 text-[#6882A3]" />
+                        <Award className="h-5 w-5 shrink-0 text-[#7F9ABB]" />
                       )}
                     </div>
                     <p
-                      className="mt-1 text-[#A8E6FF]/85"
-                      style={{ fontSize: 'clamp(0.6rem, 1.35vh, 0.74rem)' }}
+                      className="mt-1 font-body font-medium leading-snug text-[#CBE8FF]"
+                      style={{ fontSize: 'clamp(0.84rem, 1.35vw, 0.98rem)' }}
                     >
                       {desc}
                     </p>
                   </div>
 
-                  <div className="mt-2">
-                    <div className="mb-1 flex items-center justify-between font-arcade text-[0.52rem]">
-                      <span className={unlocked ? 'text-[#39E75F]' : 'text-[#FFD600]'}>
+                  <div className="mt-3">
+                    <div className="mb-1 flex items-center justify-between font-body text-sm font-bold tabular-nums">
+                      <span className={unlocked ? 'text-[#7DFF9C]' : 'text-[#FFE875]'}>
                         {unlocked ? s.achievementsDoneBadge : badge}
                       </span>
-                      <span className="text-[#A8E6FF]">
+                      <span className="text-[#D8ECFF]">
                         {progressCurrent}/{def.target}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1C2C42]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#1C2C42]">
                       <div
                         className={`h-full ${unlocked ? 'bg-[#39E75F]' : 'bg-[#00E5FF]'}`}
                         style={{ width: `${pct}%` }}

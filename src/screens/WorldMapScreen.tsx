@@ -48,41 +48,41 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
 
   return (
     <RetroArcadeBackdrop>
-      <div className="safe-area-shell flex h-full w-full flex-col gap-2">
+      <div className="safe-area-shell flex h-full w-full flex-col gap-2.5">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#2B4466] bg-[#0D1B2A]/90 px-3 py-1.5 backdrop-blur-md">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#35547A] bg-[#0D1B2A]/92 px-3.5 py-2 backdrop-blur-md">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onBackMenu}
-              className="flex cursor-pointer items-center gap-1 rounded-xl border border-[#2B4466] bg-[#16263A] px-2.5 py-1 font-arcade text-[#A8E6FF] hover:border-[#00E5FF]"
-              style={{ fontSize: 'clamp(0.5rem, 1.3vh, 0.65rem)' }}
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3 py-1.5 font-body font-bold text-[#D8ECFF] hover:border-[#00E5FF] whitespace-nowrap"
+              style={{ fontSize: 'clamp(0.84rem, 1.4vw, 1rem)' }}
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-4 w-4" />
               {s.navMenu}
             </button>
             <h1
-              className="font-arcade text-[#00E5FF]"
-              style={{ fontSize: 'clamp(0.68rem, 2vh, 0.98rem)' }}
+              className="font-arcade text-[#5CEEFF]"
+              style={{ fontSize: 'clamp(1rem, 2.3vw, 1.38rem)' }}
             >
               {s.mapTitle}
             </h1>
             <PipapDevBadge className="hidden md:inline-flex" />
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             {[
-              { tab: SubMenuTab.BOSS_RUSH, icon: <Flame className="h-3.5 w-3.5" />, cls: 'text-[#FF9F1C]' },
-              { tab: SubMenuTab.LEADERBOARD, icon: <Trophy className="h-3.5 w-3.5" />, cls: 'text-[#FFD600]' },
-              { tab: SubMenuTab.ACHIEVEMENTS, icon: <Award className="h-3.5 w-3.5" />, cls: 'text-[#39E75F]' },
-              { tab: SubMenuTab.SKINS, icon: <Shirt className="h-3.5 w-3.5" />, cls: 'text-[#D2A8FF]' },
-              { tab: SubMenuTab.SETTINGS, icon: <Settings className="h-3.5 w-3.5" />, cls: 'text-[#A8E6FF]' },
+              { tab: SubMenuTab.BOSS_RUSH, icon: <Flame className="h-4 w-4" />, cls: 'text-[#FFB35C]' },
+              { tab: SubMenuTab.LEADERBOARD, icon: <Trophy className="h-4 w-4" />, cls: 'text-[#FFE875]' },
+              { tab: SubMenuTab.ACHIEVEMENTS, icon: <Award className="h-4 w-4" />, cls: 'text-[#7DFF9C]' },
+              { tab: SubMenuTab.SKINS, icon: <Shirt className="h-4 w-4" />, cls: 'text-[#E0BDFF]' },
+              { tab: SubMenuTab.SETTINGS, icon: <Settings className="h-4 w-4" />, cls: 'text-[#D8ECFF]' },
             ].map((item) => (
               <button
                 key={item.tab}
                 type="button"
                 onClick={() => onOpenSubMenu(item.tab)}
-                className={`cursor-pointer rounded-lg border border-[#2B4466] bg-[#16263A] p-1.5 hover:border-[#00E5FF] ${item.cls}`}
+                className={`cursor-pointer rounded-xl border border-[#35547A] bg-[#16263A] p-2 hover:border-[#00E5FF] ${item.cls}`}
                 aria-label={item.tab}
               >
                 {item.icon}
@@ -92,35 +92,35 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => setTab('main')}
-            className={`cursor-pointer rounded-xl border-2 px-3 py-1 font-arcade transition ${
+            className={`cursor-pointer rounded-xl border-2 px-4 py-1.5 font-body font-bold transition whitespace-nowrap ${
               tab === 'main'
-                ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#00E5FF]'
-                : 'border-[#2B4466] bg-[#0D1B2A]/80 text-[#A8E6FF]/80 hover:border-[#00E5FF]/50'
+                ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#5CEEFF]'
+                : 'border-[#35547A] bg-[#0D1B2A]/85 text-[#CBE8FF] hover:border-[#00E5FF]/60'
             }`}
-            style={{ fontSize: 'clamp(0.5rem, 1.35vh, 0.68rem)' }}
+            style={{ fontSize: 'clamp(0.84rem, 1.45vw, 1.02rem)' }}
           >
             {s.mapTabMain}
           </button>
           <button
             type="button"
             onClick={() => setTab('boss')}
-            className={`cursor-pointer rounded-xl border-2 px-3 py-1 font-arcade transition ${
+            className={`cursor-pointer rounded-xl border-2 px-4 py-1.5 font-body font-bold transition whitespace-nowrap ${
               tab === 'boss'
-                ? 'border-[#FF3D57] bg-[#FF3D57]/20 text-[#FFD600]'
-                : 'border-[#2B4466] bg-[#0D1B2A]/80 text-[#A8E6FF]/80 hover:border-[#FF3D57]/50'
+                ? 'border-[#FF3D57] bg-[#FF3D57]/20 text-[#FFE875]'
+                : 'border-[#35547A] bg-[#0D1B2A]/85 text-[#CBE8FF] hover:border-[#FF3D57]/60'
             }`}
-            style={{ fontSize: 'clamp(0.5rem, 1.35vh, 0.68rem)' }}
+            style={{ fontSize: 'clamp(0.84rem, 1.45vw, 1.02rem)' }}
           >
             {s.mapTabBoss}
           </button>
           {tab === 'boss' && (
             <span
-              className="hidden truncate text-[#FFD600]/90 sm:inline"
-              style={{ fontSize: 'clamp(0.6rem, 1.4vh, 0.76rem)' }}
+              className="hidden truncate font-body font-medium text-[#FFE875] sm:inline"
+              style={{ fontSize: 'clamp(0.82rem, 1.4vw, 0.98rem)' }}
             >
               {s.mapBossBanner}
             </span>
@@ -129,7 +129,7 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
 
         {/* Level grid (scrollable) */}
         <div className="flex-1 overflow-y-auto pr-1">
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {visibleLevels.map((level) => {
               const unlocked = unlockedSet.has(level.id);
               const rec = save.levelRecords[level.id];
@@ -142,58 +142,58 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
                   type="button"
                   disabled={!unlocked}
                   onClick={() => unlocked && onSelectLevel(level.id)}
-                  className={`flex flex-col justify-between rounded-2xl border-2 p-2.5 text-left transition ${
+                  className={`flex flex-col justify-between rounded-2xl border-2 p-3.5 text-left transition ${
                     !unlocked
-                      ? 'cursor-not-allowed border-[#1F314A] bg-[#0B1522]/75 opacity-60'
+                      ? 'cursor-not-allowed border-[#22354E] bg-[#0B1522]/80 opacity-65'
                       : level.isBonusBoss
-                        ? 'cursor-pointer border-[#FF3D57]/70 bg-[#22101A]/85 hover:border-[#FFD600] hover:bg-[#2F1522]'
+                        ? 'cursor-pointer border-[#FF3D57]/75 bg-[#22101A]/90 hover:border-[#FFD600] hover:bg-[#311725]'
                         : rec?.completed
-                          ? 'cursor-pointer border-[#39E75F]/65 bg-[#0D2124]/88 hover:border-[#39E75F]'
-                          : 'cursor-pointer border-[#00E5FF]/55 bg-[#0D1B2A]/90 hover:border-[#00E5FF]'
+                          ? 'cursor-pointer border-[#39E75F]/70 bg-[#0D2322]/90 hover:border-[#39E75F]'
+                          : 'cursor-pointer border-[#00E5FF]/60 bg-[#0D1B2A]/92 hover:border-[#00E5FF]'
                   }`}
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-1.5">
+                    <div className="flex items-start justify-between gap-2">
                       <span
-                        className="font-arcade leading-tight text-[#F4F8FF]"
-                        style={{ fontSize: 'clamp(0.5rem, 1.35vh, 0.66rem)' }}
+                        className="font-body font-extrabold leading-snug text-[#F4F8FF]"
+                        style={{ fontSize: 'clamp(0.9rem, 1.45vw, 1.08rem)' }}
                       >
                         {getLocalizedLevelTitle(level, isEnglish)}
                       </span>
                       {unlocked ? (
-                        <ArcadeStarsRow stars={stars} sizeClass="h-3 w-3" />
+                        <ArcadeStarsRow stars={stars} sizeClass="h-4 w-4" />
                       ) : (
-                        <Lock className="h-3.5 w-3.5 shrink-0 text-[#6882A3]" />
+                        <Lock className="h-4 w-4 shrink-0 text-[#7F9ABB]" />
                       )}
                     </div>
                     <p
-                      className="mt-0.5 truncate text-[#A8E6FF]/80"
-                      style={{ fontSize: 'clamp(0.58rem, 1.3vh, 0.72rem)' }}
+                      className="mt-1 font-body font-medium leading-snug text-[#CBE8FF]"
+                      style={{ fontSize: 'clamp(0.8rem, 1.3vw, 0.94rem)' }}
                     >
                       {getLocalizedLevelSubtitle(level, isEnglish)}
                     </p>
                   </div>
 
-                  <div className="mt-2 flex items-center justify-between gap-1 border-t border-[#2B4466]/60 pt-1.5">
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#2B4466]/70 pt-2">
                     <span
-                      className="font-arcade text-[#FFD600]"
-                      style={{ fontSize: 'clamp(0.46rem, 1.15vh, 0.58rem)' }}
+                      className="font-body font-bold text-[#FFE875] tabular-nums"
+                      style={{ fontSize: 'clamp(0.78rem, 1.25vw, 0.92rem)' }}
                     >
                       {rec?.bestScore
                         ? `${s.mapRecordPrefix} ${rec.bestScore.toLocaleString(isEnglish ? 'en-US' : 'cs-CZ')}`
-                        : `TIER ${level.difficultyTier}`}
+                        : `Tier ${level.difficultyTier}`}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-arcade ${
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-body font-bold ${
                         unlocked
-                          ? 'bg-[#00E5FF]/20 text-[#00E5FF]'
-                          : 'bg-[#1F314A] text-[#7D97B8]'
+                          ? 'bg-[#00E5FF]/20 text-[#5CEEFF]'
+                          : 'bg-[#1F314A] text-[#8EA7C7]'
                       }`}
-                      style={{ fontSize: 'clamp(0.44rem, 1.1vh, 0.56rem)' }}
+                      style={{ fontSize: 'clamp(0.78rem, 1.2vw, 0.9rem)' }}
                     >
                       {unlocked ? (
                         <>
-                          <Play className="h-2.5 w-2.5 fill-current" />
+                          <Play className="h-3.5 w-3.5 fill-current" />
                           {s.mapPlay}
                         </>
                       ) : (

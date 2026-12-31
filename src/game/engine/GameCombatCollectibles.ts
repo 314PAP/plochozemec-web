@@ -42,20 +42,20 @@ export function checkAndPullCollectibles(ctx: GameSimulationContext, dt: number)
   const magnetActive = ctx.hasAbility(SpecialAbilityType.COIN_MAGNET);
   const playerCx = ctx.player.x + ctx.player.width * 0.5;
   const playerCy = ctx.player.y + ctx.player.height * 0.5;
+  const pullRadius = magnetActive ? 280 : 78;
+  const pullSpeed = magnetActive ? 390 : 195;
 
   for (let i = 0; i < ctx.collectibles.length; i++) {
     const item = ctx.collectibles[i];
     if (item.collected) continue;
 
-    if (magnetActive) {
-      const dx = playerCx - (item.x + 14);
-      const dy = playerCy - (item.y + 14);
-      const dist = Math.hypot(dx, dy);
-      if (dist >= 4 && dist <= 240) {
-        const pull = 340 * dt;
-        item.x += (dx / dist) * pull;
-        item.y += (dy / dist) * pull;
-      }
+    const dx = playerCx - (item.x + 14);
+    const dy = playerCy - (item.y + 14);
+    const dist = Math.hypot(dx, dy);
+    if (dist >= 4 && dist <= pullRadius) {
+      const pull = pullSpeed * dt * (magnetActive ? 1.0 : Math.max(0.45, 1 - dist / pullRadius));
+      item.x += (dx / dist) * pull;
+      item.y += (dy / dist) * pull;
     }
 
     if (

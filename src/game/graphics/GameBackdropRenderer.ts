@@ -160,3 +160,80 @@ export function drawVignetteOverlay(
   ctx.fillStyle = topGrad;
   ctx.fillRect(0, 0, width, height * 0.14);
 }
+
+export function drawCheckpointFlag(
+  ctx: CanvasRenderingContext2D,
+  viewWidth: number,
+  snapshot: GameSnapshot,
+  camX: number,
+  scale: number
+): void {
+  if (!snapshot.hasCheckpoint) return;
+  const cx = (snapshot.checkpointX - camX) * scale;
+  if (cx < -60 || cx > viewWidth + 60) return;
+  const groundY = snapshot.checkpointY * scale;
+  const poleH = 54 * scale;
+  const topY = groundY - poleH;
+  const reached = snapshot.checkpointReached;
+  const t = snapshot.elapsedSeconds;
+
+  ctx.save();
+  if (reached) {
+    const haloR = 34 * scale + Math.sin(t * 4) * 3.5 * scale;
+    const halo = ctx.createRadialGradient(cx + 8 * scale, topY + 12 * scale, 0, cx + 8 * scale, topY + 12 * scale, haloR);
+    halo.addColorStop(0, 'rgba(57, 231, 95, 0.48)');
+    halo.addColorStop(0.55, 'rgba(255, 214, 0, 0.16)');
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx + 8 * scale, topY + 12 * scale, haloR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Stone base
+  ctx.fillStyle = '#1E293B';
+  roundRectPath(ctx, cx - 10 * scale, groundY - 6 * scale, 20 * scale, 6 * scale, 3 * scale);
+  ctx.fill();
+  ctx.fillStyle = reached ? '#39E75F' : '#64748B';
+  ctx.fillRect(cx - 7 * scale, groundY - 5 * scale, 14 * scale, 2 * scale);
+
+  // Pole
+  ctx.fillStyle = '#CBD5E1';
+  ctx.fillRect(cx - 2 * scale, topY, 4 * scale, poleH - 4 * scale);
+  ctx.fillStyle = '#F8FAFC';
+  ctx.fillRect(cx - 1.5 * scale, topY, 1.5 * scale, poleH - 4 * scale);
+
+  // Finial knob
+  ctx.fillStyle = reached ? '#FFD600' : '#94A3B8';
+  ctx.beginPath();
+  ctx.arc(cx, topY - 2 * scale, 4.2 * scale, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Fluttering banner
+  const wave = Math.sin(t * (reached ? 6.5 : 3.2)) * 3.5 * scale;
+  const flagW = 28 * scale;
+  const flagH = 18 * scale;
+  const flagGrad = ctx.createLinearGradient(cx + 2 * scale, topY + 2 * scale, cx + flagW, topY + flagH);
+  if (reached) {
+    flagGrad.addColorStop(0, '#39E75F');
+    flagGrad.addColorStop(1, '#FFD600');
+  } else {
+    flagGrad.addColorStop(0, '#475569');
+    flagGrad.addColorStop(1, '#64748B');
+  }
+  ctx.fillStyle = flagGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx + 2 * scale, topY + 2 * scale);
+  ctx.quadraticCurveTo(cx + flagW * 0.55, topY + wave, cx + flagW, topY + 6 * scale + wave * 0.7);
+  ctx.lineTo(cx + flagW * 0.82, topY + flagH * 0.55 + wave * 0.5);
+  ctx.lineTo(cx + flagW, topY + flagH + wave * 0.6);
+  ctx.quadraticCurveTo(cx + flagW * 0.55, topY + flagH + 2 * scale - wave * 0.4, cx + 2 * scale, topY + flagH + 2 * scale);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = reached ? '#FFFFFF' : '#94A3B8';
+  ctx.lineWidth = 1.4 * scale;
+  ctx.stroke();
+  ctx.restore();
+}
+

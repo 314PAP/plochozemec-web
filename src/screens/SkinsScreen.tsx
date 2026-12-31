@@ -31,104 +31,97 @@ export const SkinsScreen: React.FC<SkinsScreenProps> = ({
 
   return (
     <RetroArcadeBackdrop>
-      <div className="safe-area-shell flex h-full w-full flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#2B4466] bg-[#0D1B2A]/90 px-3 py-1.5">
-          <div className="flex items-center gap-2">
+      <div className="safe-area-shell flex h-full w-full flex-col gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#35547A] bg-[#0D1B2A]/92 px-3.5 py-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onBack}
-              className="flex cursor-pointer items-center gap-1 rounded-xl border border-[#2B4466] bg-[#16263A] px-2.5 py-1 font-arcade text-[#A8E6FF] hover:border-[#00E5FF]"
-              style={{ fontSize: 'clamp(0.5rem, 1.3vh, 0.65rem)' }}
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3 py-1.5 font-body font-bold text-[#D8ECFF] hover:border-[#00E5FF]"
+              style={{ fontSize: 'clamp(0.84rem, 1.4vw, 1rem)' }}
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-4 w-4" />
               {s.navBack}
             </button>
             <h1
-              className="font-arcade text-[#D2A8FF]"
-              style={{ fontSize: 'clamp(0.68rem, 2vh, 0.98rem)' }}
+              className="font-arcade text-[#E0BDFF]"
+              style={{ fontSize: 'clamp(1rem, 2.3vw, 1.38rem)' }}
             >
               {s.skinsTitle}
             </h1>
             <PipapDevBadge className="hidden sm:inline-flex" />
           </div>
           <div
-            className="font-arcade text-[#FFD600]"
-            style={{ fontSize: 'clamp(0.5rem, 1.3vh, 0.66rem)' }}
+            className="font-body font-bold text-[#FFE875] tabular-nums"
+            style={{ fontSize: 'clamp(0.84rem, 1.4vw, 1rem)' }}
           >
-            {s.skinsUnlockedCount}: {unlockedTotal}/{DOMINIK_SKINS.length} • ({collectedCount}{' '}
-            {isEnglish ? 'relics' : 'relikvií'})
+            {s.skinsUnlockedCount}: {unlockedTotal}/{DOMINIK_SKINS.length} · {collectedCount}{' '}
+            {isEnglish ? 'relics' : 'relikvií'}
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto pr-1">
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-5">
             {DOMINIK_SKINS.map((spec) => {
               const unlocked = isSkinUnlocked(spec, collectedCount);
               const active = save.selectedSkinId === spec.id;
               return (
                 <div
                   key={spec.id}
-                  className={`flex flex-col justify-between rounded-2xl border-2 p-2.5 transition ${
+                  className={`flex flex-col justify-between rounded-2xl border-2 p-3 transition ${
                     active
-                      ? 'border-[#39E75F] bg-[#0D2620]/90 shadow-[0_0_16px_rgba(57,231,95,0.2)]'
+                      ? 'border-[#39E75F] bg-[#0D2620]/92 shadow-[0_0_16px_rgba(57,231,95,0.2)]'
                       : unlocked
-                        ? 'border-[#2B4466] bg-[#0D1B2A]/90 hover:border-[#00E5FF]'
-                        : 'border-[#1F314A] bg-[#0A131E]/80 opacity-70'
+                        ? 'border-[#35547A] bg-[#0D1B2A]/92 hover:border-[#00E5FF]'
+                        : 'border-[#22354E] bg-[#0A131E]/82 opacity-75'
                   }`}
                 >
                   <div className="flex flex-col items-center text-center">
                     <span
-                      className="rounded px-1.5 py-0.5 font-arcade text-[0.46rem]"
-                      style={{
-                        backgroundColor: `${spec.primaryColorHex}22`,
-                        color: spec.primaryColorHex,
-                      }}
+                      className="font-body text-xs font-bold"
+                      style={{ color: spec.primaryColorHex }}
                     >
                       {isEnglish ? spec.tierLabelEn : spec.tierLabelCz}
                     </span>
-                    <div className={`my-1 ${unlocked ? '' : 'grayscale opacity-50'}`}>
+                    <div className={`my-1.5 ${unlocked ? '' : 'grayscale opacity-50'}`}>
                       <DominikSpriteCanvas
                         skin={spec.id}
                         elapsedSeconds={elapsed}
                         actionState={active ? PlayerActionState.RUNNING : PlayerActionState.IDLE}
-                        size={62}
+                        size={74}
                       />
                     </div>
                     <h2
-                      className="font-arcade leading-tight text-[#F4F8FF]"
-                      style={{ fontSize: 'clamp(0.46rem, 1.2vh, 0.6rem)' }}
+                      className="font-body font-extrabold leading-tight text-[#F4F8FF]"
+                      style={{ fontSize: 'clamp(0.88rem, 1.35vw, 1.02rem)' }}
                     >
                       {isEnglish ? spec.titleEn : spec.titleCz}
                     </h2>
                     <p
-                      className="mt-0.5 text-[#A8E6FF]/80 leading-tight"
-                      style={{ fontSize: 'clamp(0.55rem, 1.2vh, 0.66rem)' }}
+                      className="mt-1 font-body leading-snug text-[#CBE8FF]"
+                      style={{ fontSize: 'clamp(0.78rem, 1.15vw, 0.9rem)' }}
                     >
                       {isEnglish ? spec.subtitleEn : spec.subtitleCz}
                     </p>
                   </div>
 
-                  <div className="mt-2">
+                  <div className="mt-2.5">
                     {unlocked ? (
                       <button
                         type="button"
                         onClick={() => onSelectSkin(spec.id)}
-                        className={`flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border py-1 font-arcade transition ${
+                        className={`flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 py-1.5 font-body text-sm font-bold transition ${
                           active
-                            ? 'border-[#39E75F] bg-[#39E75F]/20 text-[#39E75F]'
-                            : 'border-[#00E5FF]/60 bg-[#00E5FF]/15 text-[#00E5FF] hover:bg-[#00E5FF]/25'
+                            ? 'border-[#39E75F] bg-[#39E75F]/20 text-[#7DFF9C]'
+                            : 'border-[#00E5FF]/65 bg-[#00E5FF]/15 text-[#5CEEFF] hover:bg-[#00E5FF]/25'
                         }`}
-                        style={{ fontSize: 'clamp(0.46rem, 1.15vh, 0.58rem)' }}
                       >
-                        {active && <Check className="h-3 w-3" />}
+                        {active && <Check className="h-4 w-4" />}
                         {active ? s.skinsActiveButton : s.skinsSelectButton}
                       </button>
                     ) : (
-                      <div
-                        className="flex w-full items-center justify-center gap-1 rounded-xl border border-[#2B4466] bg-[#16263A]/60 py-1 font-arcade text-[#7D97B8]"
-                        style={{ fontSize: 'clamp(0.44rem, 1.1vh, 0.55rem)' }}
-                      >
-                        <Lock className="h-3 w-3" />
+                      <div className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#35547A] bg-[#16263A]/70 py-1.5 font-body text-sm font-semibold text-[#9BB2CE]">
+                        <Lock className="h-3.5 w-3.5" />
                         {spec.requiredCollectibles} {isEnglish ? 'relics' : 'rel.'}
                       </div>
                     )}
