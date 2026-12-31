@@ -15,6 +15,7 @@ import {
   PixelSpritePreview,
   resolveExplorerRank,
 } from '../components/ArcadeUiComponents';
+import { FlatEarthTitleBackdropSvg } from '../components/FlatEarthArtwork';
 import { computeLevelsCleared } from '../data/AchievementEvaluator';
 import { computeTotalScore } from '../data/LocalProgressRepository';
 import { DominikSpriteCanvas } from '../game/graphics/DominikRenderer';
@@ -94,12 +95,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#060B13]">
       {/* Hero background */}
-      <img
-        src="./images/img_title_flat_earth_1795470118354.jpg"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
-      />
+      <FlatEarthTitleBackdropSvg className="pointer-events-none absolute inset-0 h-full w-full opacity-85" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#060B13]/82 via-[#08121E]/68 to-[#060B13]/92" />
 
       <div className="safe-area-shell relative z-10 flex h-full w-full flex-col justify-between gap-2">

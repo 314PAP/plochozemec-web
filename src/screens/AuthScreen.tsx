@@ -5,6 +5,7 @@ import {
   PrivacyPolicyDialog,
   RetroArcadeBackdrop,
 } from '../components/ArcadeUiComponents';
+import { FlatEarthEmblemSvg } from '../components/FlatEarthArtwork';
 import { strings } from '../i18n/locale';
 
 export interface AuthScreenProps {
@@ -35,11 +36,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <div className="grid w-full max-w-3xl grid-cols-1 items-center gap-4 rounded-2xl border-2 border-[#00E5FF]/70 bg-[#0D1B2A]/90 p-[clamp(0.85rem,2.8vh,1.5rem)] shadow-[0_0_40px_rgba(0,229,255,0.2)] sm:grid-cols-[auto_1fr]">
           {/* Left emblem */}
           <div className="hidden flex-col items-center gap-2 sm:flex">
-            <img
-              src="./images/art_app_emblem_1795461426095.jpg"
-              alt={s.appName}
-              className="h-[clamp(6.5rem,30vh,9.5rem)] w-[clamp(6.5rem,30vh,9.5rem)] rounded-2xl border-2 border-[#FFD600]/80 object-cover shadow-[0_0_24px_rgba(255,214,0,0.25)]"
-            />
+            <FlatEarthEmblemSvg className="h-[clamp(6.5rem,30vh,9.5rem)] w-[clamp(6.5rem,30vh,9.5rem)] rounded-2xl border-2 border-[#FFD600]/80 shadow-[0_0_24px_rgba(255,214,0,0.25)]" />
             <PipapDevBadge />
           </div>
 
