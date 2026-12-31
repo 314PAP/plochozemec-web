@@ -1,0 +1,6 @@
+{
+  "name": "Plochozemec",
+  "description": "Retro 8-bitová plošinovka o plochozemci Dominikovi s plácačkou na mouchy, bossy a globálním žebříčkem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

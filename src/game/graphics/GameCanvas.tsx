@@ -1,0 +1,146 @@
+import React, { useEffect, useRef } from 'react';
+import { GameLocale } from '../../i18n/locale';
+import {
+  CollectibleKind,
+  DominikSkin,
+  EnemyKind,
+  GameSnapshot,
+  isEnemyBoss,
+  ParticleShape,
+  ProjectileKind,
+  SpecialAbilityType,
+} from '../../types/game';
+import { drawDominik } from './DominikRenderer';
+import {
+  drawHazards,
+  drawParallaxBackground,
+  drawPlatforms,
+  drawPortal,
+  drawSignposts,
+  drawVignetteOverlay,
+  drawWeatherOverlay,
+} from './GameBackdropRenderer';
+import {
+  getCollectibleSprite,
+  getEnemySprite,
+  getSavedFlatEartherSprite,
+} from './PixelArtSprites';
+
+import { drawCollectibles, drawEnemies, drawProjectiles } from "./GameEntityDrawers";
+import { drawFloatingBubbles, drawGravityShockFlatEarthOverlay, drawOffscreenObjectiveIndicators, drawParticles } from "./GameOverlayDrawers";
+
+export interface GameCanvasProps {
+  snapshot: GameSnapshot;
+  selectedSkin?: DominikSkin;
+  onViewportLogicalWidth?: (logicalWidth: number) => void;
+}
+
+export const GameCanvas: React.FC<GameCanvasProps> = ({
+  snapshot,
+  selectedSkin = DominikSkin.CLASSIC,
+  onViewportLogicalWidth,
+}) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const sizeRef = useRef<{ w: number; h: number }>({ w: 860, h: 480 });
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    const updateSize = () => {
+      const rect = container.getBoundingClientRect();
+      const w = Math.max(320, Math.round(rect.width));
+      const h = Math.max(240, Math.round(rect.height));
+      sizeRef.current = { w, h };
+      const dpr = Math.min(2, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const scale = Math.max(0.35, Math.min(h / snapshot.worldHeight, w / 620));
+      onViewportLogicalWidth?.(Math.max(620, w / scale));
+    };
+
+    updateSize();
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, [snapshot.worldHeight, onViewportLogicalWidth]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const { w: logicalW, h: logicalH } = sizeRef.current;
+    const dpr = canvas.width / Math.max(1, logicalW);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, logicalW, logicalH);
+
+    const scale = Math.max(0.35, Math.min(logicalH / snapshot.worldHeight, logicalW / 620));
+    const verticalOffsetPx = Math.max(0, (logicalH - snapshot.worldHeight * scale) * 0.5);
+    const camX = snapshot.cameraX + snapshot.shakeOffsetX;
+    const shakeY = snapshot.shakeOffsetY * scale;
+
+    drawParallaxBackground(ctx, logicalW, logicalH, snapshot.worldTheme, camX, snapshot.elapsedSeconds);
+    drawWeatherOverlay(ctx, logicalW, logicalH, snapshot.weather, snapshot.elapsedSeconds);
+
+    ctx.save();
+    ctx.translate(0, shakeY + verticalOffsetPx);
+    drawSignposts(ctx, logicalW, snapshot, camX, scale);
+    drawPlatforms(ctx, logicalW, snapshot, camX, scale);
+    drawHazards(ctx, logicalW, snapshot, camX, scale);
+    drawPortal(ctx, snapshot, camX, scale);
+    drawCollectibles(ctx, logicalW, snapshot, camX, scale);
+    drawEnemies(ctx, logicalW, snapshot, camX, scale);
+    drawDominik(
+      ctx,
+      snapshot.player,
+      camX,
+      scale,
+      snapshot.elapsedSeconds,
+      selectedSkin,
+      snapshot.activeAbilities,
+      snapshot.platforms
+    );
+    drawProjectiles(ctx, logicalW, snapshot, camX, scale);
+    drawParticles(ctx, snapshot, camX, scale);
+    drawFloatingBubbles(ctx, logicalW, snapshot, camX, scale);
+    ctx.restore();
+
+    drawOffscreenObjectiveIndicators(ctx, logicalW, logicalH, snapshot, camX, scale, verticalOffsetPx);
+    drawVignetteOverlay(ctx, logicalW, logicalH);
+
+    const shockAbility = snapshot.activeAbilities.find(
+      (a) => a.type === SpecialAbilityType.GRAVITY_SHOCK
+    );
+    if (shockAbility && shockAbility.remainingSeconds > 0) {
+      const intensity = Math.min(1, shockAbility.remainingSeconds / 1.5);
+      drawGravityShockFlatEarthOverlay(ctx, logicalW, logicalH, snapshot.elapsedSeconds, intensity);
+    }
+  }, [snapshot, selectedSkin]);
+
+  const shockAbility = snapshot.activeAbilities.find(
+    (a) => a.type === SpecialAbilityType.GRAVITY_SHOCK
+  );
+  const shockActive = Boolean(shockAbility && shockAbility.remainingSeconds > 0);
+
+  return (
+    <div ref={containerRef} className="relative w-full h-full overflow-hidden bg-[#080E17]">
+      <canvas
+        ref={canvasRef}
+        className="block w-full h-full pixelated"
+        style={
+          shockActive
+            ? {
+                filter: 'saturate(1.22) contrast(1.06)',
+              }
+            : undefined
+        }
+      />
+    </div>
+  );
+};

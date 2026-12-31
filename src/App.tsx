@@ -1,0 +1,243 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ErrorBoundary, RotatePhoneOverlay } from './components/ArcadeUiComponents';
+import { LocalProgressRepository } from './data/LocalProgressRepository';
+import {
+  GameMusicSituation,
+  GameSoundEvent,
+  WebHapticEngine,
+  WebSoundEngine,
+} from './game/audio/WebSoundEngine';
+import { GameStateManager } from './game/engine/GameStateManager';
+import { GameLocale } from './i18n/locale';
+import { AchievementsScreen } from './screens/AchievementsScreen';
+import { AuthScreen } from './screens/AuthScreen';
+import { BossRushScreen } from './screens/BossRushScreen';
+import { GameScreen } from './screens/GameScreen';
+import { LeaderboardScreen } from './screens/LeaderboardScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
+import { SkinsScreen } from './screens/SkinsScreen';
+import { TitleScreen } from './screens/TitleScreen';
+import { WorldMapScreen } from './screens/WorldMapScreen';
+import { AuthUser, GameProgressSave, GameState, SubMenuTab } from './types/game';
+
+export const App: React.FC = () => {
+  const repo = useMemo(() => new LocalProgressRepository(), []);
+  const sound = useMemo(() => new WebSoundEngine(), []);
+  const haptics = useMemo(() => new WebHapticEngine(), []);
+  const stateManagerRef = useRef(new GameStateManager());
+
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() => repo.getAuthUser());
+  const [save, setSave] = useState<GameProgressSave>(() => repo.getCurrentProgress());
+  const [viewState, setViewState] = useState<GameState>(GameState.MAIN_MENU);
+  const [activeSubMenu, setActiveSubMenu] = useState<SubMenuTab>(SubMenuTab.LEADERBOARD);
+  const [selectedLevelId, setSelectedLevelId] = useState<string>('world_1');
+
+  const isEnglish = save.languageCode === 'en';
+
+  const syncViewFromManager = () => {
+    const m = stateManagerRef.current;
+    setViewState(m.state);
+    setActiveSubMenu(m.activeSubMenu);
+    setSelectedLevelId(m.selectedLevelId);
+  };
+
+  useEffect(() => {
+    const unsub = repo.subscribe((next) => setSave(next));
+    return unsub;
+  }, [repo]);
+
+  useEffect(() => {
+    sound.setMusicEnabled(save.musicEnabled);
+    sound.setSfxEnabled(save.sfxEnabled);
+    sound.setMusicVolume(save.musicVolume);
+    sound.setSfxVolume(save.sfxVolume);
+    haptics.enabled = save.hapticsEnabled;
+  }, [save.musicEnabled, save.sfxEnabled, save.musicVolume, save.sfxVolume, save.hapticsEnabled, sound, haptics]);
+
+  useEffect(() => {
+    const unlock = () => {
+      sound.unlockAudio();
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, [sound]);
+
+  useEffect(() => {
+    if (!authUser || viewState === GameState.MAIN_MENU || viewState === GameState.SUB_MENU) {
+      sound.setMusicSituation(GameMusicSituation.MAIN_MENU);
+    } else if (viewState === GameState.WORLD_MAP) {
+      sound.setMusicSituation(GameMusicSituation.WORLD_MAP);
+    }
+  }, [authUser, viewState, sound]);
+
+  const handleToggleLanguage = () => {
+    const nextCode = isEnglish ? 'cs' : 'en';
+    GameLocale.setLanguageCode(nextCode);
+    repo.updateLanguage(nextCode);
+  };
+
+  const handleEnterGame = (displayName: string, isGuest: boolean) => {
+    sound.unlockAudio();
+    const user = repo.signInLocal(displayName, isGuest);
+    setAuthUser(user);
+    stateManagerRef.current.openMainMenu();
+    syncViewFromManager();
+  };
+
+  const handleStartCampaign = () => {
+    const latestUnlocked = save.unlockedLevelIds.filter((id) => id.startsWith('world_'));
+    const nextId =
+      latestUnlocked.find((id) => !save.levelRecords[id]?.completed) ??
+      latestUnlocked[latestUnlocked.length - 1] ??
+      'world_1';
+    stateManagerRef.current.startGame(nextId);
+    syncViewFromManager();
+  };
+
+  let screen: React.ReactNode;
+  if (!authUser) {
+    screen = (
+      <AuthScreen
+        defaultName={save.playerName}
+        isEnglish={isEnglish}
+        onToggleLanguage={handleToggleLanguage}
+        onEnterGame={handleEnterGame}
+      />
+    );
+  } else if (viewState === GameState.PLAYING || viewState === GameState.PAUSED) {
+    screen = (
+      <GameScreen
+        levelId={selectedLevelId}
+        save={save}
+        repo={repo}
+        sound={sound}
+        haptics={haptics}
+        stateManager={stateManagerRef.current}
+        onSelectLevel={(id) => {
+          setSelectedLevelId(id);
+        }}
+        onOpenLeaderboard={() => {
+          stateManagerRef.current.openMenuSection(SubMenuTab.LEADERBOARD);
+          syncViewFromManager();
+        }}
+        onBackToMap={() => {
+          stateManagerRef.current.openWorldMap();
+          syncViewFromManager();
+        }}
+      />
+    );
+  } else if (viewState === GameState.WORLD_MAP) {
+    screen = (
+      <WorldMapScreen
+        save={save}
+        isEnglish={isEnglish}
+        onBackMenu={() => {
+          stateManagerRef.current.openMainMenu();
+          syncViewFromManager();
+        }}
+        onSelectLevel={(id) => {
+          stateManagerRef.current.startGame(id);
+          syncViewFromManager();
+        }}
+        onOpenSubMenu={(tab) => {
+          stateManagerRef.current.openMenuSection(tab);
+          syncViewFromManager();
+        }}
+      />
+    );
+  } else if (viewState === GameState.SUB_MENU) {
+    const goBack = () => {
+      stateManagerRef.current.navigateBack();
+      syncViewFromManager();
+    };
+    if (activeSubMenu === SubMenuTab.LEADERBOARD) {
+      screen = (
+        <LeaderboardScreen
+          repo={repo}
+          currentUid={authUser.uid}
+          isEnglish={isEnglish}
+          onBack={goBack}
+        />
+      );
+    } else if (activeSubMenu === SubMenuTab.ACHIEVEMENTS) {
+      screen = <AchievementsScreen save={save} isEnglish={isEnglish} onBack={goBack} />;
+    } else if (activeSubMenu === SubMenuTab.SKINS) {
+      screen = (
+        <SkinsScreen
+          save={save}
+          isEnglish={isEnglish}
+          onSelectSkin={(skinId) => repo.selectSkin(skinId)}
+          onBack={goBack}
+        />
+      );
+    } else if (activeSubMenu === SubMenuTab.BOSS_RUSH) {
+      screen = (
+        <BossRushScreen
+          save={save}
+          repo={repo}
+          isEnglish={isEnglish}
+          onStartBossRush={(ids) => {
+            stateManagerRef.current.startBossRush(ids);
+            syncViewFromManager();
+          }}
+          onBack={goBack}
+        />
+      );
+    } else {
+      screen = (
+        <SettingsScreen
+          save={save}
+          isEnglish={isEnglish}
+          onUpdateName={(name) => {
+            repo.updatePlayerName(name);
+            setAuthUser(repo.getAuthUser());
+          }}
+          onUpdateAudio={(m, sf) => repo.updateAudioSettings(m, sf)}
+          onUpdateVolumes={(mv, sv) => repo.updateAudioVolumes(mv, sv)}
+          onPreviewSfx={() => sound.playSoundEvent(GameSoundEvent.COLLECTIBLE)}
+          onUpdateHaptics={(en) => repo.updateHapticsEnabled(en)}
+          onUpdateLanguage={(code) => repo.updateLanguage(code)}
+          onExportJson={() => repo.exportToJsonString()}
+          onResetProgress={() => repo.resetProgress()}
+          onSwitchProfile={() => {
+            repo.signOut();
+            setAuthUser(null);
+          }}
+          onBack={goBack}
+        />
+      );
+    }
+  } else {
+    screen = (
+      <TitleScreen
+        save={save}
+        isEnglish={isEnglish}
+        onToggleLanguage={handleToggleLanguage}
+        onStartCampaign={handleStartCampaign}
+        onOpenWorldMap={() => {
+          stateManagerRef.current.openWorldMap();
+          syncViewFromManager();
+        }}
+        onOpenSubMenu={(tab) => {
+          stateManagerRef.current.openMenuSection(tab);
+          syncViewFromManager();
+        }}
+      />
+    );
+  }
+
+  return (
+    <ErrorBoundary>
+      {screen}
+      <RotatePhoneOverlay isEnglish={isEnglish} />
+    </ErrorBoundary>
+  );
+};
+
+export default App;

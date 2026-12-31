@@ -1,0 +1,310 @@
+import { GameLocale } from "../../i18n/locale";
+import { GameSnapshot, isEnemyBoss, ParticleShape } from "../../types/game";
+
+export function argbToRgba(argb: number, alphaMultiplier = 1): string {
+  const a = (((argb >>> 24) & 0xff) / 255) * alphaMultiplier;
+  const r = (argb >>> 16) & 0xff;
+  const g = (argb >>> 8) & 0xff;
+  const b = argb & 0xff;
+  return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+}
+
+export function formatBubbleTextTwoLines(text: string, maxSingleLineChars = 18): string[] {
+  const trimmed = text.trim();
+  if (trimmed.includes('\n')) return trimmed.split('\n').slice(0, 2);
+  if (trimmed.length <= maxSingleLineChars) return [trimmed];
+
+  const mid = Math.floor(trimmed.length / 2);
+  let bestSplit = -1;
+  let bestDist = Number.MAX_SAFE_INTEGER;
+  for (let i = 0; i < trimmed.length; i++) {
+    if (trimmed[i] === ' ') {
+      const dist = Math.abs(i - mid);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestSplit = i;
+      }
+    }
+  }
+  if (bestSplit <= 0 || bestSplit >= trimmed.length - 1) return [trimmed];
+  const l1 = trimmed.slice(0, bestSplit).trimEnd();
+  const l2 = trimmed.slice(bestSplit + 1).trimStart();
+  if (!l1 || !l2) return [trimmed];
+  return [l1, l2];
+}
+
+export function drawParticles(
+  ctx: CanvasRenderingContext2D,
+  snapshot: GameSnapshot,
+  camX: number,
+  scale: number
+): void {
+  for (const p of snapshot.particles) {
+    const alpha = Math.max(0, Math.min(1, p.life / Math.max(0.01, p.maxLife)));
+    const sx = (p.x - camX) * scale;
+    const sy = p.y * scale;
+    const s = p.size * scale;
+
+    if (p.shape === ParticleShape.PIXEL_SQUARE) {
+      const snappedX = Math.round(sx / 2) * 2;
+      const snappedY = Math.round(sy / 2) * 2;
+      ctx.fillStyle = argbToRgba(p.colorArgb, alpha);
+      ctx.fillRect(snappedX, snappedY, s, s);
+    } else if (p.shape === ParticleShape.GLOBE_SHARD) {
+      const snappedX = Math.round(sx / 2) * 2;
+      const snappedY = Math.round(sy / 2) * 2;
+      ctx.fillStyle = `rgba(8, 14, 23, ${(alpha * 0.85).toFixed(3)})`;
+      ctx.fillRect(snappedX - 1, snappedY - 1, s + 2, s + 2);
+      ctx.fillStyle = argbToRgba(p.colorArgb, alpha);
+      ctx.fillRect(snappedX, snappedY, s, s);
+      ctx.fillStyle = `rgba(244, 248, 255, ${(alpha * 0.9).toFixed(3)})`;
+      const hl = Math.max(2, s * 0.45);
+      ctx.fillRect(snappedX, snappedY, hl, hl);
+    } else if (p.shape === ParticleShape.PIXEL_SPARK) {
+      const tailScale = 0.032 * scale;
+      ctx.fillStyle = argbToRgba(p.colorArgb, alpha * 0.28);
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(4, s * 1.4), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = argbToRgba(p.colorArgb, alpha);
+      ctx.lineWidth = Math.max(2, s * 0.72);
+      ctx.lineCap = 'square';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx - p.vx * tailScale, sy - p.vy * tailScale);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(244, 248, 255, ${alpha.toFixed(3)})`;
+      ctx.fillRect(sx - s * 0.3, sy - s * 0.3, Math.max(2, s * 0.6), Math.max(2, s * 0.6));
+    } else if (p.shape === ParticleShape.PIXEL_RING) {
+      const radius = s * 0.5;
+      const strokePx = Math.max(2, 3.5 * scale * alpha);
+      const segments = 16;
+      ctx.fillStyle = argbToRgba(p.colorArgb, alpha);
+      for (let step = 0; step < segments; step++) {
+        const angle = (step / segments) * 6.283;
+        const px = Math.round((sx + Math.cos(angle) * radius) / 2) * 2;
+        const py = Math.round((sy + Math.sin(angle) * radius) / 2) * 2;
+        ctx.fillRect(px - strokePx * 0.5, py - strokePx * 0.5, strokePx, strokePx);
+      }
+    }
+  }
+}
+
+export function drawFloatingBubbles(
+  ctx: CanvasRenderingContext2D,
+  viewWidth: number,
+  snapshot: GameSnapshot,
+  camX: number,
+  scale: number
+): void {
+  ctx.save();
+  ctx.font = '10px "Silkscreen", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+
+  for (const bubble of snapshot.bubbles) {
+    const sx = (bubble.x - camX) * scale;
+    const sy = bubble.y * scale;
+    if (sx < -140 || sx > viewWidth + 140) continue;
+
+    const fadeAlpha = Math.max(0.12, Math.min(1, bubble.remainingSeconds / 0.35));
+    const lines = formatBubbleTextTwoLines(bubble.text);
+    const lineHeight = 13;
+    const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), 48);
+    const padX = 12;
+    const padY = 7;
+    const bw = textW + padX * 2;
+    const bh = lines.length * lineHeight + padY * 2;
+    const tailH = 7;
+    const left = Math.max(8, Math.min(Math.max(8, viewWidth - bw - 8), sx - bw * 0.5));
+    const top = Math.max(10, sy - bh - tailH);
+    const borderCol = argbToRgba(bubble.accentColorArgb, 0.92 * fadeAlpha);
+
+    ctx.fillStyle = `rgba(3, 7, 18, ${(0.55 * fadeAlpha).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.roundRect(left + 2.5, top + 3.5, bw, bh, 9);
+    ctx.fill();
+
+    const bgGrad = ctx.createLinearGradient(0, top, 0, top + bh);
+    bgGrad.addColorStop(0, `rgba(15, 23, 42, ${(0.94 * fadeAlpha).toFixed(3)})`);
+    bgGrad.addColorStop(1, `rgba(30, 41, 59, ${(0.96 * fadeAlpha).toFixed(3)})`);
+    ctx.fillStyle = bgGrad;
+    ctx.beginPath();
+    ctx.roundRect(left, top, bw, bh, 9);
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(255, 255, 255, ${(0.14 * fadeAlpha).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.roundRect(left + 3, top + 1.5, Math.max(4, bw - 6), 2.5, 2);
+    ctx.fill();
+
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(left, top, bw, bh, 9);
+    ctx.stroke();
+
+    const tailCenterX = Math.max(left + 12, Math.min(left + bw - 12, sx));
+    ctx.fillStyle = `rgba(30, 41, 59, ${(0.96 * fadeAlpha).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(tailCenterX - 6, top + bh - 1);
+    ctx.lineTo(tailCenterX, top + bh + tailH);
+    ctx.lineTo(tailCenterX + 6, top + bh - 1);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tailCenterX - 6, top + bh);
+    ctx.lineTo(tailCenterX, top + bh + tailH);
+    ctx.lineTo(tailCenterX + 6, top + bh);
+    ctx.stroke();
+
+    ctx.fillStyle = `rgba(248, 250, 252, ${fadeAlpha.toFixed(3)})`;
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, left + bw * 0.5, top + padY + idx * lineHeight);
+    });
+  }
+  ctx.restore();
+}
+
+export function drawOffscreenObjectiveIndicators(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  snapshot: GameSnapshot,
+  camX: number,
+  scale: number,
+  verticalOffsetPx: number
+): void {
+  const pulse = Math.sin(snapshot.elapsedSeconds * 6) * 0.5 + 0.5;
+  const minY = Math.max(64, height * 0.22);
+  const maxY = Math.max(minY + 20, height * 0.72);
+
+  const drawPill = (label: string, pointsRight: boolean, centerY: number, accentRgb: string) => {
+    ctx.save();
+    ctx.font = '10px "Silkscreen", monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    const textW = ctx.measureText(label).width;
+    const padH = 10;
+    const padV = 6;
+    const pillW = textW + padH * 2;
+    const pillH = 12 + padV * 2;
+    const margin = 10 + pulse * 4;
+    const left = pointsRight
+      ? Math.max(8, width - pillW - margin)
+      : Math.min(Math.max(8, width - pillW - 8), margin);
+    const top = Math.max(8, Math.min(Math.max(8, height - pillH - 8), centerY - pillH * 0.5));
+
+    ctx.fillStyle = 'rgba(7, 16, 34, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(left, top, pillW, pillH, 10);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.beginPath();
+    ctx.roundRect(left + 3, top + 1.5, Math.max(4, pillW - 6), 2, 2);
+    ctx.fill();
+
+    ctx.strokeStyle = `rgba(${accentRgb}, ${(0.58 + pulse * 0.42).toFixed(3)})`;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(left, top, pillW, pillH, 10);
+    ctx.stroke();
+
+    ctx.fillStyle = `rgb(${accentRgb})`;
+    ctx.fillText(label, left + padH, top + padV);
+    ctx.restore();
+  };
+
+  if (snapshot.portalUnlocked) {
+    const portalScreenX = (snapshot.portalX + 20 - camX) * scale;
+    if (portalScreenX < 0 || portalScreenX > width) {
+      const pointsRight = portalScreenX > width;
+      const clampedY = Math.max(minY, Math.min(maxY, verticalOffsetPx + (snapshot.portalY + 28) * scale));
+      const portalWord = GameLocale.tr('PORTÁL', 'PORTAL');
+      drawPill(pointsRight ? `${portalWord} ▶` : `◀ ${portalWord}`, pointsRight, clampedY, '0, 229, 255');
+    }
+    return;
+  }
+
+  const remaining = snapshot.enemies.filter((e) => !e.convertedToFlatEarther);
+  if (remaining.length === 0 || remaining.length > 3) return;
+
+  const anyVisible = remaining.some((enemy) => {
+    const sx = (enemy.x - camX) * scale;
+    const sw = enemy.width * scale;
+    return sx + sw >= 0 && sx <= width;
+  });
+  if (anyVisible) return;
+
+  const playerCx = snapshot.player.x + snapshot.player.width * 0.5;
+  let nearest = remaining[0];
+  let bestDist = Math.abs(nearest.x + nearest.width * 0.5 - playerCx);
+  for (const enemy of remaining) {
+    const dist = Math.abs(enemy.x + enemy.width * 0.5 - playerCx);
+    if (dist < bestDist) {
+      bestDist = dist;
+      nearest = enemy;
+    }
+  }
+  const enemyScreenX = (nearest.x + nearest.width * 0.5 - camX) * scale;
+  const pointsRight = enemyScreenX > width;
+  const clampedY = Math.max(
+    minY,
+    Math.min(maxY, verticalOffsetPx + (nearest.y + nearest.height * 0.5) * scale)
+  );
+  const countTag = remaining.length === 1 ? '1' : `${remaining.length}`;
+  drawPill(
+    pointsRight ? `GLOBER (${countTag}) ▶` : `◀ GLOBER (${countTag})`,
+    pointsRight,
+    clampedY,
+    isEnemyBoss(nearest.kind) ? '255, 61, 87' : '255, 214, 0'
+  );
+}
+
+export function drawGravityShockFlatEarthOverlay(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  timeSeconds: number,
+  intensity: number
+): void {
+  const alpha = Math.max(0, Math.min(1, intensity));
+  const grad = ctx.createRadialGradient(
+    width * 0.5,
+    height * 0.45,
+    0,
+    width * 0.5,
+    height * 0.45,
+    Math.max(width, height) * 0.72
+  );
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  grad.addColorStop(0.55, `rgba(157, 78, 221, ${(0.14 * alpha).toFixed(3)})`);
+  grad.addColorStop(1, `rgba(0, 229, 255, ${(0.22 * alpha).toFixed(3)})`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+
+  const horizonY = Math.round((height * 0.3) / 4) * 4;
+  const dashW = 14;
+  ctx.fillStyle = `rgba(0, 229, 255, ${(0.35 * alpha).toFixed(3)})`;
+  for (let hx = ((timeSeconds * 60) % (dashW * 2)) - dashW * 2; hx < width; hx += dashW * 2) {
+    ctx.fillRect(hx, horizonY, dashW, 2.5);
+  }
+
+  const labelText = GameLocale.tr(
+    'KOREKCE ZAKŘIVENÍ: 0.00° • DESKA ROVNÁ',
+    'CURVE CORRECTION: 0.00° • DISK IS FLAT'
+  );
+  ctx.save();
+  ctx.font = '9px "Silkscreen", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillStyle = `rgba(0, 229, 255, ${(0.85 * alpha).toFixed(3)})`;
+  ctx.fillText(labelText, width * 0.5, Math.max(18, horizonY - 4));
+  ctx.restore();
+}

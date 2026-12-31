@@ -1,0 +1,373 @@
+import { BOSS_RUSH_REWARD_TIERS, DOMINIK_SKINS, GameLocale, getSkinSpec, isSkinUnlocked } from "../i18n/locale";
+import { AuthUser, BossRushRecord, BossRushRewardTier, DominikSkin, GameProgressSave, LeaderboardEntry, LevelRecord } from "../types/game";
+import { computeBossesDefeated, computeLevelsCleared } from "./AchievementEvaluator";
+import { BOSSRUSH_STORAGE_KEY, LEADERBOARD_STORAGE_KEY, PROGRESS_STORAGE_KEY, AUTH_STORAGE_KEY, computeTotalScore, createDefaultProgressSave, sanitizeSave, sanitizeVolume, unlockNextStages } from "./progressHelpers";
+export { createDefaultProgressSave, computeTotalScore, computeBestRecordScore, extractUnlockedBossIds } from "./progressHelpers";
+
+export class LocalProgressRepository {
+  private currentSave: GameProgressSave;
+  private listeners = new Set<(save: GameProgressSave) => void>();
+
+  constructor() {
+    this.currentSave = this.readFromStorage();
+    GameLocale.setLanguageCode(this.currentSave.languageCode);
+  }
+
+  subscribe(listener: (save: GameProgressSave) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  getCurrentProgress(): GameProgressSave {
+    return this.currentSave;
+  }
+
+  private commit(next: GameProgressSave): GameProgressSave {
+    this.currentSave = next;
+    try {
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota issues safely
+    }
+    this.syncLocalLeaderboardFromSave(next);
+    this.listeners.forEach((fn) => fn(next));
+    return next;
+  }
+
+  private readFromStorage(): GameProgressSave {
+    try {
+      const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (!raw) return createDefaultProgressSave();
+      return sanitizeSave(JSON.parse(raw) as Partial<GameProgressSave>);
+    } catch {
+      return createDefaultProgressSave();
+    }
+  }
+
+  getAuthUser(): AuthUser | null {
+    try {
+      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Partial<AuthUser>;
+      if (!parsed || typeof parsed.displayName !== 'string') return null;
+      return {
+        uid: typeof parsed.uid === 'string' && parsed.uid ? parsed.uid : 'local_player',
+        displayName: parsed.displayName,
+        isGuest: Boolean(parsed.isGuest),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  signInLocal(displayName: string, isGuest: boolean): AuthUser {
+    const cleanName = displayName.trim().slice(0, 24) || (GameLocale.isEnglish ? 'Flat Guest' : 'Plochý Host');
+    const user: AuthUser = {
+      uid: isGuest ? 'local_guest' : `local_${cleanName.toLowerCase().replace(/[^a-z0-9]/g, '_') || 'dominik'}`,
+      displayName: cleanName,
+      isGuest,
+    };
+    try {
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+    } catch {
+      // Ignore
+    }
+    if (this.currentSave.playerName !== cleanName) {
+      this.commit({ ...this.currentSave, playerName: cleanName });
+    }
+    return user;
+  }
+
+  signOut(): void {
+    try {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  }
+
+  updatePlayerName(name: string): GameProgressSave {
+    const clean = name.trim().slice(0, 24) || 'Dominik';
+    const user = this.getAuthUser();
+    if (user) {
+      try {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ ...user, displayName: clean }));
+      } catch {
+        // Ignore
+      }
+    }
+    return this.commit({ ...this.currentSave, playerName: clean });
+  }
+
+  recordLevelVictory(
+    levelId: string,
+    score: number,
+    savedGlobers: number,
+    elapsedMillis: number,
+    stars: number
+  ): GameProgressSave {
+    const safeScore = Math.max(0, Math.floor(score));
+    const safeGlobers = Math.max(0, Math.floor(savedGlobers));
+    const safeMillis = Math.max(1, Math.floor(elapsedMillis));
+    const prev = this.currentSave.levelRecords[levelId];
+    const bestTimeMillis =
+      prev?.bestTimeMillis && prev.bestTimeMillis > 0
+        ? Math.min(prev.bestTimeMillis, safeMillis)
+        : safeMillis;
+
+    const updatedRecord: LevelRecord = {
+      levelId,
+      completed: true,
+      bestScore: Math.max(prev?.bestScore ?? 0, safeScore),
+      bestTimeMillis,
+      stars: Math.max(prev?.stars ?? 0, Math.max(1, Math.min(3, stars))),
+      globersSavedInBest: Math.max(prev?.globersSavedInBest ?? 0, safeGlobers),
+    };
+
+    const nextUnlocked = new Set(this.currentSave.unlockedLevelIds);
+    nextUnlocked.add(levelId);
+    unlockNextStages(levelId, nextUnlocked);
+
+    return this.commit({
+      ...this.currentSave,
+      unlockedLevelIds: Array.from(nextUnlocked),
+      levelRecords: {
+        ...this.currentSave.levelRecords,
+        [levelId]: updatedRecord,
+      },
+      totalSavedGlobers: this.currentSave.totalSavedGlobers + safeGlobers,
+    });
+  }
+
+  recordLevelAttempt(levelId: string, score: number, savedGlobers: number): GameProgressSave {
+    const safeScore = Math.max(0, Math.floor(score));
+    const safeGlobers = Math.max(0, Math.floor(savedGlobers));
+    if (safeScore === 0 && safeGlobers === 0) return this.currentSave;
+    const prev = this.currentSave.levelRecords[levelId];
+    const updatedRecord: LevelRecord = {
+      levelId,
+      completed: prev?.completed ?? false,
+      bestScore: Math.max(prev?.bestScore ?? 0, safeScore),
+      bestTimeMillis: prev?.bestTimeMillis ?? 0,
+      stars: prev?.stars ?? 0,
+      globersSavedInBest: Math.max(prev?.globersSavedInBest ?? 0, safeGlobers),
+    };
+    return this.commit({
+      ...this.currentSave,
+      levelRecords: {
+        ...this.currentSave.levelRecords,
+        [levelId]: updatedRecord,
+      },
+      totalSavedGlobers: this.currentSave.totalSavedGlobers + safeGlobers,
+    });
+  }
+
+  recordAchievementActivity(params: {
+    collectedItemId?: string | null;
+    collectedKindName?: string | null;
+    reflectedDelta?: number;
+    parriedDelta?: number;
+  }): { save: GameProgressSave; newlyUnlockedSkins: DominikSkin[] } {
+    const prevCount = this.currentSave.collectedItemIds.length;
+    const nextItemIds = params.collectedItemId
+      ? Array.from(new Set([...this.currentSave.collectedItemIds, params.collectedItemId]))
+      : this.currentSave.collectedItemIds;
+    const nextKinds = params.collectedKindName
+      ? Array.from(new Set([...this.currentSave.collectedKinds, params.collectedKindName]))
+      : this.currentSave.collectedKinds;
+
+    const nextSave = this.commit({
+      ...this.currentSave,
+      collectedItemIds: nextItemIds,
+      collectedKinds: nextKinds,
+      reflectedProjectilesCount: Math.min(
+        999_999,
+        this.currentSave.reflectedProjectilesCount + Math.max(0, params.reflectedDelta ?? 0)
+      ),
+      parriedChargesCount: Math.min(
+        999_999,
+        this.currentSave.parriedChargesCount + Math.max(0, params.parriedDelta ?? 0)
+      ),
+    });
+
+    const newCount = nextSave.collectedItemIds.length;
+    const newlyUnlockedSkins = DOMINIK_SKINS.filter(
+      (s) => s.requiredCollectibles > prevCount && s.requiredCollectibles <= newCount
+    ).map((s) => s.id);
+
+    return { save: nextSave, newlyUnlockedSkins };
+  }
+
+  unlockAchievements(achievementIds: string[]): GameProgressSave {
+    const clean = achievementIds.filter((x) => x.trim().length > 0);
+    if (clean.length === 0) return this.currentSave;
+    const merged = Array.from(new Set([...this.currentSave.unlockedAchievementIds, ...clean]));
+    if (merged.length === this.currentSave.unlockedAchievementIds.length) return this.currentSave;
+    return this.commit({
+      ...this.currentSave,
+      unlockedAchievementIds: merged,
+    });
+  }
+
+  selectSkin(skinId: string): GameProgressSave {
+    const candidate = getSkinSpec(skinId);
+    if (!isSkinUnlocked(candidate, this.currentSave.collectedItemIds.length)) {
+      return this.currentSave;
+    }
+    if (this.currentSave.selectedSkinId === candidate.id) return this.currentSave;
+    return this.commit({ ...this.currentSave, selectedSkinId: candidate.id });
+  }
+
+  updateAudioSettings(musicEnabled: boolean, sfxEnabled: boolean): GameProgressSave {
+    return this.commit({ ...this.currentSave, musicEnabled, sfxEnabled });
+  }
+
+  updateAudioVolumes(musicVolume: number, sfxVolume: number): GameProgressSave {
+    return this.commit({
+      ...this.currentSave,
+      musicVolume: sanitizeVolume(musicVolume),
+      sfxVolume: sanitizeVolume(sfxVolume),
+    });
+  }
+
+  updateHapticsEnabled(hapticsEnabled: boolean): GameProgressSave {
+    return this.commit({ ...this.currentSave, hapticsEnabled });
+  }
+
+  updateLanguage(languageCode: string): GameProgressSave {
+    const safeCode = languageCode === 'en' ? 'en' : 'cs';
+    GameLocale.setLanguageCode(safeCode);
+    return this.commit({ ...this.currentSave, languageCode: safeCode });
+  }
+
+  recordBossRushCompletion(
+    bossesCleared: number,
+    timeMillis: number,
+    totalScore: number,
+    rewardTier: BossRushRewardTier
+  ): { save: GameProgressSave; isNewRecord: boolean; newlyUnlockedRewards: string[] } {
+    const safeBosses = Math.max(1, Math.min(6, bossesCleared));
+    const safeTime = Math.max(1, Math.floor(timeMillis));
+    const prev = this.currentSave;
+    const isBetter =
+      safeBosses > prev.bossRushBestBossCount ||
+      (safeBosses === prev.bossRushBestBossCount &&
+        (prev.bossRushBestTimeMillis <= 0 || safeTime < prev.bossRushBestTimeMillis));
+
+    const prevRewards = new Set(prev.bossRushUnlockedRewards);
+    const newlyUnlockedRewards = prevRewards.has(rewardTier.id) ? [] : [rewardTier.id];
+    const nextRewards = Array.from(new Set([...prev.bossRushUnlockedRewards, rewardTier.id]));
+
+    const nextSave = this.commit({
+      ...prev,
+      bossRushBestTimeMillis: isBetter ? safeTime : prev.bossRushBestTimeMillis,
+      bossRushBestBossCount: Math.max(prev.bossRushBestBossCount, safeBosses),
+      bossRushUnlockedRewards: nextRewards,
+    });
+
+    this.saveLocalBossRushRecord({
+      userId: this.getAuthUser()?.uid ?? 'local_player',
+      displayName: nextSave.playerName,
+      bestTimeMillis: safeTime,
+      bossesClearedCount: safeBosses,
+      totalScore: Math.max(0, Math.floor(totalScore)),
+      rewardTierId: rewardTier.id,
+      rewardTitle: GameLocale.isEnglish ? rewardTier.titleEn : rewardTier.titleCz,
+      unlockedRewards: nextRewards,
+      updatedAtMillis: Date.now(),
+    });
+
+    return { save: nextSave, isNewRecord: isBetter, newlyUnlockedRewards };
+  }
+
+  exportToJsonString(): string {
+    return JSON.stringify(this.currentSave, null, 2);
+  }
+
+  resetProgress(): GameProgressSave {
+    const fresh = {
+      ...createDefaultProgressSave(),
+      playerName: this.currentSave.playerName,
+      languageCode: this.currentSave.languageCode,
+    };
+    try {
+      localStorage.removeItem(LEADERBOARD_STORAGE_KEY);
+      localStorage.removeItem(BOSSRUSH_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+    return this.commit(fresh);
+  }
+
+  private syncLocalLeaderboardFromSave(save: GameProgressSave): void {
+    const totalScore = computeTotalScore(save);
+    const levelsCleared = computeLevelsCleared(save);
+    const bossesDefeated = computeBossesDefeated(save);
+    if (totalScore <= 0 && levelsCleared <= 0 && save.totalSavedGlobers <= 0) return;
+
+    const uid = this.getAuthUser()?.uid ?? 'local_player';
+    const entry: LeaderboardEntry = {
+      userId: uid,
+      displayName: save.playerName,
+      totalScore,
+      levelsCleared,
+      savedGlobersCount: save.totalSavedGlobers,
+      bossesDefeated,
+      updatedAtMillis: Date.now(),
+    };
+
+    const existing = this.getLeaderboardEntries().filter((e) => e.userId !== uid);
+    existing.push(entry);
+    existing.sort((a, b) => b.totalScore - a.totalScore || b.levelsCleared - a.levelsCleared);
+    try {
+      localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(existing.slice(0, 25)));
+    } catch {
+      // Ignore
+    }
+  }
+
+  getLeaderboardEntries(): LeaderboardEntry[] {
+    try {
+      const raw = localStorage.getItem(LEADERBOARD_STORAGE_KEY);
+      if (!raw) return [];
+      const list = JSON.parse(raw) as LeaderboardEntry[];
+      if (!Array.isArray(list)) return [];
+      return list.sort((a, b) => b.totalScore - a.totalScore || b.levelsCleared - a.levelsCleared);
+    } catch {
+      return [];
+    }
+  }
+
+  private saveLocalBossRushRecord(record: BossRushRecord): void {
+    const list = this.getBossRushRecords();
+    list.push(record);
+    list.sort(
+      (a, b) =>
+        b.bossesClearedCount - a.bossesClearedCount ||
+        a.bestTimeMillis - b.bestTimeMillis ||
+        b.totalScore - a.totalScore
+    );
+    try {
+      localStorage.setItem(BOSSRUSH_STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
+    } catch {
+      // Ignore
+    }
+  }
+
+  getBossRushRecords(): BossRushRecord[] {
+    try {
+      const raw = localStorage.getItem(BOSSRUSH_STORAGE_KEY);
+      if (!raw) return [];
+      const list = JSON.parse(raw) as BossRushRecord[];
+      if (!Array.isArray(list)) return [];
+      return list.sort(
+        (a, b) =>
+          b.bossesClearedCount - a.bossesClearedCount ||
+          a.bestTimeMillis - b.bestTimeMillis ||
+          b.totalScore - a.totalScore
+      );
+    } catch {
+      return [];
+    }
+  }
+}

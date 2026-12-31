@@ -1,0 +1,53 @@
+# MAPA.md — Architektura projektu `plochozemec-web` (PIPAP DEV)
+
+Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
+
+## Kořen projektu
+- `index.html` — vstupní HTML (`viewport-fit=cover`, relativní ikona, PIPAP DEV metadata)
+- `vite.config.ts` — Vite konfigurace (`base: './'`, port `3000`, `hmr: false`)
+- `package.json` — skripty `dev`, `build`, `build:pages` (`vite build --outDir docs`), `preview`, `lint`
+- `public/` — statické assety: `fonts/` (`silkscreen.ttf`, `space_grotesk.ttf`), `images/`, `audio/` (`.ogg`, `.wav`), `levels/world_1.json`
+
+## `src/types/`
+- `gameEntities.ts` — enumy a entity (`WorldTheme`, `PhysicsKind`, `Platform`, `Hazard`, `Collectible`, `EnemyEntity`, `Projectile`, `PlayerState`, `WeatherState`, `Particle`, `FloatingBubble`)
+- `gameMeta.ts` — `LevelDefinition`, `GameSnapshot`, `GameState`, `SubMenuTab`, `DominikSkin`, `AchievementDefinition`, `GameProgressSave`, `LeaderboardEntry`, `BossRushRecord`, `AuthUser`
+- `game.ts` — re-export barrel
+
+## `src/i18n/`
+- `stringsTypes.ts` — rozhraní `UiStrings`
+- `stringsCs.ts` / `stringsEn.ts` — kompletní české a anglické texty UI
+- `catalogs.ts` — `DOMINIK_SKINS` (10), `BOSS_RUSH_REWARD_TIERS` (4), `ACHIEVEMENTS_CATALOG` (9)
+- `localeHelpers.ts` — názvy/body předmětů, schopností, bossů, `formatTimeMillis`
+- `locale.ts` — singleton `GameLocale`, `strings()` a re-exporty
+
+## `src/data/`
+- `AchievementEvaluator.ts` — výpočet postupů achievementů, bonus skóre
+- `progressHelpers.ts` — sanitizace `GameProgressSave`, `unlockNextStages`, `computeTotalScore`, klíče `localStorage`
+- `LocalProgressRepository.ts` — třída `LocalProgressRepository` (lokální profil, rekordy, žebříček, Boss Rush, JSON export, reset)
+
+## `src/game/audio/`
+- `WebSoundEngine.ts` — `GameSoundEvent` (21), `GameMusicSituation` (9), `SituationalMusicResolver`, `WebSoundEngine` (relativní `./audio/`), `WebHapticEngine`
+
+## `src/game/engine/`
+- `WorldPhysics.ts`, `FloorCollisionDetector.ts`, `DominikMovementPhysics.ts`, `PhysicsManager2D.ts`, `GameFeelSystems.ts`, `ParticleEmitter.ts`, `WeatherManager.ts`, `SwatterCombatDetector.ts`, `ScoreBossEncounterManager.ts`
+- `EnemyStrategies.ts` + `BossStrategies.ts` + `BossStrategiesLate.ts` — AI běžných Globerů i všech 7 bossů
+- `GameCombatSystems.ts` + `GameCombatCollectibles.ts` — vyhodnocení plácačky, odrazy, parry, sběr relikvií, částice
+- `GameWorldSystems.ts` — pohyb plošin, nepřátel, projektilů
+- `GameEngine.ts` + `GameEngineHelpers.ts` + `GameEngineSnapshot.ts` — jádro simulace (`GameEngine`)
+- `GameStateManager.ts` — automat stavů obrazovek a Boss Rush fronty
+- `FlatEarthSatire.ts` + `satireQuotes.ts` + `satireCollectibles.ts` — satirické hlášky CZ/EN
+- `LevelFactory.ts` + `levels/` (`campaignHelpers.ts`, `campaignLevelsA/B/C.ts`, `campaignLevels.ts`, `bonusLevels.ts`, `levelLocalizationsEn.ts`) — všech 16 světů a 6 bonus bossů
+
+## `src/game/graphics/`
+- `PixelArtSprites.ts` + `spriteEnemies.ts` + `spriteCollectibles.ts` + `spriteDominik.ts` — ASCII pixel-art matice → offscreen canvas cache
+- `DominikRenderer.tsx` + `DominikSkinFlair.ts` — vykreslení Dominika, efektů skinů a plácačky + náhledová komponenta `DominikSpriteCanvas`
+- `GameBackdropRenderer.ts` + `themePalettes.ts` + `skyDrawers.ts` + `weatherOverlayDrawer.ts` + `worldPropDrawers.ts` — parallax pozadí, šetrné počasí bez blikání, plošiny, pasti, portál
+- `GameCanvas.tsx` + `GameEntityDrawers.ts` + `GameOverlayDrawers.ts` — hlavní responzivní DPR canvas
+
+## `src/components/` a `src/screens/`
+- `ArcadeUiComponents.tsx` — `PipapDevBadge`, `RotatePhoneOverlay`, `RetroArcadeBackdrop`, `DailyFactTickerCard`, `ArcadeStarsRow`, `PrivacyPolicyDialog`, `PixelSpritePreview`, `ErrorBoundary`
+- `TouchGamepadOverlay.tsx` — vícedotykové landscape ovládání se safe-area
+- `GameHudBar.tsx` — kompaktní responzivní HUD
+- `GameEndModal.tsx` — pauza a výsledkový modal (včetně Boss Rush)
+- `AuthScreen.tsx`, `TitleScreen.tsx`, `WorldMapScreen.tsx`, `LeaderboardScreen.tsx`, `AchievementsScreen.tsx`, `SkinsScreen.tsx`, `BossRushScreen.tsx`, `SettingsScreen.tsx`, `GameScreen.tsx`, `gameObserverTypes.ts`
+- `src/App.tsx`, `src/main.tsx` — kořen aplikace
