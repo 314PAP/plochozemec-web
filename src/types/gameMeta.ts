@@ -91,6 +91,8 @@ export interface GameSnapshot {
   checkpointX: number;
   checkpointY: number;
   checkpointReached: boolean;
+  bossArenaTriggerX: number;
+  bossArenaReady: boolean;
 }
 
 export enum SubMenuTab {

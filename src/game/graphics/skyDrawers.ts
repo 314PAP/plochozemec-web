@@ -1,5 +1,6 @@
 import { WeatherState, WeatherType, WorldTheme } from "../../types/game";
 import { drawBiomeHorizonWaterOrIce, drawVolumetricClouds } from "./biomeDecorDrawers";
+import { drawPaintedBiomeScenery, drawPaintedSunRays } from "./paintedWorldRenderer";
 import { paletteFor, rgba } from "./themePalettes";
 export function roundRectPath(
   ctx: CanvasRenderingContext2D,
@@ -228,6 +229,7 @@ export function drawParallaxBackground(
   ctx.restore();
 
   drawVolumetricClouds(ctx, width, height, theme, camX, time);
+  drawPaintedSunRays(ctx, width, height, theme, time);
 
   // Biome landmarks
   if (theme === WorldTheme.MOON_STUDIO || theme === WorldTheme.BOSS_STUDIO) {
@@ -358,6 +360,9 @@ export function drawParallaxBackground(
     ctx.lineTo(mx + 92, height - peakHeight);
     ctx.stroke();
   }
+
+  // Rich painted biome scenery (pines, lighthouses, domes, ice spires, neon rings)
+  drawPaintedBiomeScenery(ctx, width, height, theme, camX, time);
 
   // Animated water waves / ice sheen at the horizon
   drawBiomeHorizonWaterOrIce(ctx, width, height, theme, camX, time);

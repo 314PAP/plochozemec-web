@@ -128,5 +128,9 @@ export function buildGameSnapshot(host: SnapshotHost): GameSnapshot {
       checkpointX: host.checkpoint.x,
       checkpointY: host.checkpoint.y,
       checkpointReached: host.checkpoint.reached,
+      bossArenaTriggerX: host.scoreBossEncounter.arenaTriggerX,
+      bossArenaReady:
+        host.scoreBossEncounter.state === BossEncounterState.ARENA_READY ||
+        host.scoreBossEncounter.state === BossEncounterState.SPAWN_WARNING,
     };
   }

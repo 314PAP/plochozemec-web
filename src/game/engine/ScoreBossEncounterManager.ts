@@ -1,6 +1,7 @@
 import {
   EnemyEntity,
   EnemyKind,
+  isEnemyBoss,
   LevelDefinition,
   Particle,
   PlayerState,
@@ -9,25 +10,29 @@ import { emitSwatterImpact } from './ParticleEmitter';
 
 export enum BossEncounterState {
   DISABLED = 'DISABLED',
-  WAITING_FOR_SCORE = 'WAITING_FOR_SCORE',
+  WAITING_FOR_ARENA = 'WAITING_FOR_ARENA',
+  ARENA_READY = 'ARENA_READY',
   SPAWN_WARNING = 'SPAWN_WARNING',
   ACTIVE_BOSS = 'ACTIVE_BOSS',
   DEFEATED = 'DEFEATED',
 }
 
 export type ScoreBossEvent =
+  | { type: 'arena_ready'; arenaX: number }
   | { type: 'warning'; triggerScore: number }
   | { type: 'spawned'; boss: EnemyEntity }
   | { type: 'defeated' };
 
+// Kept for backward-compatible constructor signatures; boss now triggers strictly in the final arena
 export const DEFAULT_SCORE_BOSS_THRESHOLD = 850;
-const WARNING_DURATION_SECONDS = 1.15;
+const WARNING_DURATION_SECONDS = 1.6;
 const BASE_BOSS_HP = 5;
 
 export class ScoreBossEncounterManager {
-  state: BossEncounterState = BossEncounterState.WAITING_FOR_SCORE;
+  state: BossEncounterState = BossEncounterState.WAITING_FOR_ARENA;
   warningTimer = 0;
   spawnedBossId: string | null = null;
+  arenaTriggerX = 0;
   readonly triggerScoreThreshold: number;
 
   constructor(triggerScoreThreshold = DEFAULT_SCORE_BOSS_THRESHOLD) {
@@ -37,22 +42,29 @@ export class ScoreBossEncounterManager {
   reset(level: LevelDefinition): void {
     this.warningTimer = 0;
     this.spawnedBossId = null;
+    // Place the final boss arena strictly in the last stretch right before the portal
+    this.arenaTriggerX = Math.max(
+      level.spawnX + 420,
+      Math.min(level.portalX - 380, level.worldWidth - 620)
+    );
     if (level.isBonusBoss || level.enemies.length === 0) {
       this.state = BossEncounterState.DISABLED;
     } else {
-      this.state = BossEncounterState.WAITING_FOR_SCORE;
+      this.state = BossEncounterState.WAITING_FOR_ARENA;
     }
   }
 
   blocksPortal(): boolean {
     return (
+      this.state === BossEncounterState.WAITING_FOR_ARENA ||
+      this.state === BossEncounterState.ARENA_READY ||
       this.state === BossEncounterState.SPAWN_WARNING ||
       this.state === BossEncounterState.ACTIVE_BOSS
     );
   }
 
   update(
-    score: number,
+    _score: number,
     dt: number,
     player: PlayerState,
     level: LevelDefinition,
@@ -64,25 +76,38 @@ export class ScoreBossEncounterManager {
       case BossEncounterState.DEFEATED:
         return null;
 
-      case BossEncounterState.WAITING_FOR_SCORE:
-        if (score >= this.triggerScoreThreshold) {
+      case BossEncounterState.WAITING_FOR_ARENA: {
+        const regularEnemies = enemies.filter((e) => !isEnemyBoss(e.kind));
+        const allCleared =
+          regularEnemies.length > 0 && regularEnemies.every((e) => e.convertedToFlatEarther);
+        if (allCleared) {
+          this.state = BossEncounterState.ARENA_READY;
+          return { type: 'arena_ready', arenaX: this.arenaTriggerX };
+        }
+        return null;
+      }
+
+      case BossEncounterState.ARENA_READY: {
+        const playerFrontX = player.x + player.width;
+        if (playerFrontX >= this.arenaTriggerX) {
           this.state = BossEncounterState.SPAWN_WARNING;
           this.warningTimer = WARNING_DURATION_SECONDS;
           return { type: 'warning', triggerScore: this.triggerScoreThreshold };
         }
         return null;
+      }
 
       case BossEncounterState.SPAWN_WARNING:
         this.warningTimer = Math.max(0, this.warningTimer - dt);
         if (this.warningTimer <= 0) {
-          const boss = this.createGloberBoss(player, level);
+          const boss = this.createFinalArenaBoss(player, level);
           this.spawnedBossId = boss.id;
           enemies.push(boss);
           emitSwatterImpact(
             boss.x + boss.width * 0.5,
             boss.y + boss.height * 0.5,
             0xffff6d00,
-            20,
+            24,
             true,
             particles
           );
@@ -102,22 +127,20 @@ export class ScoreBossEncounterManager {
     }
   }
 
-  private createGloberBoss(player: PlayerState, level: LevelDefinition): EnemyEntity {
-    const bossWidth = 64;
-    const bossHeight = 68;
-    const minArenaX = 40;
-    const maxArenaX = Math.max(minArenaX + 120, level.worldWidth - bossWidth - 40);
-    const spawnRight = player.x + 185 <= maxArenaX;
+  private createFinalArenaBoss(player: PlayerState, level: LevelDefinition): EnemyEntity {
+    const bossWidth = 72;
+    const bossHeight = 76;
+    const minArenaX = Math.max(60, this.arenaTriggerX - 40);
+    const maxArenaX = Math.max(minArenaX + 120, level.portalX - bossWidth - 36);
     const spawnX = Math.max(
       minArenaX,
-      Math.min(maxArenaX, spawnRight ? player.x + 150 : player.x - 170)
+      Math.min(maxArenaX, level.portalX - bossWidth - 96)
     );
-    const patrolHalfSpan = 220;
-    const patrolMin = Math.max(minArenaX, spawnX - patrolHalfSpan);
-    const patrolMax = Math.min(level.worldWidth - 20, spawnX + bossWidth + patrolHalfSpan);
+    const patrolMin = Math.max(minArenaX, level.portalX - 460);
+    const patrolMax = Math.min(level.worldWidth - 30, level.portalX + 24);
     const baseY = Math.max(
-      130,
-      Math.min(level.worldHeight - bossHeight - 95, player.y - 36)
+      125,
+      Math.min(level.worldHeight - bossHeight - 92, Math.min(player.y - 34, level.portalY - 12))
     );
     const bossHp = level.difficultyTier >= 10 ? BASE_BOSS_HP + 1 : BASE_BOSS_HP;
 
@@ -128,14 +151,14 @@ export class ScoreBossEncounterManager {
       y: baseY,
       width: bossWidth,
       height: bossHeight,
-      vx: spawnRight ? -135 : 135,
+      vx: -130,
       vy: 0,
       patrolMinX: patrolMin,
       patrolMaxX: patrolMax,
       originY: baseY,
       hp: bossHp,
       maxHp: bossHp,
-      facingRight: !spawnRight,
+      facingRight: false,
       convertedToFlatEarther: false,
       stateTimer: 0,
       attackCooldown: 0,

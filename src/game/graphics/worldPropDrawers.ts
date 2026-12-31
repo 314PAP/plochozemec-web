@@ -1,6 +1,7 @@
 import { GameSnapshot, HazardKind, PlatformType, SpecialAbilityType, WorldTheme } from "../../types/game";
 import { paletteFor, rgba } from "./themePalettes";
 import { roundRectPath } from "./skyDrawers";
+import { drawPlatformThemeDecor } from "./paintedWorldRenderer";
 export function drawPlatforms(
   ctx: CanvasRenderingContext2D,
   viewWidth: number,
@@ -279,6 +280,7 @@ export function drawPlatforms(
         ctx.strokeRect(sx, sy, sw, sh);
         ctx.fillStyle = 'rgba(6, 11, 18, 0.36)';
         ctx.fillRect(sx, sy + sh - 2.5 * scale, sw, 2.5 * scale);
+        drawPlatformThemeDecor(ctx, snapshot.worldTheme, sx, sy, sw, scale, p.x * 0.13, t);
         break;
       }
     }

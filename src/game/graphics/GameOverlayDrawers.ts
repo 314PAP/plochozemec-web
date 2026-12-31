@@ -232,6 +232,17 @@ export function drawOffscreenObjectiveIndicators(
     return;
   }
 
+  if (snapshot.bossArenaReady && !snapshot.scoreBossEncounterActive && !snapshot.isBonusBoss) {
+    const arenaScreenX = (snapshot.bossArenaTriggerX - camX) * scale;
+    if (arenaScreenX < 0 || arenaScreenX > width) {
+      const pointsRight = arenaScreenX > width;
+      const clampedY = Math.max(minY, Math.min(maxY, height * 0.45));
+      const label = GameLocale.tr('BOSS ARÉNA', 'BOSS ARENA');
+      drawPill(pointsRight ? `${label} ▶` : `◀ ${label}`, pointsRight, clampedY, '255, 159, 28');
+    }
+    return;
+  }
+
   const remaining = snapshot.enemies.filter((e) => !e.convertedToFlatEarther);
   if (remaining.length === 0 || remaining.length > 3) return;
 

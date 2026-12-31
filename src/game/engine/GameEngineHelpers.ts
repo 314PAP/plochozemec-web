@@ -37,38 +37,59 @@ export function runScoreBossEncounter(host: EngineHelperHost, dt: number): void 
     );
     if (!event) return;
 
-    if (event.type === 'warning') {
-      host.triggerMicroShake(3.5, 0.25);
+    if (event.type === 'arena_ready') {
+      host.observer?.onPortalUnlocked?.();
+      host.bannerMessage = {
+        title: GameLocale.tr('BOSS ARÉNA PŘIPRAVENA!', 'BOSS ARENA READY!'),
+        body: GameLocale.tr(
+          'Všichni běžní globeři jsou obráceni! Dojdi až na konec úrovně k bráně Boss arény před portálem.',
+          'All regular globers are enlightened! Head to the Boss Arena gate at the end of the stage before the portal.'
+        ),
+        accentHex: 0xffffb703,
+        remainingSeconds: 6.5,
+      };
+    } else if (event.type === 'warning') {
+      host.triggerMicroShake(3.8, 0.28);
       host.observer?.onBossWarning?.();
       host.bannerMessage = {
-        title: GameLocale.tr('POZOR! PŘILÉTÁ ARCIGLOBER!', 'WARNING! ARCH-GLOBER INCOMING!'),
+        title: GameLocale.tr('BOSS ARÉNA — FINÁLE ÚROVNĚ!', 'BOSS ARENA — STAGE FINALE!'),
         body: GameLocale.tr(
-          `Dosáhl jsi ${event.triggerScore} bodů — rozzuřený boss Globerů míří do arény!`,
-          `Reached ${event.triggerScore} points — the furious Glober boss enters the arena!`
+          'Připrav plácačku! Přilétá závěrečný Arciglober — po jeho porážce se otevře portál!',
+          'Ready your swatter! The final Arch-Glober arrives — defeat it to unlock the portal!'
         ),
         accentHex: 0xffff6d00,
-        remainingSeconds: 2.6,
+        remainingSeconds: 5.5,
       };
     } else if (event.type === 'spawned') {
-      host.triggerMicroShake(6.0, 0.2);
+      host.triggerMicroShake(6.5, 0.22);
       host.observer?.onBossEncounterStarted?.();
       host.bannerMessage = {
         title: `${localizedBossTitle(event.boss.kind).toUpperCase()} (${event.boss.hp} HP)`,
         body: GameLocale.tr(
-          `Rychlé nálety i skoky! K porážce vyžaduje ${event.boss.hp} zásahů plácačkou!`,
-          `Fast swoops and jumps! Takes ${event.boss.hp} swatter hits to defeat!`
+          `Finální souboj! Rychlé nálety i skoky — zasáhni ho ${event.boss.hp}× plácačkou!`,
+          `Final duel! Fast swoops and jumps — hit it ${event.boss.hp}× with your swatter!`
         ),
         accentHex: 0xffff3d57,
-        remainingSeconds: 3.2,
+        remainingSeconds: 5.5,
       };
       host.bubbles.push({
         id: `sboss_spawn_${host.elapsedSeconds}`,
         x: event.boss.x + event.boss.width * 0.5,
-        y: event.boss.y - 14,
-        text: GameLocale.tr('MOJE KOULE SE TOČÍ! GRRR!', 'MY GLOBE IS SPINNING! GRRR!'),
-        remainingSeconds: 2.0,
+        y: event.boss.y - 16,
+        text: GameLocale.tr('TUDY K PORTÁLU NEPROJDEŠ!', 'YOU SHALL NOT PASS TO THE PORTAL!'),
+        remainingSeconds: 4.5,
         accentColorArgb: 0xffff6d00,
       });
+    } else if (event.type === 'defeated') {
+      host.bannerMessage = {
+        title: GameLocale.tr('VÍTĚZSTVÍ V ARÉNĚ!', 'ARENA CLEARED!'),
+        body: GameLocale.tr(
+          'Boss je přesvědčen! Portál je otevřený — skoč dovnitř a dokonči úroveň!',
+          'The boss is enlightened! The portal is now open — jump in to finish the stage!'
+        ),
+        accentHex: 0xff39e75f,
+        remainingSeconds: 5.5,
+      };
     }
 }
 

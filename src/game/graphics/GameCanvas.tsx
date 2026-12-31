@@ -22,6 +22,7 @@ import {
   drawWeatherOverlay,
 } from './GameBackdropRenderer';
 import { drawCoinMagnetLines } from './biomeDecorDrawers';
+import { drawBossArenaGate } from './paintedWorldRenderer';
 import {
   getCollectibleSprite,
   getEnemySprite,
@@ -95,6 +96,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     drawSignposts(ctx, logicalW, snapshot, camX, scale);
     drawPlatforms(ctx, logicalW, snapshot, camX, scale);
     drawCheckpointFlag(ctx, logicalW, snapshot, camX, scale);
+    drawBossArenaGate(ctx, logicalW, snapshot, camX, scale);
     drawHazards(ctx, logicalW, snapshot, camX, scale);
     drawPortal(ctx, snapshot, camX, scale);
     drawCoinMagnetLines(ctx, logicalW, snapshot, camX, scale);
