@@ -38,55 +38,50 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   return (
     <RetroArcadeBackdrop>
-      <div className="safe-area-shell flex items-center justify-center overflow-hidden">
+      <div className="fluid-shell items-center">
         <div
-          className="ui-panel flex w-full max-w-2xl flex-col gap-2.5 overflow-hidden p-3.5 sm:grid sm:grid-cols-[auto_1fr] sm:items-center sm:gap-5 sm:p-5"
-          style={{ width: 'min(42rem, calc(100vw - 16px))', maxHeight: 'calc(100dvh - 16px)' }}
+          className="fluid-panel mx-auto w-full sm:grid sm:grid-cols-[auto_1fr] sm:items-center"
+          style={{ width: 'min(44rem, 100%)' }}
         >
-          <div className="hide-short-land hide-mobile-port flex flex-col items-center gap-2">
-            <FlatEarthEmblemSvg className="h-[clamp(5.4rem,22vh,8.4rem)] w-[clamp(5.4rem,22vh,8.4rem)] rounded-2xl border-2 border-[#FFD600]/75" />
+          <div className="fluid-decor-opt hide-mobile-port flex flex-col items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
+            <div style={{ width: 'var(--ui-emblem)', height: 'var(--ui-emblem)' }}>
+              <FlatEarthEmblemSvg className="h-full w-full rounded-2xl border-2 border-[#FFD600]/75" />
+            </div>
             <PipapDevBadge />
           </div>
 
-          <div className="flex flex-col gap-2.5 overflow-hidden">
+          <div className="flex min-w-0 flex-col" style={{ gap: 'var(--ui-gap)' }}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h1
-                  className="font-arcade leading-tight text-[#F4F8FF]"
-                  style={{ fontSize: 'clamp(1rem, 2.8vw, 1.5rem)' }}
-                >
+                <h1 className="font-arcade leading-tight text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                   {isEnglish ? "WHAT'S YOUR NAME?" : 'JAK SE JMENUJEŠ?'}
                 </h1>
-                <p className="mt-1 font-body text-[15px] leading-snug text-[#CBE8FF]">
-                  {isEnglish
-                    ? 'Used for the online leaderboard — no password.'
-                    : 'Pro online žebříček — bez loginu a hesla.'}
+                <p className="fluid-sub-opt mt-0.5 font-body leading-snug text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
+                  {isEnglish ? 'For the online leaderboard — no password.' : 'Pro online žebříček — bez loginu a hesla.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onToggleLanguage}
-                className="flex min-h-[48px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#00E5FF]/65 bg-[#16263A] px-3 font-body text-[15px] font-extrabold text-[#5CEEFF] hover:bg-[#00E5FF]/20"
+                className="fluid-btn-sm flex shrink-0 cursor-pointer items-center border-2 border-[#00E5FF]/65 bg-[#16263A] font-body font-extrabold text-[#5CEEFF] hover:bg-[#00E5FF]/20"
               >
-                <Globe className="h-4 w-4" />
-                {isEnglish ? 'EN' : 'CS'}
+                <Globe className="fluid-icon-sm" />
+                <span>{isEnglish ? 'EN' : 'CS'}</span>
               </button>
             </div>
 
             {hasPendingMigration && (
-              <div className="rounded-xl border border-[#FFD600]/70 bg-[#FFD600]/15 px-3 py-1.5 font-body text-[14px] font-semibold text-[#FFE875]">
-                {isEnglish
-                  ? 'Saved progress will link to this name.'
-                  : 'Tvůj dosavadní postup se přiřadí k tomuto jménu.'}
+              <div
+                className="rounded-xl border border-[#FFD600]/70 bg-[#FFD600]/15 font-body font-semibold text-[#FFE875]"
+                style={{ padding: 'var(--ui-pad-sm)', fontSize: 'var(--ui-text-xs)' }}
+              >
+                {isEnglish ? 'Saved progress will link to this name.' : 'Tvůj postup se přiřadí k tomuto jménu.'}
               </div>
             )}
 
-            <form
-              onSubmit={(e) => { e.preventDefault(); submitName(); }}
-              className="flex flex-col gap-2.5"
-            >
+            <form onSubmit={(e) => { e.preventDefault(); submitName(); }} className="flex flex-col" style={{ gap: 'var(--ui-gap-sm)' }}>
               <div className="relative">
-                <User className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#00E5FF]/85" />
+                <User className="fluid-icon-sm pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#00E5FF]/85" />
                 <input
                   id="player-name"
                   type="text"
@@ -95,22 +90,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={isEnglish ? 'Your name' : 'Tvoje jméno'}
-                  className="min-h-[56px] w-full rounded-xl border-2 border-[#35547A] bg-[#080E17] pl-11 pr-3 font-body text-[18px] font-bold text-[#F4F8FF] outline-none focus:border-[#00E5FF]"
+                  className="fluid-btn w-full border-2 border-[#35547A] bg-[#080E17] font-body font-bold text-[#F4F8FF] outline-none focus:border-[#00E5FF]"
+                  style={{ paddingLeft: 'clamp(2.1rem, 3.6dvw, 2.75rem)' }}
                 />
               </div>
 
-              <div className="grid grid-cols-8 gap-1">
+              <div className="grid grid-cols-8" style={{ gap: 'clamp(2px, 0.5dvw, 6px)' }}>
                 {AVATAR_OPTIONS.map((em) => (
                   <button
                     key={em}
                     type="button"
                     aria-pressed={avatar === em}
                     onClick={() => setAvatar(em)}
-                    className={`flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-xl border-2 text-[20px] transition ${
-                      avatar === em
-                        ? 'border-[#00E5FF] bg-[#00E5FF]/24'
-                        : 'border-[#35547A] bg-[#16263A] hover:border-[#00E5FF]'
+                    className={`flex w-full cursor-pointer items-center justify-center rounded-xl border-2 transition ${
+                      avatar === em ? 'border-[#00E5FF] bg-[#00E5FF]/24' : 'border-[#35547A] bg-[#16263A] hover:border-[#00E5FF]'
                     }`}
+                    style={{ height: 'var(--ui-btn-h-sm)', fontSize: 'var(--ui-text-md)' }}
                   >
                     {em}
                   </button>
@@ -120,16 +115,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               <button
                 type="submit"
                 disabled={!isValidName}
-                className="flex min-h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#39E75F] bg-[#39E75F]/24 font-body text-[18px] font-extrabold text-[#7DFF9C] transition hover:bg-[#39E75F]/34 disabled:cursor-not-allowed disabled:opacity-45"
+                className="fluid-btn-lg flex w-full cursor-pointer items-center justify-center border-2 border-[#39E75F] bg-[#39E75F]/24 font-body font-extrabold text-[#7DFF9C] transition hover:bg-[#39E75F]/34 disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <Play className="h-5 w-5 fill-current" />
-                {isEnglish ? 'Play' : 'Hrát'}
+                <Play className="fluid-icon fill-current" />
+                <span>{isEnglish ? 'Play' : 'Hrát'}</span>
               </button>
             </form>
 
             {savedNames.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-body text-[13px] font-semibold text-[#CBE8FF]">
+              <div className="flex flex-wrap items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
+                <span className="font-body font-semibold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>
                   {isEnglish ? 'Saved:' : 'Uložení:'}
                 </span>
                 {savedNames.slice(0, 4).map((n) => (
@@ -137,7 +132,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     key={n}
                     type="button"
                     onClick={() => setName(n)}
-                    className="min-h-[40px] cursor-pointer rounded-lg border border-[#35547A] bg-[#16263A] px-2.5 font-body text-[14px] font-bold text-[#D8ECFF] hover:border-[#00E5FF]"
+                    className="cursor-pointer rounded-lg border border-[#35547A] bg-[#16263A] px-2 font-body font-bold text-[#D8ECFF] hover:border-[#00E5FF]"
+                    style={{ minHeight: 'clamp(28px, 5dvh, 36px)', fontSize: 'var(--ui-text-xs)' }}
                   >
                     {n}
                   </button>
@@ -145,9 +141,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 font-body text-[13px] text-[#CBE8FF]">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-body text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>
               <span className="flex items-center gap-1">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#39E75F]" />
+                <ShieldCheck className="fluid-icon-sm text-[#39E75F]" />
                 {isEnglish ? 'Local progress' : 'Lokální uložení'}
               </span>
               <button

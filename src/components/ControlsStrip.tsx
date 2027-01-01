@@ -44,22 +44,22 @@ export const ControlsStrip: React.FC<ControlsStripProps> = ({
 
   const items = [
     {
-      icon: <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#5CEEFF] sm:h-5 sm:w-5" />,
+      icon: <ArrowLeftRight className="fluid-icon-sm text-[#5CEEFF]" />,
       label: isEnglish ? 'Move' : 'Pohyb',
       keyHint: isTouch ? '◀ ▶' : '← → / A, D',
     },
     {
-      icon: <ArrowUp className="h-4 w-4 shrink-0 text-[#7DFF9C] sm:h-5 sm:w-5" />,
+      icon: <ArrowUp className="fluid-icon-sm text-[#7DFF9C]" />,
       label: isEnglish ? 'Jump (2×)' : 'Skok (2×)',
       keyHint: isTouch ? (isEnglish ? 'Tap 2×' : 'Klepni 2×') : isEnglish ? 'W / Space' : 'W / Mezerník',
     },
     {
-      icon: <Hand className="h-4 w-4 shrink-0 text-[#FFE875] sm:h-5 sm:w-5" />,
+      icon: <Hand className="fluid-icon-sm text-[#FFE875]" />,
       label: isEnglish ? 'SLAP!' : 'PLÁC!',
       keyHint: isTouch ? (isEnglish ? 'Hand btn' : 'Ikona ruky') : 'F / Enter',
     },
     {
-      icon: <Pause className="h-4 w-4 shrink-0 text-[#D8ECFF] sm:h-5 sm:w-5" />,
+      icon: <Pause className="fluid-icon-sm text-[#D8ECFF]" />,
       label: isEnglish ? 'Pause' : 'Pauza',
       keyHint: isTouch ? (isEnglish ? 'Top right' : 'Vpravo nahoře') : 'P / Esc',
     },
@@ -75,15 +75,22 @@ export const ControlsStrip: React.FC<ControlsStripProps> = ({
         }}
         aria-live="polite"
       >
-        <div className="hud-pill flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl px-3 py-1.5 text-center shadow-md">
+        <div
+          className="hud-pill flex max-w-full flex-wrap items-center justify-center rounded-2xl text-center shadow-md"
+          style={{
+            gap: 'var(--ui-gap-sm) var(--ui-gap)',
+            padding: 'var(--ui-pad-sm) var(--ui-pad)',
+          }}
+        >
           {items.map((item) => (
             <span
               key={item.label}
-              className="inline-flex items-center gap-1 font-body text-[12px] font-bold whitespace-nowrap sm:text-[13px]"
+              className="inline-flex items-center gap-1 font-body font-bold whitespace-nowrap"
+              style={{ fontSize: 'var(--ui-text-xs)' }}
             >
               {item.icon}
               <span>{item.label}</span>
-              <span className="rounded border border-white/25 bg-black/30 px-1.5 py-0.5 text-[11px] font-extrabold text-[#FFE875]">
+              <span className="rounded border border-white/25 bg-black/30 px-1.5 py-0.5 font-extrabold text-[#FFE875]">
                 {item.keyHint}
               </span>
             </span>
@@ -95,20 +102,31 @@ export const ControlsStrip: React.FC<ControlsStripProps> = ({
 
   return (
     <div
-      className="grid w-full grid-cols-2 gap-1.5 rounded-xl border border-[#35547A] bg-[#0B1726]/86 p-2 sm:grid-cols-4"
+      className="fluid-controls-grid rounded-xl border border-[#35547A] bg-[#0B1726]/88"
+      style={{ padding: 'var(--ui-pad-sm)' }}
       aria-label={GameLocale.tr('Ovládání hry', 'Game controls')}
     >
       {items.map((item) => (
         <div
           key={item.label}
-          className="flex min-w-0 items-center gap-2 rounded-lg bg-[#16263A]/80 px-2.5 py-1.5"
+          className="flex min-w-0 items-center rounded-lg bg-[#16263A]/85"
+          style={{
+            gap: 'var(--ui-gap-sm)',
+            padding: 'clamp(3px, 0.7dvh, 7px) clamp(5px, 1dvw, 10px)',
+          }}
         >
           {item.icon}
           <div className="flex min-w-0 flex-col leading-tight text-left">
-            <span className="truncate font-body text-[14px] font-extrabold text-[#F4F8FF] sm:text-[15px]">
+            <span
+              className="truncate font-body font-extrabold text-[#F4F8FF]"
+              style={{ fontSize: 'var(--ui-text-sm)' }}
+            >
               {item.label}
             </span>
-            <span className="truncate font-body text-[12px] font-bold text-[#FFE875] sm:text-[13px]">
+            <span
+              className="truncate font-body font-bold text-[#FFE875]"
+              style={{ fontSize: 'var(--ui-text-xs)' }}
+            >
               {item.keyHint}
             </span>
           </div>

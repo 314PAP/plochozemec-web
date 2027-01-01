@@ -81,7 +81,7 @@ const DETERMINISTIC_STARS = Array.from({ length: 34 }, (_, i) => ({
 }));
 
 export const RetroArcadeBackdrop: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
-  <div className="ui-backdrop relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#060B13] via-[#0D1B2A] to-[#08121E]">
+  <div className="ui-backdrop fluid-root relative bg-gradient-to-b from-[#060B13] via-[#0D1B2A] to-[#08121E]">
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
       <div className="ui-dome-aura absolute left-1/2 top-[-28%] h-[78%] w-[135%] -translate-x-1/2 rounded-full border-2 border-[#00E5FF]/20 bg-[radial-gradient(ellipse_at_bottom,rgba(0,229,255,0.16)_0%,rgba(157,78,221,0.08)_38%,transparent_72%)]" />
       <div className="ui-horizon-glow absolute inset-x-0 bottom-0 h-[34%] bg-[linear-gradient(to_top,rgba(0,229,255,0.12)_0%,transparent_100%)]" />
@@ -145,17 +145,21 @@ export const DailyFactTickerCard: React.FC<{ isEnglish: boolean; className?: str
       type="button"
       onClick={handleNext}
       title={isEnglish ? 'Tap for next fact' : 'Klepni pro další fakt'}
-      className={`glass-panel btn-press relative w-full cursor-pointer overflow-hidden rounded-2xl border-2 border-[#FFD600]/65 bg-[#07111F]/94 px-5 py-3 text-left shadow-[0_10px_30px_rgba(0,0,0,0.45)] hover:border-[#FFD600] ${className}`}
+      className={`glass-panel btn-press relative w-full shrink-0 cursor-pointer overflow-hidden border border-[#FFD600]/65 bg-[#07111F]/94 text-left shadow-md hover:border-[#FFD600] ${className}`}
+      style={{
+        borderRadius: 'calc(var(--ui-radius) * 0.85)',
+        padding: 'clamp(5px, 1dvh, 10px) clamp(9px, 1.8dvw, 16px)',
+      }}
     >
       <p
-        className={`font-body font-semibold leading-snug text-[#FFF3A8] transition-opacity duration-250 ${
+        className={`line-clamp-2 font-body font-semibold leading-snug text-[#FFF3A8] transition-opacity duration-250 ${
           fading ? 'opacity-20' : 'opacity-100'
         }`}
-        style={{ fontSize: 'clamp(1rem, 1.8vw, 1.32rem)' }}
+        style={{ fontSize: 'var(--ui-text-sm)' }}
       >
         {fact}
       </p>
-      <span className="absolute inset-x-0 bottom-0 h-1 bg-white/10">
+      <span className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10">
         <span
           key={turn}
           className="block h-full bg-[#FFD600]/80 subtitle-progress"
@@ -189,17 +193,22 @@ export const ArcadeStarsRow: React.FC<{
 export const PrivacyPolicyDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const s = strings();
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2.5 backdrop-blur-sm">
-      <div className="ui-modal-card rounded-2xl border-2 border-[#00E5FF] bg-[#0D1B2A] p-4 shadow-xl">
-        <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2 border-b border-[#2B4466] pb-2">
-          <h2 className="font-arcade text-[#00E5FF]" style={{ fontSize: 'clamp(0.92rem, 2.2vw, 1.2rem)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 backdrop-blur-sm">
+      <div className="fluid-modal-card border-2 border-[#00E5FF] bg-[#0D1B2A] shadow-xl">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#2B4466] pb-1.5">
+          <h2 className="truncate font-arcade text-[#00E5FF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
             {s.privacyTitle}
           </h2>
-          <button type="button" onClick={onClose} className="ui-btn-min flex min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-[#2B4466] text-[#D8ECFF] hover:border-[#00E5FF]" aria-label={s.privacyClose}>
-            <X className="h-5 w-5" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="fluid-btn-sm flex shrink-0 cursor-pointer items-center justify-center border border-[#2B4466] text-[#D8ECFF] hover:border-[#00E5FF]"
+            aria-label={s.privacyClose}
+          >
+            <X className="fluid-icon" />
           </button>
         </div>
-        <div className="ui-scroll space-y-2.5 pr-1 font-body text-sm leading-snug text-[#E4F2FF]">
+        <div className="ui-scroll space-y-2 pr-1 font-body leading-snug text-[#E4F2FF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
           <div>
             <h3 className="font-bold text-[#FFD600]">{s.privacySectionAccountTitle}</h3>
             <p className="mt-0.5 text-[#C8E4FF]">{s.privacySectionAccountBody}</p>
@@ -213,9 +222,13 @@ export const PrivacyPolicyDialog: React.FC<{ onClose: () => void }> = ({ onClose
             <p className="mt-0.5 text-[#C8E4FF]">{s.privacySectionControlsBody}</p>
           </div>
         </div>
-        <div className="mt-3 flex shrink-0 items-center justify-between gap-2 pt-2 border-t border-[#2B4466]/60">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[#2B4466]/60 pt-1.5">
           <PipapDevBadge />
-          <button type="button" onClick={onClose} className="ui-btn-min cursor-pointer rounded-xl border-2 border-[#00E5FF] bg-[#00E5FF]/20 px-4 py-1.5 font-body text-sm font-bold text-[#00E5FF] hover:bg-[#00E5FF]/30">
+          <button
+            type="button"
+            onClick={onClose}
+            className="fluid-btn-sm cursor-pointer border-2 border-[#00E5FF] bg-[#00E5FF]/20 font-body font-bold text-[#00E5FF] hover:bg-[#00E5FF]/30"
+          >
             {s.privacyClose}
           </button>
         </div>

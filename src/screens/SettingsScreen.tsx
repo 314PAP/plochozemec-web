@@ -70,37 +70,35 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   };
 
   const tabs: { id: SettingsTabId; label: string; icon: React.ReactNode }[] = [
-    { id: 'audio', label: isEnglish ? 'Sound & Look' : 'Zvuk a vzhled', icon: <Volume2 className="h-5 w-5 shrink-0" /> },
-    { id: 'game', label: isEnglish ? 'Text & Play' : 'Jazyk a texty', icon: <SlidersHorizontal className="h-5 w-5 shrink-0" /> },
-    { id: 'profile', label: isEnglish ? 'Profile' : 'Profil', icon: <User className="h-5 w-5 shrink-0" /> },
+    { id: 'audio', label: isEnglish ? 'Sound & Look' : 'Zvuk a vzhled', icon: <Volume2 className="fluid-icon-sm" /> },
+    { id: 'game', label: isEnglish ? 'Text & Play' : 'Jazyk a texty', icon: <SlidersHorizontal className="fluid-icon-sm" /> },
+    { id: 'profile', label: isEnglish ? 'Profile' : 'Profil', icon: <User className="fluid-icon-sm" /> },
   ];
 
   return (
     <RetroArcadeBackdrop>
-      <div className="safe-area-shell mx-auto flex max-w-4xl flex-col justify-center overflow-hidden">
-        <div className="my-auto flex w-full flex-col gap-1.5 overflow-hidden sm:gap-2.5">
-          {/* Top bar — clear Back button (>=56px) + title */}
-          <div className="ui-header !p-1.5">
-            <div className="flex min-w-0 items-center gap-2.5">
+      <div className="fluid-shell mx-auto" style={{ width: 'min(54rem, 100%)' }}>
+        <div className="fluid-stack my-auto">
+          <div className="fluid-header">
+            <div className="flex min-w-0 items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
               <button
                 type="button"
                 onClick={onBack}
-                className="flex min-h-[56px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3.5 font-body text-[16px] font-extrabold text-[#D8ECFF] hover:border-[#00E5FF]"
+                className="fluid-btn-sm flex shrink-0 cursor-pointer items-center border-2 border-[#35547A] bg-[#16263A] font-body font-extrabold text-[#D8ECFF] hover:border-[#00E5FF]"
               >
-                <ArrowLeft className="h-5 w-5" />
+                <ArrowLeft className="fluid-icon-sm" />
                 <span>{s.navBack}</span>
               </button>
-              <h1 className="truncate font-arcade text-[#5CEEFF]" style={{ fontSize: 'clamp(1rem, 2.3vw, 1.35rem)' }}>
+              <h1 className="truncate font-arcade text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                 {s.settingsTitle}
               </h1>
             </div>
-            <span className="hide-mobile-port shrink-0 pr-2 font-body text-[15px] font-bold text-[#FFE875]">
+            <span className="hide-mobile-port shrink-0 font-body font-bold text-[#FFE875]" style={{ fontSize: 'var(--ui-text-sm)' }}>
               {save.profileAvatar ? `${save.profileAvatar} ` : ''}{save.playerName}
             </span>
           </div>
 
-          {/* 3 crisp tabs (>=56px tap target, icon + text) */}
-          <div className="grid shrink-0 grid-cols-3 gap-1.5">
+          <div className="grid shrink-0 grid-cols-3" style={{ gap: 'var(--ui-gap-sm)' }}>
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -109,11 +107,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`btn-press flex min-h-[56px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 px-2 font-body text-[15px] font-extrabold sm:text-[16px] ${
+                  className={`fluid-btn btn-press flex cursor-pointer items-center justify-center border-2 font-body font-extrabold ${
                     active
                       ? 'border-[#00E5FF] bg-[#00E5FF]/22 text-[#5CEEFF]'
                       : 'border-[#35547A] bg-[#0D1B2A]/90 text-[#D8ECFF] hover:border-[#00E5FF]'
                   }`}
+                  style={{ padding: '0 clamp(4px, 1dvw, 12px)' }}
                 >
                   {tab.icon}
                   <span className="truncate">{tab.label}</span>
@@ -122,8 +121,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             })}
           </div>
 
-          {/* Active single-screen tab panel (no scrolling on portrait or 360px landscape) */}
-          <div className="ui-panel flex flex-col justify-center overflow-hidden p-2.5 sm:p-4">
+          <div className="fluid-panel justify-center">
             {activeTab === 'audio' && (
               <SettingsAudioTab
                 save={save}
@@ -158,32 +156,32 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             )}
           </div>
 
-          {/* Prominent gently animated PIPAP DEV Facebook link always visible */}
           <PipapDevFacebookCard isEnglish={isEnglish} />
         </div>
       </div>
 
       {showPrivacy && <PrivacyPolicyDialog onClose={() => setShowPrivacy(false)} />}
       {showResetConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm">
-          <div className="ui-modal-card rounded-2xl border-2 border-[#FF3D57] bg-[#0D1B2A] p-4 text-center">
-            <h3 className="font-arcade text-lg text-[#FF5C75]">{s.settingsResetConfirmTitle}</h3>
-            <p className="mt-2 font-body text-[17px] text-[#E6F2FF]">{s.settingsResetConfirmBody}</p>
-            <div className="mt-4 flex gap-2.5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 backdrop-blur-sm">
+          <div className="fluid-modal-card border-2 border-[#FF3D57] bg-[#0D1B2A] text-center">
+            <h3 className="font-arcade text-[#FF5C75]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+              {s.settingsResetConfirmTitle}
+            </h3>
+            <p className="font-body text-[#E6F2FF]" style={{ fontSize: 'var(--ui-text-base)' }}>
+              {s.settingsResetConfirmBody}
+            </p>
+            <div className="grid grid-cols-2" style={{ gap: 'var(--ui-gap)' }}>
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(false)}
-                className="min-h-[56px] flex-1 cursor-pointer rounded-xl border-2 border-[#35547A] bg-[#16263A] font-body text-[16px] font-bold text-[#D8ECFF]"
+                className="fluid-btn cursor-pointer border-2 border-[#35547A] bg-[#16263A] font-body font-bold text-[#D8ECFF]"
               >
                 {s.settingsResetCancel}
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setShowResetConfirm(false);
-                  onResetProgress();
-                }}
-                className="min-h-[56px] flex-1 cursor-pointer rounded-xl border-2 border-[#FF3D57] bg-[#FF3D57]/25 font-body text-[16px] font-extrabold text-[#FF8A9B]"
+                onClick={() => { setShowResetConfirm(false); onResetProgress(); }}
+                className="fluid-btn cursor-pointer border-2 border-[#FF3D57] bg-[#FF3D57]/25 font-body font-extrabold text-[#FF8A9B]"
               >
                 {s.settingsResetConfirmYes}
               </button>

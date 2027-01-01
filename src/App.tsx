@@ -71,6 +71,34 @@ export const App: React.FC = () => {
     applyUiThemeToDocument(save.uiTheme);
   }, [save.uiTheme]);
 
+  useEffect(() => {
+    const syncViewport = () => {
+      const vv = window.visualViewport;
+      const h = Math.round(vv?.height ?? window.innerHeight);
+      const w = Math.round(vv?.width ?? window.innerWidth);
+      document.documentElement.style.setProperty('--app-vh', `${h}px`);
+      document.documentElement.style.setProperty('--app-vw', `${w}px`);
+      if (import.meta.env.DEV) {
+        window.requestAnimationFrame(() => {
+          document.querySelectorAll<HTMLElement>('.fluid-shell, .fluid-panel, .fluid-modal-card').forEach((el) => {
+            if (el.scrollHeight > el.clientHeight + 2) {
+              console.warn(`[FluidOverflowGuard] ${el.className} overflowed (${el.scrollHeight} > ${el.clientHeight}) at ${w}×${h}`);
+            }
+          });
+        });
+      }
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
+    window.visualViewport?.addEventListener('resize', syncViewport);
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+      window.visualViewport?.removeEventListener('resize', syncViewport);
+    };
+  }, []);
+
   const totalScore = useMemo(() => computeTotalScore(save), [save]);
   const levelsCleared = useMemo(() => computeLevelsCleared(save), [save]);
 

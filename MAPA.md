@@ -49,6 +49,8 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 - `ArcadeUiComponents.tsx` — `PipapDevBadge`, `RotatePhoneOverlay`, `RetroArcadeBackdrop`, `DailyFactTickerCard`, `ArcadeStarsRow`, `PrivacyPolicyDialog`, `PixelSpritePreview`, `ErrorBoundary`
 - `TouchGamepadOverlay.tsx` — kompaktní průhledná rohová dotyková tlačítka (52–60 px, ~28 % opacity, rozšířený hit area, ikony, safe-area)
 - `GameHudBar.tsx` — jeden tenký průhledný HUD proužek (36 px na mobilu, 40 px na desktopu, ikony + čísla, tenký boss bar s příběhovým názvem bosse)
+- `src/fluidScale.css` — jednotný fluidní škálovací systém (`--ui-*` z `min(dvw, dvh)` a `dvh`, bez pevných px pro výšky menu, živé `visualViewport` přes `App.tsx`)
+- `scripts/checkViewportMath.mjs` — automatický matematický test přetečení na 14 rozlišeních (DeX, monitory, telefony, tablety, ultrawide, short-wide)
 - `src/hudTheme.css` — sdílené průhledné styly HUD, dotykového ovládání a animace karty PIPAP DEV
 - `ControlsStrip.tsx` — okamžitě viditelný přehled ovládání (menu i neblokující nápověda při startu hry)
 - `PipapDevFacebookCard.tsx` — jemně animovaný odkaz PIPAP DEV na Facebook (min. 56 px, `prefers-reduced-motion`)

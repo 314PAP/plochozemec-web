@@ -15,12 +15,7 @@ export interface SkinsScreenProps {
 
 const PAGE_SIZE = 5;
 
-export const SkinsScreen: React.FC<SkinsScreenProps> = ({
-  save,
-  isEnglish,
-  onSelectSkin,
-  onBack,
-}) => {
+export const SkinsScreen: React.FC<SkinsScreenProps> = ({ save, isEnglish, onSelectSkin, onBack }) => {
   const s = strings();
   const [elapsed, setElapsed] = useState(0);
   const [page, setPage] = useState(0);
@@ -39,80 +34,62 @@ export const SkinsScreen: React.FC<SkinsScreenProps> = ({
 
   return (
     <RetroArcadeBackdrop>
-      <div className="safe-area-shell mx-auto flex max-w-5xl flex-col justify-center overflow-hidden">
-        <div className="my-auto flex w-full flex-col gap-1.5 overflow-hidden sm:gap-2.5">
-          {/* Header */}
-          <div className="ui-header !p-1.5">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onBack}
-                className="flex min-h-[56px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3.5 font-body text-[16px] font-extrabold text-[#D8ECFF] hover:border-[#00E5FF]"
-              >
-                <ArrowLeft className="h-5 w-5" />
+      <div className="fluid-shell mx-auto" style={{ width: 'min(64rem, 100%)' }}>
+        <div className="fluid-stack my-auto">
+          <div className="fluid-header">
+            <div className="flex min-w-0 items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
+              <button type="button" onClick={onBack} className="fluid-btn-sm flex shrink-0 cursor-pointer items-center border-2 border-[#35547A] bg-[#16263A] font-body font-extrabold text-[#D8ECFF] hover:border-[#00E5FF]">
+                <ArrowLeft className="fluid-icon-sm" />
                 <span>{s.navBack}</span>
               </button>
-              <h1 className="truncate font-arcade text-[#E0BDFF]" style={{ fontSize: 'clamp(0.9rem, 2vw, 1.25rem)' }}>
+              <h1 className="truncate font-arcade text-[#E0BDFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                 {s.skinsTitle}
               </h1>
             </div>
-            <div className="shrink-0 pr-2 font-body text-[14px] font-extrabold text-[#FFE875] tabular-nums sm:text-[15px]">
+            <div className="shrink-0 font-body font-extrabold text-[#FFE875] tabular-nums" style={{ fontSize: 'var(--ui-text-sm)' }}>
               {unlockedTotal}/{DOMINIK_SKINS.length}
             </div>
           </div>
 
-          {/* 5 skins per page — zero scroll on portrait, landscape & desktop */}
-          <div className="grid grid-cols-2 gap-1.5 overflow-hidden sm:grid-cols-5 sm:gap-2">
+          <div className="grid min-h-0 flex-1 grid-cols-2 overflow-hidden sm:grid-cols-5" style={{ gap: 'var(--ui-gap-sm)' }}>
             {visible.map((spec, idx) => {
               const unlocked = isSkinUnlocked(spec, collectedCount);
               const active = save.selectedSkinId === spec.id;
               return (
                 <div
                   key={spec.id}
-                  className={`flex flex-col justify-between rounded-xl border-2 p-2.5 transition ${
-                    idx === visible.length - 1 ? 'col-span-2 sm:col-span-1' : ''
-                  } ${
-                    active
-                      ? 'border-[#39E75F] bg-[#0D2620]/92'
-                      : unlocked
-                        ? 'border-[#35547A] bg-[#0D1B2A]/92 hover:border-[#00E5FF]'
-                        : 'border-[#22354E] bg-[#0A131E]/82 opacity-75'
+                  className={`flex min-h-0 flex-col justify-between overflow-hidden rounded-xl border-2 transition ${idx === visible.length - 1 ? 'col-span-2 sm:col-span-1' : ''} ${
+                    active ? 'border-[#39E75F] bg-[#0D2620]/92' : unlocked ? 'border-[#35547A] bg-[#0D1B2A]/92 hover:border-[#00E5FF]' : 'border-[#22354E] bg-[#0A131E]/82 opacity-75'
                   }`}
+                  style={{ padding: 'var(--ui-pad-sm)' }}
                 >
-                  <div className="flex flex-col items-center text-center">
-                    <span className="font-body text-[12px] font-bold" style={{ color: spec.primaryColorHex }}>
+                  <div className="flex flex-col items-center text-center min-w-0">
+                    <span className="truncate font-body font-bold" style={{ color: spec.primaryColorHex, fontSize: 'var(--ui-text-xs)' }}>
                       {isEnglish ? spec.tierLabelEn : spec.tierLabelCz}
                     </span>
-                    <div className={`my-1 ${unlocked ? '' : 'grayscale opacity-50'}`}>
-                      <DominikSpriteCanvas
-                        skin={spec.id}
-                        elapsedSeconds={elapsed}
-                        actionState={active ? PlayerActionState.RUNNING : PlayerActionState.IDLE}
-                        size={56}
-                      />
+                    <div className={`my-0.5 ${unlocked ? '' : 'grayscale opacity-50'}`}>
+                      <DominikSpriteCanvas skin={spec.id} elapsedSeconds={elapsed} actionState={active ? PlayerActionState.RUNNING : PlayerActionState.IDLE} size={46} />
                     </div>
-                    <h2 className="line-clamp-1 font-body text-[14px] font-extrabold leading-tight text-[#F4F8FF]">
+                    <h2 className="line-clamp-1 font-body font-extrabold leading-tight text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
                       {isEnglish ? spec.titleEn : spec.titleCz}
                     </h2>
                   </div>
 
-                  <div className="mt-2">
+                  <div className="mt-1 shrink-0">
                     {unlocked ? (
                       <button
                         type="button"
                         onClick={() => onSelectSkin(spec.id)}
-                        className={`flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-1 rounded-xl border-2 font-body text-[14px] font-extrabold transition ${
-                          active
-                            ? 'border-[#39E75F] bg-[#39E75F]/22 text-[#7DFF9C]'
-                            : 'border-[#00E5FF]/65 bg-[#00E5FF]/16 text-[#5CEEFF] hover:bg-[#00E5FF]/26'
+                        className={`fluid-btn-sm flex w-full cursor-pointer items-center justify-center border-2 font-body font-extrabold transition ${
+                          active ? 'border-[#39E75F] bg-[#39E75F]/22 text-[#7DFF9C]' : 'border-[#00E5FF]/65 bg-[#00E5FF]/16 text-[#5CEEFF] hover:bg-[#00E5FF]/26'
                         }`}
                       >
-                        {active && <Check className="h-4 w-4" />}
-                        <span>{active ? s.skinsActiveButton : s.skinsSelectButton}</span>
+                        {active && <Check className="fluid-icon-sm" />}
+                        <span className="truncate">{active ? s.skinsActiveButton : s.skinsSelectButton}</span>
                       </button>
                     ) : (
-                      <div className="flex min-h-[48px] w-full items-center justify-center gap-1 rounded-xl border border-[#35547A] bg-[#16263A]/70 font-body text-[13px] font-bold text-[#9BB2CE]">
-                        <Lock className="h-3.5 w-3.5" />
+                      <div className="fluid-btn-sm flex w-full items-center justify-center border border-[#35547A] bg-[#16263A]/70 font-body font-bold text-[#9BB2CE]">
+                        <Lock className="fluid-icon-sm" />
                         <span>{spec.requiredCollectibles}</span>
                       </div>
                     )}
@@ -123,27 +100,17 @@ export const SkinsScreen: React.FC<SkinsScreenProps> = ({
           </div>
 
           {totalPages > 1 && (
-            <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-1.5">
-              <button
-                type="button"
-                disabled={safePage === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="flex min-h-[56px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#0D1B2A]/90 font-body text-[15px] font-extrabold text-[#D8ECFF] hover:border-[#00E5FF] disabled:opacity-40"
-              >
-                <ChevronLeft className="h-5 w-5" />
+            <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
+              <button type="button" disabled={safePage === 0} onClick={() => setPage((p) => Math.max(0, p - 1))} className="fluid-btn-sm flex cursor-pointer items-center justify-center border-2 border-[#35547A] bg-[#0D1B2A]/90 font-body font-extrabold text-[#D8ECFF] disabled:opacity-40">
+                <ChevronLeft className="fluid-icon-sm" />
                 <span>{isEnglish ? 'Previous' : 'Předchozí'}</span>
               </button>
-              <span className="px-2 font-body text-[14px] font-extrabold text-[#FFE875] tabular-nums">
+              <span className="px-2 font-body font-extrabold text-[#FFE875] tabular-nums" style={{ fontSize: 'var(--ui-text-sm)' }}>
                 {safePage * PAGE_SIZE + 1}–{Math.min(DOMINIK_SKINS.length, (safePage + 1) * PAGE_SIZE)}
               </span>
-              <button
-                type="button"
-                disabled={safePage >= totalPages - 1}
-                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                className="flex min-h-[56px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#0D1B2A]/90 font-body text-[15px] font-extrabold text-[#D8ECFF] hover:border-[#00E5FF] disabled:opacity-40"
-              >
+              <button type="button" disabled={safePage >= totalPages - 1} onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))} className="fluid-btn-sm flex cursor-pointer items-center justify-center border-2 border-[#35547A] bg-[#0D1B2A]/90 font-body font-extrabold text-[#D8ECFF] disabled:opacity-40">
                 <span>{isEnglish ? 'Next' : 'Další'}</span>
-                <ChevronRight className="h-5 w-5" />
+                <ChevronRight className="fluid-icon-sm" />
               </button>
             </div>
           )}
