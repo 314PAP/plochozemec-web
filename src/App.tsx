@@ -15,7 +15,6 @@ import { GameLocale } from './i18n/locale';
 import { AchievementsScreen } from './screens/AchievementsScreen';
 import { AuthScreen } from './screens/AuthScreen';
 import { BossRushScreen } from './screens/BossRushScreen';
-import { DebateKotelScreen } from './screens/DebateKotelScreen';
 import { GameScreen } from './screens/GameScreen';
 import { LeaderboardScreen } from './screens/LeaderboardScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -209,15 +208,6 @@ export const App: React.FC = () => {
             stateManagerRef.current.startBossRush(ids);
             syncViewFromManager();
           }}
-          onBack={goBack}
-        />
-      );
-    } else if (activeSubMenu === SubMenuTab.DEBATE_KOTEL) {
-      screen = (
-        <DebateKotelScreen
-          save={save}
-          isEnglish={isEnglish}
-          onMarkCardRead={(cardId) => repo.markKotelCardRead(cardId)}
           onBack={goBack}
         />
       );

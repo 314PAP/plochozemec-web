@@ -7,6 +7,7 @@ import {
   strings,
 } from '../i18n/locale';
 import { GameSnapshot } from '../types/game';
+import { StoryCollectibleSpec } from '../data/storyArcData';
 import { ArcadeStarsRow, DailyFactTickerCard } from './ArcadeUiComponents';
 import { ControlsStrip } from './ControlsStrip';
 import { RunInboxItem, RunInboxList } from './RunInboxPanel';
@@ -149,6 +150,7 @@ export interface GameEndModalProps {
   bossRushTotalScore: number;
   bossRushNewRecord: boolean;
   bossRushNewRewards: string[];
+  storyCollectible?: StoryCollectibleSpec | null;
   onNextLevel: (levelId: string) => void;
   onRetry: () => void;
   onOpenLeaderboard: () => void;
@@ -165,6 +167,7 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
   bossRushTotalScore,
   bossRushNewRecord,
   bossRushNewRewards,
+  storyCollectible,
   onNextLevel,
   onRetry,
   onOpenLeaderboard,
@@ -247,6 +250,22 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
                 <CheckCircle2 className="h-4 w-4" />
                 HP {snapshot.player.hp}/{snapshot.player.maxHp}
               </span>
+            </div>
+          )}
+
+          {isWin && storyCollectible && !snapshot.bossRushMode && (
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[#FFD600]/65 bg-[#2A1F0A]/75 px-3 py-1.5 text-left">
+              <span className="shrink-0 text-[22px] leading-none" aria-hidden="true">
+                {storyCollectible.icon}
+              </span>
+              <div className="min-w-0">
+                <div className="truncate font-body text-[14px] font-extrabold text-[#FFE875]">
+                  {GameLocale.isEnglish ? storyCollectible.nameEn : storyCollectible.nameCz}
+                </div>
+                <div className="hide-short-land line-clamp-1 font-body text-[12px] font-semibold text-[#F0F7FF]/90">
+                  {GameLocale.isEnglish ? storyCollectible.factEn : storyCollectible.factCz}
+                </div>
+              </div>
             </div>
           )}
 

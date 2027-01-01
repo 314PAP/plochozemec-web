@@ -77,88 +77,90 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   return (
     <RetroArcadeBackdrop>
-      <div className="safe-area-shell mx-auto flex max-w-4xl flex-col gap-1.5 overflow-hidden">
-        {/* Top bar — clear Back button (>=56px) + title */}
-        <div className="ui-header !p-1.5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex min-h-[56px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3.5 font-body text-[16px] font-extrabold text-[#D8ECFF] hover:border-[#00E5FF]"
-            >
-              <ArrowLeft className="h-5 w-5" />
-              <span>{s.navBack}</span>
-            </button>
-            <h1 className="truncate font-arcade text-[#5CEEFF]" style={{ fontSize: 'clamp(1rem, 2.3vw, 1.35rem)' }}>
-              {s.settingsTitle}
-            </h1>
-          </div>
-          <span className="hide-mobile-port shrink-0 pr-2 font-body text-[15px] font-bold text-[#FFE875]">
-            {save.profileAvatar ? `${save.profileAvatar} ` : ''}{save.playerName}
-          </span>
-        </div>
-
-        {/* 3 crisp tabs (>=56px tap target, icon + text) */}
-        <div className="grid shrink-0 grid-cols-3 gap-1.5">
-          {tabs.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
+      <div className="safe-area-shell mx-auto flex max-w-4xl flex-col justify-center overflow-hidden">
+        <div className="my-auto flex w-full flex-col gap-1.5 overflow-hidden sm:gap-2.5">
+          {/* Top bar — clear Back button (>=56px) + title */}
+          <div className="ui-header !p-1.5">
+            <div className="flex min-w-0 items-center gap-2.5">
               <button
-                key={tab.id}
                 type="button"
-                aria-pressed={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={`btn-press flex min-h-[56px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 px-2 font-body text-[15px] font-extrabold sm:text-[16px] ${
-                  active
-                    ? 'border-[#00E5FF] bg-[#00E5FF]/22 text-[#5CEEFF]'
-                    : 'border-[#35547A] bg-[#0D1B2A]/90 text-[#D8ECFF] hover:border-[#00E5FF]'
-                }`}
+                onClick={onBack}
+                className="flex min-h-[56px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3.5 font-body text-[16px] font-extrabold text-[#D8ECFF] hover:border-[#00E5FF]"
               >
-                {tab.icon}
-                <span className="truncate">{tab.label}</span>
+                <ArrowLeft className="h-5 w-5" />
+                <span>{s.navBack}</span>
               </button>
-            );
-          })}
-        </div>
+              <h1 className="truncate font-arcade text-[#5CEEFF]" style={{ fontSize: 'clamp(1rem, 2.3vw, 1.35rem)' }}>
+                {s.settingsTitle}
+              </h1>
+            </div>
+            <span className="hide-mobile-port shrink-0 pr-2 font-body text-[15px] font-bold text-[#FFE875]">
+              {save.profileAvatar ? `${save.profileAvatar} ` : ''}{save.playerName}
+            </span>
+          </div>
 
-        {/* Active single-screen tab panel (no scrolling on portrait or 360px landscape) */}
-        <div className="ui-panel flex min-h-0 flex-1 flex-col justify-center overflow-hidden p-2.5 sm:p-4">
-          {activeTab === 'audio' && (
-            <SettingsAudioTab
-              save={save}
-              isEnglish={isEnglish}
-              onUpdateAudio={onUpdateAudio}
-              onUpdateVolumes={onUpdateVolumes}
-              onPreviewSfx={onPreviewSfx}
-              onUpdateUiTheme={onUpdateUiTheme}
-            />
-          )}
-          {activeTab === 'game' && (
-            <SettingsGameTab
-              save={save}
-              isEnglish={isEnglish}
-              onUpdateLanguage={onUpdateLanguage}
-              onUpdateHaptics={onUpdateHaptics}
-              onUpdateReadingSpeed={onUpdateReadingSpeed}
-              onUpdateGameplayMessagesMode={onUpdateGameplayMessagesMode}
-            />
-          )}
-          {activeTab === 'profile' && (
-            <SettingsProfileTab
-              nameInput={nameInput}
-              savedNotice={savedNotice}
-              isEnglish={isEnglish}
-              onNameChange={setNameInput}
-              onSaveName={handleSaveName}
-              onShowPrivacy={() => setShowPrivacy(true)}
-              onSwitchProfile={onSwitchProfile}
-              onRequestReset={() => setShowResetConfirm(true)}
-            />
-          )}
-        </div>
+          {/* 3 crisp tabs (>=56px tap target, icon + text) */}
+          <div className="grid shrink-0 grid-cols-3 gap-1.5">
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`btn-press flex min-h-[56px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 px-2 font-body text-[15px] font-extrabold sm:text-[16px] ${
+                    active
+                      ? 'border-[#00E5FF] bg-[#00E5FF]/22 text-[#5CEEFF]'
+                      : 'border-[#35547A] bg-[#0D1B2A]/90 text-[#D8ECFF] hover:border-[#00E5FF]'
+                  }`}
+                >
+                  {tab.icon}
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Prominent gently animated PIPAP DEV Facebook link always visible */}
-        <PipapDevFacebookCard isEnglish={isEnglish} />
+          {/* Active single-screen tab panel (no scrolling on portrait or 360px landscape) */}
+          <div className="ui-panel flex flex-col justify-center overflow-hidden p-2.5 sm:p-4">
+            {activeTab === 'audio' && (
+              <SettingsAudioTab
+                save={save}
+                isEnglish={isEnglish}
+                onUpdateAudio={onUpdateAudio}
+                onUpdateVolumes={onUpdateVolumes}
+                onPreviewSfx={onPreviewSfx}
+                onUpdateUiTheme={onUpdateUiTheme}
+              />
+            )}
+            {activeTab === 'game' && (
+              <SettingsGameTab
+                save={save}
+                isEnglish={isEnglish}
+                onUpdateLanguage={onUpdateLanguage}
+                onUpdateHaptics={onUpdateHaptics}
+                onUpdateReadingSpeed={onUpdateReadingSpeed}
+                onUpdateGameplayMessagesMode={onUpdateGameplayMessagesMode}
+              />
+            )}
+            {activeTab === 'profile' && (
+              <SettingsProfileTab
+                nameInput={nameInput}
+                savedNotice={savedNotice}
+                isEnglish={isEnglish}
+                onNameChange={setNameInput}
+                onSaveName={handleSaveName}
+                onShowPrivacy={() => setShowPrivacy(true)}
+                onSwitchProfile={onSwitchProfile}
+                onRequestReset={() => setShowResetConfirm(true)}
+              />
+            )}
+          </div>
+
+          {/* Prominent gently animated PIPAP DEV Facebook link always visible */}
+          <PipapDevFacebookCard isEnglish={isEnglish} />
+        </div>
       </div>
 
       {showPrivacy && <PrivacyPolicyDialog onClose={() => setShowPrivacy(false)} />}

@@ -24,6 +24,7 @@ export interface GameHudBarProps {
   subtitleVisible: boolean;
   subtitleQueuedCount: number;
   subtitleActiveKey: number;
+  bossDisplayName?: string | null;
   onDismissSubtitle: () => void;
 }
 
@@ -39,6 +40,7 @@ export const GameHudBar: React.FC<GameHudBarProps> = ({
   subtitleVisible,
   subtitleQueuedCount,
   subtitleActiveKey,
+  bossDisplayName,
   onDismissSubtitle,
 }) => {
   const s = strings();
@@ -131,7 +133,7 @@ export const GameHudBar: React.FC<GameHudBarProps> = ({
           {hasBoss && (
             <div className="hud-pill-boss flex w-full max-w-[13.5rem] flex-col justify-center rounded-full px-2.5 py-0.5 sm:max-w-[16rem] md:max-w-[19rem]">
               <div className="flex items-center justify-between gap-1.5 font-body text-[10px] font-extrabold leading-none tabular-nums md:text-[11px]">
-                <span className="truncate">{snapshot.activeBossName}</span>
+                <span className="truncate">{bossDisplayName || snapshot.activeBossName}</span>
                 <span className="inline-flex shrink-0 items-center gap-1 text-[var(--hud-gold)]">
                   {snapshot.activeBossShieldActive && <Shield className="h-2.5 w-2.5 text-[var(--hud-accent)]" />}
                   {snapshot.activeBossHp}/{snapshot.activeBossMaxHp}

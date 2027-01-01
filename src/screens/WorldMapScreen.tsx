@@ -1,29 +1,16 @@
 import React, { useState } from 'react';
-import {
-  ArrowLeft,
-  Award,
-  Flame,
-  Lock,
-  Play,
-  Settings,
-  Shirt,
-  Trophy,
-} from 'lucide-react';
+import { ArrowLeft, Lock, Play } from 'lucide-react';
 import {
   ArcadeStarsRow,
   computeLevelStars,
-  DailyFactTickerCard,
-  PipapDevBadge,
   RetroArcadeBackdrop,
 } from '../components/ArcadeUiComponents';
+import { getStoryForLevel } from '../data/storyArcData';
 import { getBonusBossLevels, getMainCampaignLevels } from '../game/engine/LevelFactory';
-import {
-  getLocalizedLevelSubtitle,
-  getLocalizedLevelTitle,
-} from '../game/engine/levels/levelLocalizationsEn';
+import { getLocalizedLevelTitle } from '../game/engine/levels/levelLocalizationsEn';
 import { strings } from '../i18n/locale';
 import { GameProgressSave, SubMenuTab } from '../types/game';
-import { KeyboardHintBadge, useScreenKeyboard } from './useScreenKeyboard';
+import { useScreenKeyboard } from './useScreenKeyboard';
 
 export interface WorldMapScreenProps {
   save: GameProgressSave;
@@ -33,19 +20,28 @@ export interface WorldMapScreenProps {
   onOpenSubMenu: (tab: SubMenuTab) => void;
 }
 
+type MapTab = 'w1' | 'w2' | 'boss';
+
 export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
   save,
   isEnglish,
   onBackMenu,
   onSelectLevel,
-  onOpenSubMenu,
 }) => {
   const s = strings();
-  const [tab, setTab] = useState<'main' | 'boss'>('main');
+  const [tab, setTab] = useState<MapTab>('w1');
   const mainLevels = getMainCampaignLevels();
   const bossLevels = getBonusBossLevels();
   const unlockedSet = new Set(save.unlockedLevelIds);
-  const visibleLevels = tab === 'main' ? mainLevels : bossLevels;
+  const collectibleSet = new Set(save.storyCollectibleIds ?? []);
+
+  const visibleLevels =
+    tab === 'w1'
+      ? mainLevels.slice(0, 8)
+      : tab === 'w2'
+        ? mainLevels.slice(8, 16)
+        : bossLevels;
+
   const firstUnlocked = visibleLevels.find((l) => unlockedSet.has(l.id));
   useScreenKeyboard({
     onBack: onBackMenu,
@@ -54,146 +50,140 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
     },
   });
 
+  const tabs: { id: MapTab; label: string; accent: string }[] = [
+    { id: 'w1', label: isEnglish ? 'Worlds 1–8' : 'Světy 1–8', accent: 'border-[#00E5FF] bg-[#00E5FF]/22 text-[#5CEEFF]' },
+    { id: 'w2', label: isEnglish ? 'Worlds 9–16' : 'Světy 9–16', accent: 'border-[#39E75F] bg-[#39E75F]/22 text-[#7DFF9C]' },
+    { id: 'boss', label: isEnglish ? 'Bonus Bosses' : 'Bonus bossové', accent: 'border-[#FF3D57] bg-[#FF3D57]/22 text-[#FFE875]' },
+  ];
+
   return (
     <RetroArcadeBackdrop>
-      <div className="safe-area-shell flex flex-col gap-1.5">
-        <div className="ui-header">
-          <div className="flex items-center gap-2 min-w-0">
-            <button type="button" onClick={onBackMenu} className="ui-btn-min flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#35547A] bg-[#16263A] px-2.5 font-body text-[13px] font-bold text-[#D8ECFF] hover:border-[#00E5FF]">
-              <ArrowLeft className="h-4 w-4" />
-              <span className="hide-mobile-port">{s.navMenu}</span>
-            </button>
-            <h1 className="truncate font-arcade text-[#5CEEFF]" style={{ fontSize: 'clamp(0.88rem, 2vw, 1.25rem)' }}>
-              {s.mapTitle}
-            </h1>
-            <PipapDevBadge className="hidden lg:inline-flex" />
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1">
-            {[
-              { tab: SubMenuTab.BOSS_RUSH, icon: <Flame className="h-4 w-4" />, cls: 'text-[#FFB35C]' },
-              { tab: SubMenuTab.LEADERBOARD, icon: <Trophy className="h-4 w-4" />, cls: 'text-[#FFE875]' },
-              { tab: SubMenuTab.ACHIEVEMENTS, icon: <Award className="h-4 w-4" />, cls: 'text-[#7DFF9C]' },
-              { tab: SubMenuTab.SKINS, icon: <Shirt className="h-4 w-4" />, cls: 'text-[#E0BDFF]' },
-              { tab: SubMenuTab.SETTINGS, icon: <Settings className="h-4 w-4" />, cls: 'text-[#D8ECFF]' },
-            ].map((item) => (
+      <div className="safe-area-shell mx-auto flex max-w-5xl flex-col justify-center overflow-hidden">
+        <div className="my-auto flex w-full flex-col gap-2 overflow-hidden">
+          {/* Clean header: Back button with text + full untruncated title + relic count */}
+          <div className="ui-header !p-1.5">
+            <div className="flex min-w-0 items-center gap-2.5">
               <button
-                key={item.tab}
                 type="button"
-                onClick={() => onOpenSubMenu(item.tab)}
-                className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#35547A] bg-[#16263A] hover:border-[#00E5FF] ${item.cls}`}
-                aria-label={item.tab}
+                onClick={onBackMenu}
+                className="flex min-h-[56px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3.5 font-body text-[16px] font-extrabold text-[#D8ECFF] hover:border-[#00E5FF]"
               >
-                {item.icon}
+                <ArrowLeft className="h-5 w-5" />
+                <span>{s.navMenu}</span>
               </button>
-            ))}
+              <h1
+                className="font-arcade leading-tight text-[#5CEEFF]"
+                style={{ fontSize: 'clamp(0.95rem, 2.2vw, 1.3rem)' }}
+              >
+                {s.mapTitle}
+              </h1>
+            </div>
+            <div className="shrink-0 pr-2 font-body text-[14px] font-extrabold text-[#FFE875] tabular-nums sm:text-[15px]">
+              {collectibleSet.size}/22 ✨
+            </div>
           </div>
-        </div>
 
-        {/* Tabs */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setTab('main')}
-            className={`cursor-pointer rounded-xl border-2 px-4 py-1.5 font-body font-bold transition whitespace-nowrap ${
-              tab === 'main'
-                ? 'border-[#00E5FF] bg-[#00E5FF]/20 text-[#5CEEFF]'
-                : 'border-[#35547A] bg-[#0D1B2A]/85 text-[#CBE8FF] hover:border-[#00E5FF]/60'
-            }`}
-            style={{ fontSize: 'clamp(0.84rem, 1.45vw, 1.02rem)' }}
-          >
-            {s.mapTabMain}
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('boss')}
-            className={`cursor-pointer rounded-xl border-2 px-4 py-1.5 font-body font-bold transition whitespace-nowrap ${
+          {/* 3 paginated tabs — all 8 cards fit on ONE screen with zero scrolling */}
+          <div className="grid shrink-0 grid-cols-3 gap-1.5">
+            {tabs.map((t) => {
+              const active = tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTab(t.id)}
+                  className={`flex min-h-[56px] cursor-pointer items-center justify-center rounded-xl border-2 px-2 font-body text-[14px] font-extrabold transition sm:text-[16px] ${
+                    active
+                      ? t.accent
+                      : 'border-[#35547A] bg-[#0D1B2A]/90 text-[#CBE8FF] hover:border-[#00E5FF]/60'
+                  }`}
+                >
+                  <span className="truncate">{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Single-screen 2x4 (portrait) / 4x2 (landscape & desktop) grid */}
+          <div
+            className={`grid gap-1.5 overflow-hidden sm:gap-2 ${
               tab === 'boss'
-                ? 'border-[#FF3D57] bg-[#FF3D57]/20 text-[#FFE875]'
-                : 'border-[#35547A] bg-[#0D1B2A]/85 text-[#CBE8FF] hover:border-[#FF3D57]/60'
+                ? 'grid-cols-2 sm:grid-cols-3'
+                : 'grid-cols-2 sm:grid-cols-4'
             }`}
-            style={{ fontSize: 'clamp(0.84rem, 1.45vw, 1.02rem)' }}
           >
-            {s.mapTabBoss}
-          </button>
-          {tab === 'boss' && (
-            <span
-              className="hidden truncate font-body font-medium text-[#FFE875] sm:inline"
-              style={{ fontSize: 'clamp(0.82rem, 1.4vw, 0.98rem)' }}
-            >
-              {s.mapBossBanner}
-            </span>
-          )}
-        </div>
-
-        {/* Level grid (single internal scroll container) */}
-        <div className="ui-scroll pr-0.5">
-          <div className="grid grid-cols-2 gap-2 pb-1 md:grid-cols-3 lg:grid-cols-4">
             {visibleLevels.map((level) => {
               const unlocked = unlockedSet.has(level.id);
               const rec = save.levelRecords[level.id];
               const stars = rec
                 ? Math.max(rec.stars, computeLevelStars(rec.bestScore, rec.completed, level.isBonusBoss))
                 : 0;
+              const story = getStoryForLevel(level.id);
+              const hasRelic = story ? collectibleSet.has(story.collectible.id) : false;
+              const chapterLabel = story ? (isEnglish ? story.chapterEn : story.chapterCz) : '';
+
               return (
                 <button
                   key={level.id}
                   type="button"
                   disabled={!unlocked}
                   onClick={() => unlocked && onSelectLevel(level.id)}
-                  className={`flex flex-col justify-between rounded-xl border-2 p-2.5 text-left transition sm:p-3 ${
+                  className={`flex min-h-[78px] flex-col justify-between rounded-xl border-2 p-2 text-left transition sm:min-h-[112px] sm:p-3 ${
                     !unlocked
-                      ? 'cursor-not-allowed border-[#22354E] bg-[#0B1522]/80 opacity-65'
+                      ? 'cursor-not-allowed border-[#22354E] bg-[#0B1522]/82 opacity-65'
                       : level.isBonusBoss
                         ? 'cursor-pointer border-[#FF3D57]/75 bg-[#22101A]/90 hover:border-[#FFD600]'
                         : rec?.completed
-                          ? 'cursor-pointer border-[#39E75F]/70 bg-[#0D2322]/90 hover:border-[#39E75F]'
-                          : 'cursor-pointer border-[#00E5FF]/60 bg-[#0D1B2A]/92 hover:border-[#00E5FF]'
+                          ? 'cursor-pointer border-[#39E75F]/75 bg-[#0D2322]/90 hover:border-[#39E75F]'
+                          : 'cursor-pointer border-[#00E5FF]/65 bg-[#0D1B2A]/92 hover:border-[#00E5FF]'
                   }`}
                 >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <span
-                        className="font-body font-extrabold leading-snug text-[#F4F8FF]"
-                        style={{ fontSize: 'clamp(0.9rem, 1.45vw, 1.08rem)' }}
-                      >
+                  <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-1">
+                      <span className="line-clamp-2 font-body text-[14px] font-extrabold leading-tight text-[#F4F8FF] sm:text-[15px]">
                         {getLocalizedLevelTitle(level, isEnglish)}
                       </span>
                       {unlocked ? (
-                        <ArcadeStarsRow stars={stars} sizeClass="h-4 w-4" />
+                        <ArcadeStarsRow stars={stars} sizeClass="h-3.5 w-3.5 shrink-0" />
                       ) : (
                         <Lock className="h-4 w-4 shrink-0 text-[#7F9ABB]" />
                       )}
                     </div>
-                    <p
-                      className="mt-1 font-body font-medium leading-snug text-[#CBE8FF]"
-                      style={{ fontSize: 'clamp(0.8rem, 1.3vw, 0.94rem)' }}
-                    >
-                      {getLocalizedLevelSubtitle(level, isEnglish)}
-                    </p>
+                    {chapterLabel && (
+                      <p className="hide-short-land mt-0.5 line-clamp-1 font-body text-[12px] font-semibold text-[#CBE8FF]/90 sm:text-[13px]">
+                        {chapterLabel}
+                      </p>
+                    )}
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#2B4466]/70 pt-2">
+                  <div className="mt-1.5 flex items-center justify-between gap-1.5 border-t border-[#2B4466]/65 pt-1">
                     <span
-                      className="font-body font-bold text-[#FFE875] tabular-nums"
-                      style={{ fontSize: 'clamp(0.78rem, 1.25vw, 0.92rem)' }}
+                      className={`inline-flex items-center gap-1 font-body text-[12px] font-bold tabular-nums sm:text-[13px] ${
+                        hasRelic ? 'text-[#FFE875]' : 'text-[#89A2C2]'
+                      }`}
+                      title={story ? (isEnglish ? story.collectible.nameEn : story.collectible.nameCz) : ''}
                     >
-                      {rec?.bestScore
-                        ? `${s.mapRecordPrefix} ${rec.bestScore.toLocaleString(isEnglish ? 'en-US' : 'cs-CZ')}`
-                        : `Tier ${level.difficultyTier}`}
+                      {story && (
+                        <span className={hasRelic ? 'opacity-100' : 'opacity-35 grayscale'} aria-hidden="true">
+                          {story.collectible.icon}
+                        </span>
+                      )}
+                      <span>
+                        {rec?.bestScore
+                          ? rec.bestScore.toLocaleString(isEnglish ? 'en-US' : 'cs-CZ')
+                          : `T${level.difficultyTier}`}
+                      </span>
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-body font-bold ${
-                        unlocked
-                          ? 'bg-[#00E5FF]/20 text-[#5CEEFF]'
-                          : 'bg-[#1F314A] text-[#8EA7C7]'
+                      className={`inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 font-body text-[12px] font-bold ${
+                        unlocked ? 'bg-[#00E5FF]/20 text-[#5CEEFF]' : 'bg-[#1F314A] text-[#8EA7C7]'
                       }`}
-                      style={{ fontSize: 'clamp(0.78rem, 1.2vw, 0.9rem)' }}
                     >
                       {unlocked ? (
                         <>
-                          <Play className="h-3.5 w-3.5 fill-current" />
-                          {s.mapPlay}
+                          <Play className="h-3 w-3 fill-current" />
+                          <span className="hidden sm:inline">{s.mapPlay}</span>
                         </>
                       ) : (
                         s.mapLocked
@@ -204,11 +194,6 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
               );
             })}
           </div>
-        </div>
-
-        <div className="hide-short-land hide-mobile-port flex shrink-0 flex-col items-center gap-1">
-          <DailyFactTickerCard isEnglish={isEnglish} className="!px-3.5 !py-2" />
-          <KeyboardHintBadge className="hidden lg:inline-flex" />
         </div>
       </div>
     </RetroArcadeBackdrop>

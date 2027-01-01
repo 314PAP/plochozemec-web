@@ -268,12 +268,23 @@ export class LocalProgressRepository {
     return this.commit({ ...this.currentSave, uiTheme: safeTheme });
   }
 
-  markKotelCardRead(cardId: string): GameProgressSave {
-    const clean = cardId.trim();
-    if (!clean || this.currentSave.readKotelCardIds.includes(clean)) return this.currentSave;
+  recordStoryProgress(seenId?: string | null, collectibleId?: string | null): GameProgressSave {
+    const nextSeen = seenId?.trim()
+      ? Array.from(new Set([...this.currentSave.storySeenIds, seenId.trim()])).slice(0, 80)
+      : this.currentSave.storySeenIds;
+    const nextCol = collectibleId?.trim()
+      ? Array.from(new Set([...this.currentSave.storyCollectibleIds, collectibleId.trim()])).slice(0, 40)
+      : this.currentSave.storyCollectibleIds;
+    if (
+      nextSeen.length === this.currentSave.storySeenIds.length &&
+      nextCol.length === this.currentSave.storyCollectibleIds.length
+    ) {
+      return this.currentSave;
+    }
     return this.commit({
       ...this.currentSave,
-      readKotelCardIds: [...this.currentSave.readKotelCardIds, clean].slice(0, 40),
+      storySeenIds: nextSeen,
+      storyCollectibleIds: nextCol,
     });
   }
 
@@ -356,11 +367,7 @@ export class LocalProgressRepository {
     const existing = this.getLeaderboardEntries().filter((e) => e.userId !== uid);
     existing.push(entry);
     existing.sort((a, b) => b.totalScore - a.totalScore || b.levelsCleared - a.levelsCleared);
-    try {
-      localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(existing.slice(0, 25)));
-    } catch {
-      // Ignore
-    }
+    try { localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(existing.slice(0, 25))); } catch { /* ignore */ }
   }
 
   getLeaderboardEntries(): LeaderboardEntry[] {
@@ -370,9 +377,7 @@ export class LocalProgressRepository {
       const list = JSON.parse(raw) as LeaderboardEntry[];
       if (!Array.isArray(list)) return [];
       return list.sort((a, b) => b.totalScore - a.totalScore || b.levelsCleared - a.levelsCleared);
-    } catch {
-      return [];
-    }
+    } catch { return []; }
   }
 
   private saveLocalBossRushRecord(record: BossRushRecord): void {
@@ -384,11 +389,7 @@ export class LocalProgressRepository {
         a.bestTimeMillis - b.bestTimeMillis ||
         b.totalScore - a.totalScore
     );
-    try {
-      localStorage.setItem(BOSSRUSH_STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
-    } catch {
-      // Ignore
-    }
+    try { localStorage.setItem(BOSSRUSH_STORAGE_KEY, JSON.stringify(list.slice(0, 20))); } catch { /* ignore */ }
   }
 
   getBossRushRecords(): BossRushRecord[] {
@@ -403,8 +404,6 @@ export class LocalProgressRepository {
           a.bestTimeMillis - b.bestTimeMillis ||
           b.totalScore - a.totalScore
       );
-    } catch {
-      return [];
-    }
+    } catch { return []; }
   }
 }
