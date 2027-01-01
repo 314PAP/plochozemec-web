@@ -219,6 +219,8 @@ export type GameplayMessagesMode = 'off' | 'minimal' | 'menu';
 export interface GameProgressSave {
   schemaVersion: number;
   playerName: string;
+  nameConfirmed: boolean;
+  profileAvatar?: string;
   unlockedLevelIds: string[];
   levelRecords: Record<string, LevelRecord>;
   totalSavedGlobers: number;

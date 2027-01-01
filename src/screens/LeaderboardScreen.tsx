@@ -4,6 +4,7 @@ import { PipapDevBadge, RetroArcadeBackdrop } from '../components/ArcadeUiCompon
 import { LocalProgressRepository } from '../data/LocalProgressRepository';
 import {
   fetchOnlineLeaderboard,
+  isConfirmedPlayerSave,
   OnlineLeaderboardEntry,
   scheduleOnlineScoreSubmit,
   slugifyPlayerName,
@@ -35,7 +36,8 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   const [, setTick] = useState(0);
 
   const save = repo.getCurrentProgress();
-  const mySlug = slugifyPlayerName(save.playerName);
+  const canSubmitOnline = isConfirmedPlayerSave(save);
+  const mySlug = canSubmitOnline ? slugifyPlayerName(save.playerName) : '';
   const localScores = repo.getLeaderboardEntries();
   const rushRecords = repo.getBossRushRecords();
   useScreenKeyboard({ onBack });
@@ -54,7 +56,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
 
   useEffect(() => {
     void loadOnline();
-    if (save.playerName.trim()) {
+    if (canSubmitOnline) {
       scheduleOnlineScoreSubmit(save, 600);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -66,10 +68,11 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   };
 
   const handleManualSubmit = async () => {
-    if (submitting) return;
+    const current = repo.getCurrentProgress();
+    if (submitting || !isConfirmedPlayerSave(current)) return;
     setSubmitting(true);
     setSubmitStatus(null);
-    const result = await submitOnlineScoreFromSave(repo.getCurrentProgress());
+    const result = await submitOnlineScoreFromSave(current);
     setSubmitStatus(result.status);
     await loadOnline();
     setSubmitting(false);
@@ -126,8 +129,8 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
             <button
               type="button"
               onClick={() => void handleManualSubmit()}
-              disabled={submitting}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#39E75F]/75 bg-[#39E75F]/20 px-3 py-1.5 font-body text-sm font-bold text-[#7DFF9C] hover:bg-[#39E75F]/30 disabled:opacity-60"
+              disabled={submitting || !canSubmitOnline}
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#39E75F]/75 bg-[#39E75F]/20 px-3 py-1.5 font-body text-sm font-bold text-[#7DFF9C] hover:bg-[#39E75F]/30 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <CloudUpload className="h-4 w-4" />
               {submitting

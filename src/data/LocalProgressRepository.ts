@@ -3,17 +3,26 @@ import { AuthUser, BossRushRecord, BossRushRewardTier, DominikSkin, GameplayMess
 import { sanitizeReadingSpeed } from "../game/engine/subtitleTiming";
 import { applyUiThemeToDocument, sanitizeUiTheme } from "../game/engine/uiThemes";
 import { computeBossesDefeated, computeLevelsCleared } from "./AchievementEvaluator";
-import { BOSSRUSH_STORAGE_KEY, LEADERBOARD_STORAGE_KEY, PROGRESS_STORAGE_KEY, AUTH_STORAGE_KEY, computeTotalScore, createDefaultProgressSave, sanitizeGameplayMessagesMode, sanitizeSave, sanitizeVolume, unlockNextStages } from "./progressHelpers";
+import { slugifyPlayerName } from "./onlineLeaderboard";
+import { ACTIVE_PROFILE_KEY, clearPendingMigrationSave, isValidConfirmedName, loadInitialProgressSave, readPendingMigrationSave, readPlayerSaveFromStorage, writePlayerSaveToStorage } from "./playerProfileStorage";
+import { BOSSRUSH_STORAGE_KEY, LEADERBOARD_STORAGE_KEY, AUTH_STORAGE_KEY, computeTotalScore, createDefaultProgressSave, sanitizeGameplayMessagesMode, sanitizeVolume, unlockNextStages } from "./progressHelpers";
 export { createDefaultProgressSave, computeTotalScore, computeBestRecordScore, extractUnlockedBossIds } from "./progressHelpers";
 
 export class LocalProgressRepository {
   private currentSave: GameProgressSave;
+  private pendingMigration = false;
   private listeners = new Set<(save: GameProgressSave) => void>();
 
   constructor() {
-    this.currentSave = this.readFromStorage();
+    const loaded = loadInitialProgressSave();
+    this.currentSave = loaded.save;
+    this.pendingMigration = loaded.hasPendingMigration;
     GameLocale.setLanguageCode(this.currentSave.languageCode);
     applyUiThemeToDocument(this.currentSave.uiTheme);
+  }
+
+  hasPendingMigration(): boolean {
+    return this.pendingMigration;
   }
 
   subscribe(listener: (save: GameProgressSave) => void): () => void {
@@ -27,79 +36,78 @@ export class LocalProgressRepository {
 
   private commit(next: GameProgressSave): GameProgressSave {
     this.currentSave = next;
-    try {
-      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore storage quota issues safely
-    }
+    writePlayerSaveToStorage(next);
     this.syncLocalLeaderboardFromSave(next);
     this.listeners.forEach((fn) => fn(next));
     return next;
   }
 
-  private readFromStorage(): GameProgressSave {
-    try {
-      const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
-      if (!raw) return createDefaultProgressSave();
-      return sanitizeSave(JSON.parse(raw) as Partial<GameProgressSave>);
-    } catch {
-      return createDefaultProgressSave();
-    }
-  }
-
   getAuthUser(): AuthUser | null {
-    try {
-      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as Partial<AuthUser>;
-      if (!parsed || typeof parsed.displayName !== 'string') return null;
-      return {
-        uid: typeof parsed.uid === 'string' && parsed.uid ? parsed.uid : 'local_player',
-        displayName: parsed.displayName,
-        isGuest: Boolean(parsed.isGuest),
-      };
-    } catch {
-      return null;
-    }
+    if (!this.currentSave.nameConfirmed || !isValidConfirmedName(this.currentSave.playerName)) return null;
+    const clean = this.currentSave.playerName.trim();
+    return { uid: `local_${slugifyPlayerName(clean)}`, displayName: clean, isGuest: false };
   }
 
-  signInLocal(displayName: string, isGuest: boolean): AuthUser {
-    const cleanName = displayName.trim().slice(0, 24) || (GameLocale.isEnglish ? 'Flat Guest' : 'Plochý Host');
-    const user: AuthUser = {
-      uid: isGuest ? 'local_guest' : `local_${cleanName.toLowerCase().replace(/[^a-z0-9]/g, '_') || 'dominik'}`,
-      displayName: cleanName,
-      isGuest,
+  signInLocal(displayName: string, _isGuest = false, avatar?: string): AuthUser | null {
+    const cleanName = displayName.trim().slice(0, 24);
+    if (!isValidConfirmedName(cleanName)) return null;
+    if (this.currentSave.nameConfirmed && isValidConfirmedName(this.currentSave.playerName)) {
+      writePlayerSaveToStorage(this.currentSave);
+    }
+    const existing = readPlayerSaveFromStorage(cleanName);
+    const pending = !existing && this.pendingMigration ? readPendingMigrationSave() : null;
+    const base = existing ?? pending ?? {
+      ...createDefaultProgressSave(),
+      languageCode: this.currentSave.languageCode,
+      uiTheme: this.currentSave.uiTheme,
     };
-    try {
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
-    } catch {
-      // Ignore
+    const nextAvatar = avatar?.trim() ? avatar.trim().slice(0, 16) : base.profileAvatar || '🏓';
+    const nextSave: GameProgressSave = {
+      ...base,
+      playerName: cleanName,
+      nameConfirmed: true,
+      profileAvatar: nextAvatar,
+    };
+    if (pending) {
+      this.pendingMigration = false;
+      clearPendingMigrationSave();
     }
-    if (this.currentSave.playerName !== cleanName) {
-      this.commit({ ...this.currentSave, playerName: cleanName });
-    }
+    const user: AuthUser = { uid: `local_${slugifyPlayerName(cleanName)}`, displayName: cleanName, isGuest: false };
+    try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user)); } catch { /* ignore */ }
+    this.commit(nextSave);
     return user;
   }
 
+  switchPlayer(name: string, avatar?: string): AuthUser | null {
+    return this.signInLocal(name, false, avatar);
+  }
+
   signOut(): void {
+    if (this.currentSave.nameConfirmed && isValidConfirmedName(this.currentSave.playerName)) {
+      writePlayerSaveToStorage(this.currentSave);
+    }
     try {
       localStorage.removeItem(AUTH_STORAGE_KEY);
-    } catch {
-      // Ignore
-    }
+      localStorage.removeItem(ACTIVE_PROFILE_KEY);
+    } catch { /* ignore */ }
+    this.currentSave = {
+      ...createDefaultProgressSave(),
+      languageCode: this.currentSave.languageCode,
+      uiTheme: this.currentSave.uiTheme,
+      musicEnabled: this.currentSave.musicEnabled,
+      sfxEnabled: this.currentSave.sfxEnabled,
+      musicVolume: this.currentSave.musicVolume,
+      sfxVolume: this.currentSave.sfxVolume,
+      hapticsEnabled: this.currentSave.hapticsEnabled,
+      readingSpeed: this.currentSave.readingSpeed,
+      gameplayMessagesMode: this.currentSave.gameplayMessagesMode,
+    };
+    this.listeners.forEach((fn) => fn(this.currentSave));
   }
 
   updatePlayerName(name: string): GameProgressSave {
-    const clean = name.trim().slice(0, 24) || 'Dominik';
-    const user = this.getAuthUser();
-    if (user) {
-      try {
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ ...user, displayName: clean }));
-      } catch {
-        // Ignore
-      }
-    }
-    return this.commit({ ...this.currentSave, playerName: clean });
+    this.switchPlayer(name);
+    return this.currentSave;
   }
 
   recordLevelVictory(
@@ -308,6 +316,8 @@ export class LocalProgressRepository {
     const fresh = {
       ...createDefaultProgressSave(),
       playerName: this.currentSave.playerName,
+      nameConfirmed: this.currentSave.nameConfirmed,
+      profileAvatar: this.currentSave.profileAvatar,
       languageCode: this.currentSave.languageCode,
       uiTheme: this.currentSave.uiTheme,
     };
@@ -321,12 +331,13 @@ export class LocalProgressRepository {
   }
 
   private syncLocalLeaderboardFromSave(save: GameProgressSave): void {
+    if (!save.nameConfirmed || !isValidConfirmedName(save.playerName)) return;
     const totalScore = computeTotalScore(save);
     const levelsCleared = computeLevelsCleared(save);
     const bossesDefeated = computeBossesDefeated(save);
     if (totalScore <= 0 && levelsCleared <= 0 && save.totalSavedGlobers <= 0) return;
 
-    const uid = this.getAuthUser()?.uid ?? 'local_player';
+    const uid = this.getAuthUser()?.uid ?? `local_${slugifyPlayerName(save.playerName)}`;
     const entry: LeaderboardEntry = {
       userId: uid,
       displayName: save.playerName,

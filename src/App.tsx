@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ErrorBoundary, RotatePhoneOverlay } from './components/ArcadeUiComponents';
 import { computeLevelsCleared } from './data/AchievementEvaluator';
 import { computeTotalScore, LocalProgressRepository } from './data/LocalProgressRepository';
-import { scheduleOnlineScoreSubmit } from './data/onlineLeaderboard';
+import { isConfirmedPlayerSave, scheduleOnlineScoreSubmit } from './data/onlineLeaderboard';
 import {
   GameMusicSituation,
   GameSoundEvent,
@@ -75,9 +75,9 @@ export const App: React.FC = () => {
   const levelsCleared = useMemo(() => computeLevelsCleared(save), [save]);
 
   useEffect(() => {
-    if (!authUser || !save.playerName.trim()) return;
+    if (!authUser || !isConfirmedPlayerSave(save)) return;
     scheduleOnlineScoreSubmit(save, 1800);
-  }, [authUser, save.playerName, save.selectedSkinId, totalScore, levelsCleared]);
+  }, [authUser, save.nameConfirmed, save.playerName, save.profileAvatar, save.selectedSkinId, totalScore, levelsCleared]);
 
   useEffect(() => {
     const unlock = () => {
@@ -107,11 +107,15 @@ export const App: React.FC = () => {
     repo.updateLanguage(nextCode);
   };
 
-  const handleEnterGame = (displayName: string, isGuest: boolean) => {
+  const handleEnterGame = (displayName: string, avatar: string) => {
     sound.unlockAudio();
-    const user = repo.signInLocal(displayName, isGuest);
+    const user = repo.signInLocal(displayName, false, avatar);
+    if (!user) return;
     setAuthUser(user);
-    scheduleOnlineScoreSubmit(repo.getCurrentProgress(), 800, true);
+    const updated = repo.getCurrentProgress();
+    if (isConfirmedPlayerSave(updated)) {
+      scheduleOnlineScoreSubmit(updated, 800, true);
+    }
     stateManagerRef.current.openMainMenu();
     syncViewFromManager();
   };
@@ -127,11 +131,11 @@ export const App: React.FC = () => {
   };
 
   let screen: React.ReactNode;
-  if (!authUser) {
+  if (!authUser || !isConfirmedPlayerSave(save)) {
     screen = (
       <AuthScreen
-        defaultName={save.playerName}
         isEnglish={isEnglish}
+        hasPendingMigration={repo.hasPendingMigration()}
         onToggleLanguage={handleToggleLanguage}
         onEnterGame={handleEnterGame}
       />
@@ -213,9 +217,13 @@ export const App: React.FC = () => {
           save={save}
           isEnglish={isEnglish}
           onUpdateName={(name) => {
-            const updated = repo.updatePlayerName(name);
-            setAuthUser(repo.getAuthUser());
-            scheduleOnlineScoreSubmit(updated, 800, true);
+            const nextUser = repo.switchPlayer(name);
+            if (!nextUser) return;
+            setAuthUser(nextUser);
+            const updated = repo.getCurrentProgress();
+            if (isConfirmedPlayerSave(updated)) {
+              scheduleOnlineScoreSubmit(updated, 800, true);
+            }
           }}
           onUpdateAudio={(m, sf) => repo.updateAudioSettings(m, sf)}
           onUpdateVolumes={(mv, sv) => repo.updateAudioVolumes(mv, sv)}

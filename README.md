@@ -6,13 +6,18 @@ Retro 8-bitová satirická plošinovka **„Plochozemec Dominik: Odplata Pláca�
 - **10 odemykatelných 8-bitových skinů Dominika** a **9 achievementů**
 - **CZ / EN lokalizace**, retro chiptune hudba (`.ogg`/`.wav` + Web Audio fallback) a haptika
 - **Landscape-first responzivní design** (optimalizováno pro Samsung 915×412, 740×360, `100dvh`, `safe-area`, výzva k otočení telefonu na výšku, vícedotykové ovládání i klávesnice)
-- **Lokální progress bez loginu + online žebříček** — postup, rekordy, skiny a nastavení se ukládají do `localStorage` (s exportem JSON zálohy); sdílený žebříček `leaderboard_web` běží přes veřejný Firebase Firestore jen podle jména profilu (bez Firebase Auth) s automatickým offline fallbackem
+- **Lokální progress bez loginu + online žebříček** — každý hraje sám za sebe: zadání jména (1–24 znaků) je při prvním spuštění povinné (bez výchozího jména `Dominik`/`Pipap`); postup, rekordy, skiny a nastavení se ukládají odděleně per jméno v `localStorage` (klíč podle slugu) s možností přepnutí hráče v Nastavení a exportu JSON zálohy; sdílený žebříček `leaderboard_web` běží přes veřejný Firebase Firestore jen pro potvrzené jméno (bez Firebase Auth) s automatickým offline fallbackem
 - **Discord-style témata rozhraní** — **Discord Dark**, **Midnight**, **Blurple**, **Light** a **Klasické** v Nastavení
 - **Vylepšená grafika bez blikání** — parallax, jemný glow, částice, šetrný režim bouřky (bez stroboskopických záblesků)
 
 ## Ovládání
 - **Klávesnice:** `Šipky` / `A, D` pohyb • `Mezerník` / `W` / `Šipka nahoru` skok (i dvojitý skok) • `F` / `Enter` / `X` / `J` plácačka • `P` / `Esc` pauza
 - **Dotykový displej:** levá tlačítka `◀` / `▶`, pravá tlačítka `PLÁC!` a `SKOK` (podpora simultánního dotyku)
+
+## Povinné jméno a přepínání hráčů
+- **Žádný výchozí hráč:** před vstupem do menu, kampaně, Boss Rush i online žebříčku se vždy zobrazí obrazovka **„Jak se jmenuješ? / What's your name?“** s prázdným polem (`Tvoje jméno / Your name`), volbou avataru a tlačítkem **Hrát / Play** (aktivní až pro 1–24 znaků po trimu).
+- **Migrace starých uložených profilů:** staré nepotvrzené profily se jménem `Dominik` / `Pipap` / host se označí jako nepotvrzené, jméno se nepoužije ani neodesílá online, a existující postup se přiřadí k prvnímu nově zadanému jménu.
+- **Více hráčů na jednom zařízení:** každý hráč má vlastní klíč `plochozemec_progress_player_<slug>` v `localStorage`. V **Nastavení → Změnit jméno / Přepnout hráče** (nebo odhlášením) se načte postup zvoleného jména (nebo nový) a původní zůstane zachován.
 
 ## Online žebříček (Firebase Firestore, jen podle jména)
 - **Projekt:** `plochazem-8c034` (bez Analytics, bez Firebase Auth / loginu / hesla)

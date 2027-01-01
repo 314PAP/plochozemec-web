@@ -37,7 +37,9 @@ const BOSSRUSH_BONUS_MAP: Record<string, number> = Object.fromEntries(
 export function createDefaultProgressSave(): GameProgressSave {
   return {
     schemaVersion: 1,
-    playerName: 'Dominik',
+    playerName: '',
+    nameConfirmed: false,
+    profileAvatar: '🏓',
     unlockedLevelIds: ['world_1'],
     levelRecords: {},
     totalSavedGlobers: 0,
@@ -131,9 +133,14 @@ export function sanitizeSave(raw: Partial<GameProgressSave> | null | undefined):
   return {
     schemaVersion: 1,
     playerName:
-      typeof raw.playerName === 'string' && raw.playerName.trim().length > 0
+      typeof raw.playerName === 'string'
         ? raw.playerName.trim().slice(0, 24)
-        : def.playerName,
+        : '',
+    nameConfirmed: raw.nameConfirmed === true && typeof raw.playerName === 'string' && raw.playerName.trim().length > 0,
+    profileAvatar:
+      typeof raw.profileAvatar === 'string' && raw.profileAvatar.trim().length > 0
+        ? raw.profileAvatar.trim().slice(0, 16)
+        : '🏓',
     unlockedLevelIds: unlocked.slice(0, 25),
     levelRecords: sanitizedRecords,
     totalSavedGlobers: typeof raw.totalSavedGlobers === 'number' && Number.isFinite(raw.totalSavedGlobers) ? Math.max(0, Math.floor(raw.totalSavedGlobers)) : 0,

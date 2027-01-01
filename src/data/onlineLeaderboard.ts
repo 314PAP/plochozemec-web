@@ -178,18 +178,26 @@ export async function submitOnlineScore(
   }
 }
 
+export function isConfirmedPlayerSave(save: GameProgressSave | null | undefined): boolean {
+  if (!save || save.nameConfirmed !== true) return false;
+  const clean = save.playerName.trim();
+  return clean.length >= 1 && clean.length <= MAX_NAME_LEN;
+}
+
 export function buildPayloadFromSave(save: GameProgressSave): SubmitOnlinePayload {
+  const customAvatar = save.profileAvatar?.trim();
   return {
     name: save.playerName,
     score: computeTotalScore(save),
     level: computeLevelsCleared(save),
-    avatar: resolveAvatarForSkin(save.selectedSkinId),
+    avatar: customAvatar ? customAvatar.slice(0, MAX_AVATAR_LEN) : resolveAvatarForSkin(save.selectedSkinId),
   };
 }
 
 export async function submitOnlineScoreFromSave(
   save: GameProgressSave
 ): Promise<SubmitOnlineResult> {
+  if (!isConfirmedPlayerSave(save)) return { status: 'error' };
   return submitOnlineScore(buildPayloadFromSave(save));
 }
 
@@ -232,6 +240,7 @@ export function scheduleOnlineScoreSubmit(
   delayMs = 1500,
   force = false
 ): void {
+  if (!isConfirmedPlayerSave(save)) return;
   const payload = buildPayloadFromSave(save);
   const name = sanitizeName(payload.name);
   if (!name) return;

@@ -71,7 +71,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   const handleSaveName = (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdateName(nameInput);
+    const clean = nameInput.trim();
+    if (!clean) return;
+    onUpdateName(clean);
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 1800);
   };
@@ -82,7 +84,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `plochozemec-save-${save.playerName.toLowerCase().replace(/[^a-z0-9]/g, '_') || 'dominik'}.json`;
+    a.download = `plochozemec-save-${save.playerName.toLowerCase().replace(/[^a-z0-9]/g, '_') || 'player'}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -114,23 +116,25 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 className="font-body font-extrabold text-[#FFE875]"
                 style={{ fontSize: 'clamp(1rem, 1.7vw, 1.2rem)' }}
               >
-                {s.settingsPlayerSection}
+                {isEnglish ? 'Change name / Switch player' : 'Změnit jméno / Přepnout hráče'}
               </h2>
               <form onSubmit={handleSaveName} className="mt-2.5 flex gap-2">
                 <input
                   type="text"
                   maxLength={24}
                   value={nameInput}
+                  placeholder={isEnglish ? 'Your name' : 'Tvoje jméno'}
                   onChange={(e) => setNameInput(e.target.value)}
                   className="flex-1 rounded-xl border-2 border-[#35547A] bg-[#080E17] px-3.5 py-2 font-body font-semibold text-[#F4F8FF] outline-none focus:border-[#00E5FF]"
                   style={{ fontSize: 'clamp(0.92rem, 1.5vw, 1.08rem)' }}
                 />
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl border-2 border-[#39E75F] bg-[#39E75F]/20 px-4 py-2 font-body font-bold text-[#7DFF9C] whitespace-nowrap"
+                  disabled={!nameInput.trim()}
+                  className="cursor-pointer rounded-xl border-2 border-[#39E75F] bg-[#39E75F]/20 px-4 py-2 font-body font-bold text-[#7DFF9C] whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45"
                   style={{ fontSize: 'clamp(0.86rem, 1.4vw, 1rem)' }}
                 >
-                  {savedNotice ? 'OK!' : s.settingsSaveName}
+                  {savedNotice ? 'OK!' : isEnglish ? 'Switch' : 'Přepnout'}
                 </button>
               </form>
 
