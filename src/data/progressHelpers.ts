@@ -11,6 +11,7 @@ import {
   BossRushRecord,
   BossRushRewardTier,
   DominikSkin,
+  GameplayMessagesMode,
   GameProgressSave,
   LeaderboardEntry,
   LevelRecord,
@@ -22,6 +23,7 @@ import {
   computeLevelsCleared,
 } from './AchievementEvaluator';
 import { sanitizeReadingSpeed } from '../game/engine/subtitleTiming';
+import { DEFAULT_UI_THEME, sanitizeUiTheme } from '../game/engine/uiThemes';
 
 export const PROGRESS_STORAGE_KEY = 'plochozemec_progress_v1';
 export const LEADERBOARD_STORAGE_KEY = 'plochozemec_leaderboard_v1';
@@ -55,7 +57,13 @@ export function createDefaultProgressSave(): GameProgressSave {
     bossRushUnlockedRewards: [],
     languageCode: 'cs',
     readingSpeed: 'normal',
+    gameplayMessagesMode: 'menu',
+    uiTheme: DEFAULT_UI_THEME,
   };
+}
+
+export function sanitizeGameplayMessagesMode(v: unknown): GameplayMessagesMode {
+  return v === 'off' || v === 'minimal' || v === 'menu' ? v : 'menu';
 }
 
 export function computeTotalScore(save: GameProgressSave): number {
@@ -151,6 +159,8 @@ export function sanitizeSave(raw: Partial<GameProgressSave> | null | undefined):
       : [],
     languageCode: raw.languageCode === 'en' ? 'en' : 'cs',
     readingSpeed: sanitizeReadingSpeed(raw.readingSpeed),
+    gameplayMessagesMode: sanitizeGameplayMessagesMode(raw.gameplayMessagesMode),
+    uiTheme: sanitizeUiTheme(raw.uiTheme),
   };
 }
 

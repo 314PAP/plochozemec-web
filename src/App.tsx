@@ -8,6 +8,7 @@ import {
   WebSoundEngine,
 } from './game/audio/WebSoundEngine';
 import { GameStateManager } from './game/engine/GameStateManager';
+import { applyUiThemeToDocument } from './game/engine/uiThemes';
 import { GameLocale } from './i18n/locale';
 import { AchievementsScreen } from './screens/AchievementsScreen';
 import { AuthScreen } from './screens/AuthScreen';
@@ -63,6 +64,10 @@ export const App: React.FC = () => {
     sound.setSfxVolume(save.sfxVolume);
     haptics.enabled = save.hapticsEnabled;
   }, [save.musicEnabled, save.sfxEnabled, save.musicVolume, save.sfxVolume, save.hapticsEnabled, sound, haptics]);
+
+  useEffect(() => {
+    applyUiThemeToDocument(save.uiTheme);
+  }, [save.uiTheme]);
 
   useEffect(() => {
     const unlock = () => {
@@ -206,6 +211,8 @@ export const App: React.FC = () => {
           onUpdateHaptics={(en) => repo.updateHapticsEnabled(en)}
           onUpdateLanguage={(code) => repo.updateLanguage(code)}
           onUpdateReadingSpeed={(speed) => repo.updateReadingSpeed(speed)}
+          onUpdateGameplayMessagesMode={(mode) => repo.updateGameplayMessagesMode(mode)}
+          onUpdateUiTheme={(theme) => repo.updateUiTheme(theme)}
           onExportJson={() => repo.exportToJsonString()}
           onResetProgress={() => repo.resetProgress()}
           onSwitchProfile={() => {

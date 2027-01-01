@@ -1,8 +1,9 @@
 import { BOSS_RUSH_REWARD_TIERS, DOMINIK_SKINS, GameLocale, getSkinSpec, isSkinUnlocked } from "../i18n/locale";
-import { AuthUser, BossRushRecord, BossRushRewardTier, DominikSkin, GameProgressSave, LeaderboardEntry, LevelRecord, ReadingSpeed } from "../types/game";
+import { AuthUser, BossRushRecord, BossRushRewardTier, DominikSkin, GameplayMessagesMode, GameProgressSave, LeaderboardEntry, LevelRecord, ReadingSpeed, UiThemeId } from "../types/game";
 import { sanitizeReadingSpeed } from "../game/engine/subtitleTiming";
+import { applyUiThemeToDocument, sanitizeUiTheme } from "../game/engine/uiThemes";
 import { computeBossesDefeated, computeLevelsCleared } from "./AchievementEvaluator";
-import { BOSSRUSH_STORAGE_KEY, LEADERBOARD_STORAGE_KEY, PROGRESS_STORAGE_KEY, AUTH_STORAGE_KEY, computeTotalScore, createDefaultProgressSave, sanitizeSave, sanitizeVolume, unlockNextStages } from "./progressHelpers";
+import { BOSSRUSH_STORAGE_KEY, LEADERBOARD_STORAGE_KEY, PROGRESS_STORAGE_KEY, AUTH_STORAGE_KEY, computeTotalScore, createDefaultProgressSave, sanitizeGameplayMessagesMode, sanitizeSave, sanitizeVolume, unlockNextStages } from "./progressHelpers";
 export { createDefaultProgressSave, computeTotalScore, computeBestRecordScore, extractUnlockedBossIds } from "./progressHelpers";
 
 export class LocalProgressRepository {
@@ -12,6 +13,7 @@ export class LocalProgressRepository {
   constructor() {
     this.currentSave = this.readFromStorage();
     GameLocale.setLanguageCode(this.currentSave.languageCode);
+    applyUiThemeToDocument(this.currentSave.uiTheme);
   }
 
   subscribe(listener: (save: GameProgressSave) => void): () => void {
@@ -245,6 +247,19 @@ export class LocalProgressRepository {
     return this.commit({ ...this.currentSave, readingSpeed: sanitizeReadingSpeed(speed) });
   }
 
+  updateGameplayMessagesMode(mode: GameplayMessagesMode): GameProgressSave {
+    return this.commit({
+      ...this.currentSave,
+      gameplayMessagesMode: sanitizeGameplayMessagesMode(mode),
+    });
+  }
+
+  updateUiTheme(theme: UiThemeId): GameProgressSave {
+    const safeTheme = sanitizeUiTheme(theme);
+    applyUiThemeToDocument(safeTheme);
+    return this.commit({ ...this.currentSave, uiTheme: safeTheme });
+  }
+
   recordBossRushCompletion(
     bossesCleared: number,
     timeMillis: number,
@@ -294,6 +309,7 @@ export class LocalProgressRepository {
       ...createDefaultProgressSave(),
       playerName: this.currentSave.playerName,
       languageCode: this.currentSave.languageCode,
+      uiTheme: this.currentSave.uiTheme,
     };
     try {
       localStorage.removeItem(LEADERBOARD_STORAGE_KEY);

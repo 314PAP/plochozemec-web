@@ -1,10 +1,12 @@
 import { CollectibleKind, EnemyEntity, EnemyKind, SpecialAbilityType } from '../../types/game';
 import { GameLocale } from '../../i18n/locale';
-
-const recentByPool = new Map<string, number[]>();
-
+import { pickFromShuffleBag } from './shuffleBag';
 import { globerEnlightenedQuotes, globerEnlightenedQuotesEn, globerDelusionTaunts, globerDelusionTauntsEn, pitFallTitles, pitFallTitlesEn, pitFallQuotes, pitFallQuotesEn, defeatTitles, defeatTitlesEn, defeatQuotes, defeatQuotesEn, victoryQuotes, victoryQuotesEn, bossMidFightTaunts, bossMidFightTauntsEn, dailyFacts, dailyFactsEn } from "./satireQuotes";
+import { extraDailyFactsCs, extraDailyFactsEn } from "./satireFactsExtra";
 import { collectibleMessagesCs, collectibleMessagesEn } from "./satireCollectibles";
+
+const ALL_DAILY_FACTS_CS = [...dailyFacts, ...extraDailyFactsCs];
+const ALL_DAILY_FACTS_EN = [...dailyFactsEn, ...extraDailyFactsEn];
 
 function hashCode(str: string): number {
   let h = 0;
@@ -14,36 +16,19 @@ function hashCode(str: string): number {
   return Math.abs(h);
 }
 
-function pickWithoutRecentRepeat(poolKey: string, items: string[], seed = 0): string {
-  if (items.length === 0) return '';
-  if (items.length === 1) return items[0];
-  let history = recentByPool.get(poolKey);
-  if (!history) {
-    history = [];
-    recentByPool.set(poolKey, history);
-  }
-  const windowSize = Math.min(6, Math.max(1, Math.floor(items.length / 2)));
-  const candidates = items
-    .map((_, idx) => idx)
-    .filter((idx) => !history!.includes(idx));
-  const last = history.length > 0 ? history[history.length - 1] : -1;
-  const pool =
-    candidates.length > 0
-      ? candidates
-      : items.map((_, idx) => idx).filter((idx) => idx !== last);
-  const finalPool = pool.length > 0 ? pool : items.map((_, idx) => idx);
-  const mix = Math.abs((Math.floor(seed) ^ Math.floor(Math.random() * 100_000)) | 0);
-  const chosen = finalPool[mix % finalPool.length];
-  history.push(chosen);
-  while (history.length > windowSize) {
-    history.shift();
-  }
-  return items[chosen];
+function pickWithoutRecentRepeat(poolKey: string, items: string[], _seed = 0): string {
+  return pickFromShuffleBag(poolKey, items);
 }
 
 export const FlatEarthSatire = {
   currentDailyFacts(isEnglish = GameLocale.isEnglish): string[] {
-    return isEnglish ? dailyFactsEn : dailyFacts;
+    return isEnglish ? ALL_DAILY_FACTS_EN : ALL_DAILY_FACTS_CS;
+  },
+
+  pickDailyFact(isEnglish = GameLocale.isEnglish): string {
+    return isEnglish
+      ? pickFromShuffleBag('en_daily_fact', ALL_DAILY_FACTS_EN)
+      : pickFromShuffleBag('cs_daily_fact', ALL_DAILY_FACTS_CS);
   },
 
   pickPitFallTitle(seed = 0): string {

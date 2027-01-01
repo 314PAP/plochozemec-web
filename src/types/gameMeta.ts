@@ -1,4 +1,6 @@
 import { Collectible, EnemyEntity, EnemyKind, FloatingBubble, Hazard, Particle, Platform, PlayerState, Projectile, Signpost, SpecialAbilityType, WeatherState, ActiveAbilityState, WorldTheme, PhysicsKind } from "./gameEntities";
+import { UiThemeId } from "../game/engine/uiThemes";
+export type { UiThemeId };
 
 export interface LevelDefinition {
   id: string;
@@ -212,6 +214,7 @@ export interface LevelRecord {
 }
 
 export type ReadingSpeed = 'slow' | 'normal' | 'fast';
+export type GameplayMessagesMode = 'off' | 'minimal' | 'menu';
 
 export interface GameProgressSave {
   schemaVersion: number;
@@ -235,6 +238,8 @@ export interface GameProgressSave {
   bossRushUnlockedRewards: string[];
   languageCode: string;
   readingSpeed: ReadingSpeed;
+  gameplayMessagesMode: GameplayMessagesMode;
+  uiTheme: UiThemeId;
 }
 
 export interface LeaderboardEntry {

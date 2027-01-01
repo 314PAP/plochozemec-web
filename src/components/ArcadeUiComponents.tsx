@@ -88,15 +88,15 @@ const DETERMINISTIC_STARS = Array.from({ length: 34 }, (_, i) => ({
 }));
 
 export const RetroArcadeBackdrop: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
-  <div className="relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#060B13] via-[#0D1B2A] to-[#08121E]">
+  <div className="ui-backdrop relative h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-[#060B13] via-[#0D1B2A] to-[#08121E]">
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute left-1/2 top-[-28%] h-[78%] w-[135%] -translate-x-1/2 rounded-full border-2 border-[#00E5FF]/20 bg-[radial-gradient(ellipse_at_bottom,rgba(0,229,255,0.16)_0%,rgba(157,78,221,0.08)_38%,transparent_72%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-[34%] bg-[linear-gradient(to_top,rgba(0,229,255,0.12)_0%,transparent_100%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-[28%] opacity-25 [background-image:linear-gradient(to_right,rgba(0,229,255,0.35)_1px,transparent_1px),linear-gradient(to_top,rgba(0,229,255,0.35)_1px,transparent_1px)] [background-size:48px_28px]" />
+      <div className="ui-dome-aura absolute left-1/2 top-[-28%] h-[78%] w-[135%] -translate-x-1/2 rounded-full border-2 border-[#00E5FF]/20 bg-[radial-gradient(ellipse_at_bottom,rgba(0,229,255,0.16)_0%,rgba(157,78,221,0.08)_38%,transparent_72%)]" />
+      <div className="ui-horizon-glow absolute inset-x-0 bottom-0 h-[34%] bg-[linear-gradient(to_top,rgba(0,229,255,0.12)_0%,transparent_100%)]" />
+      <div className="ui-grid-lines absolute inset-x-0 bottom-0 h-[28%] opacity-25 [background-image:linear-gradient(to_right,rgba(0,229,255,0.35)_1px,transparent_1px),linear-gradient(to_top,rgba(0,229,255,0.35)_1px,transparent_1px)] [background-size:48px_28px]" />
       {DETERMINISTIC_STARS.map((star, idx) => (
         <span
           key={idx}
-          className="absolute rounded-sm bg-[#F4F8FF]"
+          className="ui-star absolute rounded-sm bg-[#F4F8FF]"
           style={{
             left: `${star.x}%`,
             top: `${star.y}%`,
@@ -115,28 +115,36 @@ export const DailyFactTickerCard: React.FC<{ isEnglish: boolean; className?: str
   isEnglish,
   className = '',
 }) => {
-  const facts = FlatEarthSatire.currentDailyFacts(isEnglish);
-  const [index, setIndex] = useState(() => Math.floor(Math.random() * Math.max(1, facts.length)));
+  const [fact, setFact] = useState(() => FlatEarthSatire.pickDailyFact(isEnglish));
+  const [turn, setTurn] = useState(0);
   const [fading, setFading] = useState(false);
 
-  const safeText = facts[index % Math.max(1, facts.length)] ?? '';
-  const durationMs = Math.max(4500, Math.min(12000, 3500 + safeText.length * 70));
+  // Refresh fact cleanly when user toggles language
+  useEffect(() => {
+    setFading(false);
+    setFact(FlatEarthSatire.pickDailyFact(isEnglish));
+    setTurn((t) => t + 1);
+  }, [isEnglish]);
+
+  const durationMs = Math.max(4800, Math.min(12500, 3500 + fact.length * 70));
 
   useEffect(() => {
     const fadeTimer = window.setTimeout(() => setFading(true), Math.max(1000, durationMs - 260));
     const nextTimer = window.setTimeout(() => {
-      setIndex((prev) => (prev + 1) % Math.max(1, facts.length));
+      setFact(FlatEarthSatire.pickDailyFact(isEnglish));
+      setTurn((prev) => prev + 1);
       setFading(false);
     }, durationMs);
     return () => {
       window.clearTimeout(fadeTimer);
       window.clearTimeout(nextTimer);
     };
-  }, [index, durationMs, facts.length]);
+  }, [turn, durationMs, isEnglish]);
 
   const handleNext = () => {
     setFading(false);
-    setIndex((prev) => (prev + 1) % Math.max(1, facts.length));
+    setFact(FlatEarthSatire.pickDailyFact(isEnglish));
+    setTurn((prev) => prev + 1);
   };
 
   return (
@@ -152,11 +160,11 @@ export const DailyFactTickerCard: React.FC<{ isEnglish: boolean; className?: str
         }`}
         style={{ fontSize: 'clamp(1rem, 1.8vw, 1.32rem)' }}
       >
-        {safeText}
+        {fact}
       </p>
       <span className="absolute inset-x-0 bottom-0 h-1 bg-white/10">
         <span
-          key={index}
+          key={turn}
           className="block h-full bg-[#FFD600]/80 subtitle-progress"
           style={{ animationDuration: `${durationMs}ms` }}
         />

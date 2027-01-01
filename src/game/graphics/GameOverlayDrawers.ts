@@ -1,5 +1,6 @@
 import { GameLocale } from "../../i18n/locale";
-import { GameSnapshot, isEnemyBoss, ParticleShape } from "../../types/game";
+import { GameplayMessagesMode, GameSnapshot, isEnemyBoss, ParticleShape } from "../../types/game";
+import { isShortNumericOrTag } from "../../components/RunInboxPanel";
 
 export function argbToRgba(argb: number, alphaMultiplier = 1): string {
   const a = (((argb >>> 24) & 0xff) / 255) * alphaMultiplier;
@@ -97,30 +98,44 @@ export function drawFloatingBubbles(
   viewWidth: number,
   snapshot: GameSnapshot,
   camX: number,
-  scale: number
+  scale: number,
+  messagesMode: GameplayMessagesMode = 'menu'
 ): void {
   ctx.save();
-  ctx.font = '800 16px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
 
   for (const bubble of snapshot.bubbles) {
+    const isTinyPop = isShortNumericOrTag(bubble.text);
+    // In 'menu' or 'off' mode, keep ONLY tiny +points/+coin pops so nothing clutters gameplay
+    if (!isTinyPop && messagesMode !== 'minimal') continue;
+
     const sx = (bubble.x - camX) * scale;
     const sy = bubble.y * scale;
-    if (sx < -200 || sx > viewWidth + 200) continue;
+    if (sx < -160 || sx > viewWidth + 160) continue;
 
     const fadeAlpha = Math.max(0.08, Math.min(1, bubble.remainingSeconds / 0.55));
-    const lines = formatBubbleTextTwoLines(bubble.text, 28);
-    const lineHeight = 22;
-    const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), 82);
-    const padX = 18;
-    const padY = 11;
+    if (isTinyPop) {
+      ctx.font = '800 13.5px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillStyle = `rgba(2, 6, 15, ${(0.72 * fadeAlpha).toFixed(3)})`;
+      ctx.fillText(bubble.text.trim(), sx + 1, sy - 10);
+      ctx.fillStyle = argbToRgba(bubble.accentColorArgb, Math.min(1, fadeAlpha * 1.1));
+      ctx.fillText(bubble.text.trim(), sx, sy - 11);
+      continue;
+    }
+
+    ctx.font = '700 12.5px "Plus Jakarta Sans", system-ui, sans-serif';
+    const lines = formatBubbleTextTwoLines(bubble.text, 24);
+    const lineHeight = 16;
+    const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), 62);
+    const padX = 11;
+    const padY = 6;
     const bw = textW + padX * 2;
     const bh = lines.length * lineHeight + padY * 2;
-    const tailH = 9;
-    const left = Math.max(10, Math.min(Math.max(10, viewWidth - bw - 10), sx - bw * 0.5));
-    const top = Math.max(12, sy - bh - tailH);
-    const borderCol = argbToRgba(bubble.accentColorArgb, 0.96 * fadeAlpha);
+    const tailH = 6;
+    const left = Math.max(8, Math.min(Math.max(8, viewWidth - bw - 8), sx - bw * 0.5));
+    const top = Math.max(10, sy - bh - tailH);
+    const borderCol = argbToRgba(bubble.accentColorArgb, 0.9 * fadeAlpha);
 
     ctx.fillStyle = `rgba(2, 6, 15, ${(0.66 * fadeAlpha).toFixed(3)})`;
     ctx.beginPath();

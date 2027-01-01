@@ -9,6 +9,7 @@ export interface SubtitleQueueOverlayProps {
   queuedCount: number;
   activeKey: number;
   onDismiss: () => void;
+  compact?: boolean;
 }
 
 export const SubtitleQueueOverlay: React.FC<SubtitleQueueOverlayProps> = ({
@@ -17,8 +18,32 @@ export const SubtitleQueueOverlay: React.FC<SubtitleQueueOverlayProps> = ({
   queuedCount,
   activeKey,
   onDismiss,
+  compact = false,
 }) => {
   if (!item) return null;
+
+  if (compact) {
+    return (
+      <div className="pointer-events-auto mx-auto mt-0.5 max-w-[min(86vw,34rem)] px-1">
+        <button
+          type="button"
+          onClick={onDismiss}
+          className={`relative flex w-full cursor-pointer items-center gap-2 overflow-hidden rounded-xl border bg-[#060E1B]/86 px-3 py-1 pr-7 text-left backdrop-blur-sm transition-all duration-250 ${
+            visible ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'
+          }`}
+          style={{ borderColor: `${item.accent}AA` }}
+        >
+          <span
+            className="truncate font-body text-xs font-bold text-[#F4F8FF] sm:text-sm"
+            style={{ color: item.body ? '#F4F8FF' : item.accent }}
+          >
+            {item.body || item.title}
+          </span>
+          <X className="absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#CBE8FF]" />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="pointer-events-auto mx-auto mt-1.5 max-w-[min(96vw,58rem)] px-1.5">

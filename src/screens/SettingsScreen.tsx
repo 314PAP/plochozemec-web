@@ -14,9 +14,10 @@ import {
   PrivacyPolicyDialog,
   RetroArcadeBackdrop,
 } from '../components/ArcadeUiComponents';
+import { UiThemeSelector } from '../components/UiThemeSelector';
 import { strings } from '../i18n/locale';
 import { getReadingSpeedLabel, READING_SPEED_OPTIONS } from '../game/engine/subtitleTiming';
-import { GameProgressSave, ReadingSpeed } from '../types/game';
+import { GameplayMessagesMode, GameProgressSave, ReadingSpeed, UiThemeId } from '../types/game';
 import { KeyboardHintBadge, useScreenKeyboard } from './useScreenKeyboard';
 
 export interface SettingsScreenProps {
@@ -29,6 +30,8 @@ export interface SettingsScreenProps {
   onUpdateHaptics: (enabled: boolean) => void;
   onUpdateLanguage: (code: 'cs' | 'en') => void;
   onUpdateReadingSpeed: (speed: ReadingSpeed) => void;
+  onUpdateGameplayMessagesMode: (mode: GameplayMessagesMode) => void;
+  onUpdateUiTheme: (theme: UiThemeId) => void;
   onExportJson: () => string;
   onResetProgress: () => void;
   onSwitchProfile: () => void;
@@ -45,6 +48,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onUpdateHaptics,
   onUpdateLanguage,
   onUpdateReadingSpeed,
+  onUpdateGameplayMessagesMode,
+  onUpdateUiTheme,
   onExportJson,
   onResetProgress,
   onSwitchProfile,
@@ -91,30 +96,18 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <div className="safe-area-shell flex h-full w-full flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#35547A] bg-[#0D1B2A]/92 px-3.5 py-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3 py-1.5 font-body font-bold text-[#D8ECFF] hover:border-[#00E5FF]"
-              style={{ fontSize: 'clamp(0.84rem, 1.4vw, 1rem)' }}
-            >
+            <button type="button" onClick={onBack} className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3 py-1.5 font-body font-bold text-[#D8ECFF] hover:border-[#00E5FF]" style={{ fontSize: 'clamp(0.84rem, 1.4vw, 1rem)' }}>
               <ArrowLeft className="h-4 w-4" />
               {s.navBack}
             </button>
-            <h1
-              className="font-arcade text-[#5CEEFF]"
-              style={{ fontSize: 'clamp(1rem, 2.3vw, 1.38rem)' }}
-            >
-              {s.settingsTitle}
-            </h1>
+            <h1 className="font-arcade text-[#5CEEFF]" style={{ fontSize: 'clamp(1rem, 2.3vw, 1.38rem)' }}>{s.settingsTitle}</h1>
           </div>
-          <div className="flex items-center gap-2">
-            <KeyboardHintBadge className="hidden lg:inline-flex" />
-            <PipapDevBadge />
-          </div>
+          <div className="flex items-center gap-2"><KeyboardHintBadge className="hidden lg:inline-flex" /><PipapDevBadge /></div>
         </div>
 
         <div className="flex-1 overflow-y-auto pr-1">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <UiThemeSelector value={save.uiTheme ?? 'classic'} isEnglish={isEnglish} onChange={onUpdateUiTheme} />
             {/* Player profile */}
             <div className="rounded-2xl border-2 border-[#35547A] bg-[#0D1B2A]/92 p-4">
               <h2
@@ -205,6 +198,38 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                           style={{ fontSize: 'clamp(0.82rem, 1.35vw, 0.96rem)' }}
                         >
                           {getReadingSpeedLabel(opt, isEnglish)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-3 border-t border-[#2B4466] pt-3">
+                  <div className="font-body font-bold text-[#5CEEFF]" style={{ fontSize: 'clamp(0.88rem, 1.45vw, 1.04rem)' }}>
+                    {isEnglish ? 'In-game messages' : 'Hlášky ve hře'}
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        { id: 'off', cz: 'Vypnuto', en: 'Off' },
+                        { id: 'minimal', cz: 'Malé', en: 'Minimal' },
+                        { id: 'menu', cz: 'V menu', en: 'In menu' },
+                      ] as const
+                    ).map((opt) => {
+                      const active = (save.gameplayMessagesMode ?? 'menu') === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => onUpdateGameplayMessagesMode(opt.id)}
+                          className={`btn-press cursor-pointer rounded-xl border-2 py-1.5 font-body font-bold ${
+                            active
+                              ? 'border-[#00E5FF] bg-[#00E5FF]/22 text-[#7CEEFF]'
+                              : 'border-[#35547A] bg-[#16263A] text-[#D8ECFF]'
+                          }`}
+                          style={{ fontSize: 'clamp(0.82rem, 1.35vw, 0.96rem)' }}
+                        >
+                          {isEnglish ? opt.en : opt.cz}
                         </button>
                       );
                     })}

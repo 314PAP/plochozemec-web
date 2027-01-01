@@ -7,7 +7,8 @@ import {
   strings,
 } from '../i18n/locale';
 import { GameSnapshot } from '../types/game';
-import { ArcadeStarsRow } from './ArcadeUiComponents';
+import { ArcadeStarsRow, DailyFactTickerCard } from './ArcadeUiComponents';
+import { RunInboxItem, RunInboxList } from './RunInboxPanel';
 import { VictoryConfettiOverlay } from './VictoryConfettiOverlay';
 
 export interface PauseModalProps {
@@ -15,6 +16,7 @@ export interface PauseModalProps {
   sfxVolume: number;
   musicEnabled: boolean;
   sfxEnabled: boolean;
+  runInbox: RunInboxItem[];
   onChangeVolumes: (musicVol: number, sfxVol: number) => void;
   onToggleAudioEnabled: (musicEnabled: boolean, sfxEnabled: boolean) => void;
   onResume: () => void;
@@ -27,6 +29,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   sfxVolume,
   musicEnabled,
   sfxEnabled,
+  runInbox,
   onChangeVolumes,
   onToggleAudioEnabled,
   onResume,
@@ -38,7 +41,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#060B13]/80 p-3 backdrop-blur-md">
-      <div className="glass-panel screen-enter w-full max-w-md rounded-3xl border-2 border-[#00E5FF] p-5 text-center shadow-[0_0_32px_rgba(0,229,255,0.28)]">
+      <div className="glass-panel screen-enter max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-3xl border-2 border-[#00E5FF] p-5 text-center shadow-[0_0_32px_rgba(0,229,255,0.28)]">
         <h2
           className="font-arcade text-[#5CEEFF]"
           style={{ fontSize: 'clamp(1.1rem, 2.8vw, 1.45rem)' }}
@@ -126,6 +129,10 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             {GameLocale.tr('Mezerník / Esc = pokračovat', 'Space / Esc = resume')}
           </p>
         </div>
+        <RunInboxList items={runInbox} maxItems={3} />
+        <div className="mt-3">
+          <DailyFactTickerCard isEnglish={GameLocale.isEnglish} />
+        </div>
       </div>
     </div>
   );
@@ -135,6 +142,7 @@ export interface GameEndModalProps {
   snapshot: GameSnapshot;
   victoryQuote: string;
   nextLevelId: string | null;
+  runInbox: RunInboxItem[];
   bossRushCompleted: boolean;
   bossRushTotalTimeMs: number;
   bossRushTotalScore: number;
@@ -150,6 +158,7 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
   snapshot,
   victoryQuote,
   nextLevelId,
+  runInbox,
   bossRushCompleted,
   bossRushTotalTimeMs,
   bossRushTotalScore,
@@ -187,7 +196,7 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#060B13]/82 p-3 backdrop-blur-md">
       {isWin && <VictoryConfettiOverlay />}
       <div
-        className="glass-panel screen-enter relative z-30 w-full max-w-lg rounded-3xl border-2 p-5 text-center shadow-2xl"
+        className="glass-panel screen-enter relative z-30 max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-3xl border-2 p-5 text-center shadow-2xl"
         style={{ borderColor: accent }}
       >
         <div className="flex flex-wrap items-center justify-center gap-2">
@@ -330,6 +339,10 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
         <p className="mt-2.5 hidden font-body text-xs font-semibold text-[#CBE8FF] md:block">
           {GameLocale.tr('Mezerník / Enter = pokračovat · Esc = mapa', 'Space / Enter = continue · Esc = map')}
         </p>
+        <RunInboxList items={runInbox} maxItems={4} />
+        <div className="mt-3">
+          <DailyFactTickerCard isEnglish={GameLocale.isEnglish} />
+        </div>
       </div>
     </div>
   );

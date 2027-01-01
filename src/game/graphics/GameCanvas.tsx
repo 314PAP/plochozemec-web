@@ -4,6 +4,7 @@ import {
   CollectibleKind,
   DominikSkin,
   EnemyKind,
+  GameplayMessagesMode,
   GameSnapshot,
   isEnemyBoss,
   ParticleShape,
@@ -35,12 +36,14 @@ import { drawFloatingBubbles, drawGravityShockFlatEarthOverlay, drawOffscreenObj
 export interface GameCanvasProps {
   snapshot: GameSnapshot;
   selectedSkin?: DominikSkin;
+  messagesMode?: GameplayMessagesMode;
   onViewportLogicalWidth?: (logicalWidth: number) => void;
 }
 
 export const GameCanvas: React.FC<GameCanvasProps> = ({
   snapshot,
   selectedSkin = DominikSkin.CLASSIC,
+  messagesMode = 'menu',
   onViewportLogicalWidth,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -114,7 +117,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     );
     drawProjectiles(ctx, logicalW, snapshot, camX, scale);
     drawParticles(ctx, snapshot, camX, scale);
-    drawFloatingBubbles(ctx, logicalW, snapshot, camX, scale);
+    drawFloatingBubbles(ctx, logicalW, snapshot, camX, scale, messagesMode);
     ctx.restore();
 
     drawOffscreenObjectiveIndicators(ctx, logicalW, logicalH, snapshot, camX, scale, verticalOffsetPx);
@@ -127,7 +130,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       const intensity = Math.min(1, shockAbility.remainingSeconds / 1.5);
       drawGravityShockFlatEarthOverlay(ctx, logicalW, logicalH, snapshot.elapsedSeconds, intensity);
     }
-  }, [snapshot, selectedSkin]);
+  }, [snapshot, selectedSkin, messagesMode]);
 
   const shockAbility = snapshot.activeAbilities.find(
     (a) => a.type === SpecialAbilityType.GRAVITY_SHOCK

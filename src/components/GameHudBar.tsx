@@ -7,13 +7,17 @@ import {
   GameLocale,
   strings,
 } from '../i18n/locale';
-import { GameSnapshot } from '../types/game';
+import { GameplayMessagesMode, GameSnapshot } from '../types/game';
 import type { SubtitleQueueItem } from '../screens/useSubtitleQueue';
+import { BossWarningPill, CornerIconBadge, CornerUnlockIcon } from './RunInboxPanel';
 import { SubtitleQueueOverlay } from './SubtitleQueueOverlay';
 
 export interface GameHudBarProps {
   snapshot: GameSnapshot;
   muted: boolean;
+  messagesMode: GameplayMessagesMode;
+  cornerBadge: CornerIconBadge | null;
+  bossWarningText: string | null;
   onToggleMute: () => void;
   onTogglePause: () => void;
   subtitleItem: SubtitleQueueItem | null;
@@ -26,6 +30,9 @@ export interface GameHudBarProps {
 export const GameHudBar: React.FC<GameHudBarProps> = ({
   snapshot,
   muted,
+  messagesMode,
+  cornerBadge,
+  bossWarningText,
   onToggleMute,
   onTogglePause,
   subtitleItem,
@@ -242,14 +249,29 @@ export const GameHudBar: React.FC<GameHudBarProps> = ({
         </div>
       )}
 
-      {/* FIFO readable subtitle queue with smooth fade & tap-to-dismiss */}
-      <SubtitleQueueOverlay
-        item={subtitleItem}
-        visible={subtitleVisible}
-        queuedCount={subtitleQueuedCount}
-        activeKey={subtitleActiveKey}
-        onDismiss={onDismissSubtitle}
+      {/* Essential brief boss warning pill */}
+      <BossWarningPill
+        visible={Boolean(bossWarningText) || snapshot.scoreBossWarningActive}
+        text={
+          bossWarningText ??
+          GameLocale.tr('POZOR: BOSS ARÉNA!', 'WARNING: BOSS ARENA!')
+        }
       />
+
+      {/* Minimal strip only when player chooses 'Malé' mode; hidden in 'menu' / 'off' */}
+      {messagesMode === 'minimal' && (
+        <SubtitleQueueOverlay
+          compact
+          item={subtitleItem}
+          visible={subtitleVisible}
+          queuedCount={subtitleQueuedCount}
+          activeKey={subtitleActiveKey}
+          onDismiss={onDismissSubtitle}
+        />
+      )}
+
+      {/* Subtle corner icon badge for unlocked achievements/skins (details in Pause/End/Menu) */}
+      <CornerUnlockIcon badge={messagesMode === 'off' ? null : cornerBadge} />
     </div>
   );
 };
