@@ -1,0 +1,131 @@
+/* Theme-aware translucent gameplay HUD & touch controls (immune to opaque panel overrides) */
+:root {
+  --hud-base: #0b1726;
+  --hud-border: #35547a;
+  --hud-accent: #00e5ff;
+  --hud-gold: #ffd600;
+  --hud-green: #39e75f;
+  --hud-red: #ff3d57;
+  --hud-fg: #f4f8ff;
+}
+html[data-ui-theme]:not([data-ui-theme="classic"]) {
+  --hud-base: var(--ui-panel, #2b2d31);
+  --hud-border: var(--ui-border, #43464e);
+  --hud-accent: var(--ui-accent, #5865f2);
+  --hud-gold: var(--ui-gold, #fee75c);
+  --hud-green: var(--ui-green, #57f287);
+  --hud-red: var(--ui-red, #ed4245);
+  --hud-fg: var(--ui-text, #f2f3f5);
+}
+.hud-pill {
+  background-color: color-mix(in srgb, var(--hud-base) 56%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hud-border) 62%, transparent);
+  color: var(--hud-fg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.hud-pill-gold {
+  background-color: color-mix(in srgb, var(--hud-base) 56%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hud-gold) 58%, transparent);
+  color: var(--hud-gold);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.hud-pill-accent {
+  background-color: color-mix(in srgb, var(--hud-base) 58%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hud-accent) 62%, transparent);
+  color: var(--hud-fg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.hud-pill-green {
+  background-color: color-mix(in srgb, var(--hud-green) 22%, var(--hud-base) 52%);
+  border: 1px solid color-mix(in srgb, var(--hud-green) 68%, transparent);
+  color: var(--hud-green);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.hud-pill-boss {
+  background-color: color-mix(in srgb, var(--hud-red) 18%, var(--hud-base) 58%);
+  border: 1px solid color-mix(in srgb, var(--hud-red) 72%, transparent);
+  color: var(--hud-fg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.hud-icon-btn {
+  position: relative;
+  background-color: color-mix(in srgb, var(--hud-base) 56%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hud-border) 68%, transparent);
+  color: var(--hud-fg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.hud-icon-btn::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+}
+.hud-icon-btn:hover,
+.hud-icon-btn:active {
+  background-color: color-mix(in srgb, var(--hud-accent) 32%, var(--hud-base) 58%);
+  border-color: var(--hud-accent);
+}
+.touch-pad-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(52px, min(14.5vh, 14.5vw), 60px);
+  height: clamp(52px, min(14.5vh, 14.5vw), 60px);
+  border-radius: 9999px;
+  border: 1.5px solid color-mix(in srgb, var(--hud-accent) 52%, transparent);
+  background-color: color-mix(in srgb, var(--hud-base) 28%, transparent);
+  color: color-mix(in srgb, var(--hud-fg) 88%, transparent);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 65ms ease, background-color 65ms ease, border-color 65ms ease;
+}
+.touch-pad-btn::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+}
+.touch-pad-btn[data-active="true"] {
+  transform: scale(0.92);
+  background-color: color-mix(in srgb, var(--hud-accent) 58%, transparent);
+  border-color: color-mix(in srgb, var(--hud-fg) 88%, transparent);
+  color: #ffffff;
+}
+.touch-pad-slap {
+  border-color: color-mix(in srgb, var(--hud-red) 58%, transparent);
+  background-color: color-mix(in srgb, var(--hud-red) 16%, var(--hud-base) 22%);
+  color: color-mix(in srgb, var(--hud-gold) 92%, transparent);
+}
+.touch-pad-slap[data-active="true"] {
+  background-color: color-mix(in srgb, var(--hud-red) 62%, transparent);
+  border-color: var(--hud-gold);
+  color: #ffffff;
+}
+.touch-pad-jump {
+  border-color: color-mix(in srgb, var(--hud-green) 58%, transparent);
+  background-color: color-mix(in srgb, var(--hud-green) 16%, var(--hud-base) 22%);
+  color: color-mix(in srgb, var(--hud-green) 92%, transparent);
+}
+.touch-pad-jump[data-active="true"] {
+  background-color: color-mix(in srgb, var(--hud-green) 60%, transparent);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+html[data-ui-theme="light"] .hud-pill,
+html[data-ui-theme="light"] .hud-pill-gold,
+html[data-ui-theme="light"] .hud-pill-accent,
+html[data-ui-theme="light"] .hud-icon-btn {
+  background-color: color-mix(in srgb, var(--hud-base) 70%, transparent);
+}
+html[data-ui-theme="light"] .touch-pad-btn {
+  background-color: color-mix(in srgb, var(--hud-base) 34%, transparent);
+  color: var(--hud-fg);
+}

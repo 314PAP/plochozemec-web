@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUp, ChevronLeft, ChevronRight, Hand } from 'lucide-react';
 import { strings } from '../i18n/locale';
 
 export interface TouchGamepadOverlayProps {
@@ -83,103 +83,72 @@ export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
 
   const handleSlapUp = () => setSlapActive(false);
 
-  const btnBase =
-    'flex items-center justify-center rounded-2xl border-2 font-body font-extrabold select-none touch-none transition-transform duration-75 backdrop-blur-sm shadow-lg';
-
   return (
     <div
       className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between"
       style={{
-        paddingLeft: 'max(0.6rem, env(safe-area-inset-left))',
-        paddingRight: 'max(0.6rem, env(safe-area-inset-right))',
-        paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
+        paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
+        paddingRight: 'max(0.5rem, env(safe-area-inset-right))',
+        paddingBottom: 'max(0.45rem, env(safe-area-inset-bottom))',
       }}
     >
-      {/* Left/Right D-pad — compact thumb targets that fit both 412px portrait and 360px landscape */}
-      <div className="pointer-events-auto flex items-center gap-[clamp(0.45rem,1.4vw,0.9rem)]">
+      {/* Left/Right compact translucent corner circles (52-60px visual, larger invisible hit area) */}
+      <div className="pointer-events-auto flex items-center gap-2.5">
         <button
           type="button"
+          data-active={leftActive}
           onPointerDown={handleLeftDown}
           onPointerUp={handleLeftUp}
           onPointerCancel={handleLeftUp}
           aria-label="Left"
-          className={`${btnBase} ${
-            leftActive
-              ? 'scale-95 border-[#00E5FF] bg-[#00E5FF]/40 text-white shadow-[0_0_22px_rgba(0,229,255,0.5)]'
-              : 'border-[#00E5FF]/65 bg-[#0B1726]/72 text-[#5CEEFF]'
-          }`}
-          style={{
-            width: 'clamp(3.15rem, 13vmin, 4.6rem)',
-            height: 'clamp(3.15rem, 13vmin, 4.6rem)',
-          }}
+          className="touch-pad-btn"
         >
-          <ChevronLeft className="h-[clamp(1.65rem,6vmin,2.4rem)] w-[clamp(1.65rem,6vmin,2.4rem)]" />
+          <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
         </button>
         <button
           type="button"
+          data-active={rightActive}
           onPointerDown={handleRightDown}
           onPointerUp={handleRightUp}
           onPointerCancel={handleRightUp}
           aria-label="Right"
-          className={`${btnBase} ${
-            rightActive
-              ? 'scale-95 border-[#00E5FF] bg-[#00E5FF]/40 text-white shadow-[0_0_22px_rgba(0,229,255,0.5)]'
-              : 'border-[#00E5FF]/65 bg-[#0B1726]/72 text-[#5CEEFF]'
-          }`}
-          style={{
-            width: 'clamp(3.15rem, 13vmin, 4.6rem)',
-            height: 'clamp(3.15rem, 13vmin, 4.6rem)',
-          }}
+          className="touch-pad-btn"
         >
-          <ChevronRight className="h-[clamp(1.65rem,6vmin,2.4rem)] w-[clamp(1.65rem,6vmin,2.4rem)]" />
+          <ChevronRight className="h-6 w-6" strokeWidth={2.4} />
         </button>
       </div>
 
-      {/* Action buttons: Slap + Jump */}
-      <div className="pointer-events-auto flex items-center gap-[clamp(0.45rem,1.4vw,0.9rem)]">
+      {/* Action buttons: Slap + Jump (icon only, translucent, snug right corner) */}
+      <div className="pointer-events-auto flex items-center gap-2.5">
         <button
           type="button"
+          data-active={slapActive}
           onPointerDown={handleSlapDown}
           onPointerUp={handleSlapUp}
           onPointerCancel={handleSlapUp}
           onPointerLeave={handleSlapUp}
-          className={`${btnBase} relative overflow-hidden ${
-            slapActive
-              ? 'scale-95 border-[#FFD600] bg-[#FF3D57]/65 text-white shadow-[0_0_24px_rgba(255,61,87,0.55)]'
-              : 'border-[#FF4D6A]/85 bg-[#3B0F1D]/78 text-[#FFE875]'
-          }`}
-          style={{
-            width: 'clamp(3.55rem, 14.5vmin, 5rem)',
-            height: 'clamp(3.15rem, 13vmin, 4.6rem)',
-            fontSize: 'clamp(0.76rem, 2vmin, 0.98rem)',
-          }}
+          aria-label={s.ctrlSlap}
+          className="touch-pad-btn touch-pad-slap overflow-hidden"
         >
           {slapCooldownFraction > 0.02 && (
             <span
-              className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#080E17]/65"
+              className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/45"
               style={{ height: `${Math.round(slapCooldownFraction * 100)}%` }}
             />
           )}
-          <span className="relative z-10">{s.ctrlSlap}</span>
+          <Hand className="relative z-10 h-5 w-5" strokeWidth={2.2} />
         </button>
 
         <button
           type="button"
+          data-active={jumpActive}
           onPointerDown={handleJumpDown}
           onPointerUp={handleJumpUp}
           onPointerCancel={handleJumpUp}
-          className={`${btnBase} ${
-            jumpActive
-              ? 'scale-95 border-[#39E75F] bg-[#39E75F]/45 text-white shadow-[0_0_22px_rgba(57,231,95,0.5)]'
-              : 'border-[#39E75F]/80 bg-[#0C2A1A]/76 text-[#7DFF9C]'
-          }`}
-          style={{
-            width: 'clamp(3.55rem, 14.5vmin, 5rem)',
-            height: 'clamp(3.15rem, 13vmin, 4.6rem)',
-            fontSize: 'clamp(0.76rem, 2vmin, 0.98rem)',
-          }}
+          aria-label={s.ctrlJump}
+          className="touch-pad-btn touch-pad-jump"
         >
-          {s.ctrlJump}
+          <ArrowUp className="h-6 w-6" strokeWidth={2.5} />
         </button>
       </div>
     </div>

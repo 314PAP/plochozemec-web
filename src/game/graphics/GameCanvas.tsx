@@ -40,6 +40,16 @@ export interface GameCanvasProps {
   onViewportLogicalWidth?: (logicalWidth: number) => void;
 }
 
+function computeViewportTransform(w: number, h: number, worldHeight: number) {
+  const baseScale = Math.max(0.35, Math.min(h / worldHeight, w / 620));
+  const isShortLandscape = w > h && h <= 460;
+  // Slight zoom-out on short phone landscape gives wider sightlines + headroom above ground for thin HUD
+  const scale = isShortLandscape ? baseScale * 0.94 : baseScale;
+  const unusedPx = Math.max(0, h - worldHeight * scale);
+  const verticalOffsetPx = isShortLandscape ? unusedPx : unusedPx * 0.5;
+  return { scale, verticalOffsetPx };
+}
+
 export const GameCanvas: React.FC<GameCanvasProps> = ({
   snapshot,
   selectedSkin = DominikSkin.CLASSIC,
@@ -65,7 +75,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
       }
-      const scale = Math.max(0.35, Math.min(h / snapshot.worldHeight, w / 620));
+      const { scale } = computeViewportTransform(w, h, snapshot.worldHeight);
       onViewportLogicalWidth?.(Math.max(620, w / scale));
     };
 
@@ -86,8 +96,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, logicalW, logicalH);
 
-    const scale = Math.max(0.35, Math.min(logicalH / snapshot.worldHeight, logicalW / 620));
-    const verticalOffsetPx = Math.max(0, (logicalH - snapshot.worldHeight * scale) * 0.5);
+    const { scale, verticalOffsetPx } = computeViewportTransform(logicalW, logicalH, snapshot.worldHeight);
     const camX = snapshot.cameraX + snapshot.shakeOffsetX;
     const shakeY = snapshot.shakeOffsetY * scale;
 

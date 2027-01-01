@@ -332,7 +332,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const selectedSkin = (save.selectedSkinId as DominikSkin) || DominikSkin.CLASSIC;
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#080E17]">
+    <div className="relative h-[100dvh] w-[100dvw] overflow-hidden bg-[#080E17]">
       <GameCanvas snapshot={snapshot} selectedSkin={selectedSkin} messagesMode={messagesMode} onViewportLogicalWidth={(w) => { viewportWidthRef.current = w; }} />
       <GameHudBar
         snapshot={snapshot}

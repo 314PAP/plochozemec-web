@@ -46,8 +46,9 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 
 ## `src/components/` a `src/screens/`
 - `ArcadeUiComponents.tsx` — `PipapDevBadge`, `RotatePhoneOverlay`, `RetroArcadeBackdrop`, `DailyFactTickerCard`, `ArcadeStarsRow`, `PrivacyPolicyDialog`, `PixelSpritePreview`, `ErrorBoundary`
-- `TouchGamepadOverlay.tsx` — vícedotykové landscape ovládání se safe-area
-- `GameHudBar.tsx` — kompaktní responzivní HUD
+- `TouchGamepadOverlay.tsx` — kompaktní průhledná rohová dotyková tlačítka (52–60 px, ~28 % opacity, rozšířený hit area, ikony, safe-area)
+- `GameHudBar.tsx` — jeden tenký průhledný HUD proužek (36 px na mobilu, 40 px na desktopu, ikony + čísla, tenký boss bar)
+- `src/hudTheme.css` — sdílené průhledné styly HUD a dotykového ovládání odvozené z Discord/classic témat
 - `GameEndModal.tsx` — pauza a výsledkový modal (včetně Boss Rush)
 - `AuthScreen.tsx`, `TitleScreen.tsx`, `WorldMapScreen.tsx`, `LeaderboardScreen.tsx`, `AchievementsScreen.tsx`, `SkinsScreen.tsx`, `BossRushScreen.tsx`, `SettingsScreen.tsx`, `GameScreen.tsx`, `gameObserverTypes.ts`
 - `src/App.tsx`, `src/main.tsx` — kořen aplikace

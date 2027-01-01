@@ -24,22 +24,22 @@ export const SubtitleQueueOverlay: React.FC<SubtitleQueueOverlayProps> = ({
 
   if (compact) {
     return (
-      <div className="pointer-events-auto mx-auto mt-0.5 max-w-[min(86vw,34rem)] px-1">
+      <div className="pointer-events-auto mx-auto mt-0.5 max-w-[min(78vw,28rem)] px-1">
         <button
           type="button"
           onClick={onDismiss}
-          className={`relative flex w-full cursor-pointer items-center gap-2 overflow-hidden rounded-xl border bg-[#060E1B]/86 px-3 py-1 pr-7 text-left backdrop-blur-sm transition-all duration-250 ${
+          className={`hud-pill relative flex w-full cursor-pointer items-center gap-1.5 overflow-hidden rounded-full px-2.5 py-0.5 pr-6 text-left transition-all duration-200 ${
             visible ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'
           }`}
-          style={{ borderColor: `${item.accent}AA` }}
+          style={{ borderColor: `${item.accent}99` }}
         >
           <span
-            className="truncate font-body text-xs font-bold text-[#F4F8FF] sm:text-sm"
-            style={{ color: item.body ? '#F4F8FF' : item.accent }}
+            className="truncate font-body text-[11px] font-bold sm:text-xs"
+            style={{ color: item.body ? undefined : item.accent }}
           >
             {item.body || item.title}
           </span>
-          <X className="absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#CBE8FF]" />
+          <X className="absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 opacity-80" />
         </button>
       </div>
     );

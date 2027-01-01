@@ -25,10 +25,10 @@ export const CornerUnlockIcon: React.FC<{ badge: CornerIconBadge | null }> = ({ 
           ? GameLocale.tr('Nový skin odemčen (detail v menu)', 'New skin unlocked (details in menu)')
           : GameLocale.tr('Úspěch odemčen (detail v menu)', 'Achievement unlocked (details in menu)')
       }
-      className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-20 flex h-11 w-11 items-center justify-center rounded-full border-2 bg-[#07111F]/92 shadow-[0_6px_22px_rgba(0,0,0,0.55)] screen-enter"
+      className="hud-pill pointer-events-none fixed right-[max(0.45rem,env(safe-area-inset-right))] top-[calc(max(0.25rem,env(safe-area-inset-top))+2.5rem)] z-20 flex h-8 w-8 items-center justify-center rounded-full shadow-md screen-enter"
       style={{ borderColor: badge.accent, color: badge.accent }}
     >
-      <Icon className="h-5 w-5" />
+      <Icon className="h-4 w-4" />
     </div>
   );
 };
@@ -36,8 +36,9 @@ export const CornerUnlockIcon: React.FC<{ badge: CornerIconBadge | null }> = ({ 
 export const BossWarningPill: React.FC<{ visible: boolean; text: string }> = ({ visible, text }) => {
   if (!visible) return null;
   return (
-    <div className="pointer-events-none mx-auto mt-1 inline-flex items-center gap-2 rounded-xl border-2 border-[#FF9F1C] bg-[#241006]/92 px-3.5 py-1 font-arcade text-[#FFE875] shadow-[0_8px_24px_rgba(0,0,0,0.55)]"
-      style={{ fontSize: 'clamp(0.78rem, 1.5vw, 1.02rem)' }}
+    <div
+      className="hud-pill-boss pointer-events-none mx-auto mt-0.5 inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 font-arcade tracking-wide shadow-md whitespace-nowrap"
+      style={{ fontSize: 'clamp(0.68rem, 1.3vw, 0.86rem)' }}
     >
       {text}
     </div>

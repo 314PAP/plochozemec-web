@@ -196,39 +196,34 @@ export function drawOffscreenObjectiveIndicators(
   verticalOffsetPx: number
 ): void {
   const pulse = Math.sin(snapshot.elapsedSeconds * 5.2) * 0.5 + 0.5;
-  const minY = Math.max(64, height * 0.22);
-  const maxY = Math.max(minY + 20, height * 0.72);
+  const minY = Math.max(46, height * 0.14);
+  const maxY = Math.max(minY + 18, Math.min(height - 76, height * 0.72));
 
   const drawPill = (label: string, pointsRight: boolean, centerY: number, accentRgb: string) => {
     ctx.save();
-    ctx.font = '800 15px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.font = '800 12px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     const textW = ctx.measureText(label).width;
-    const padH = 14;
-    const padV = 8;
+    const padH = 10;
+    const padV = 5;
     const pillW = textW + padH * 2;
-    const pillH = 16 + padV * 2;
-    const margin = 10 + pulse * 4;
+    const pillH = 13 + padV * 2;
+    const margin = 8 + pulse * 3;
     const left = pointsRight
       ? Math.max(8, width - pillW - margin)
       : Math.min(Math.max(8, width - pillW - 8), margin);
     const top = Math.max(8, Math.min(Math.max(8, height - pillH - 8), centerY - pillH * 0.5));
 
-    ctx.fillStyle = 'rgba(7, 16, 34, 0.88)';
+    ctx.fillStyle = 'rgba(7, 16, 34, 0.68)';
     ctx.beginPath();
-    ctx.roundRect(left, top, pillW, pillH, 10);
+    ctx.roundRect(left, top, pillW, pillH, 999);
     ctx.fill();
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.strokeStyle = `rgba(${accentRgb}, ${(0.58 + pulse * 0.36).toFixed(3)})`;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(left + 3, top + 1.5, Math.max(4, pillW - 6), 2, 2);
-    ctx.fill();
-
-    ctx.strokeStyle = `rgba(${accentRgb}, ${(0.58 + pulse * 0.42).toFixed(3)})`;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.roundRect(left, top, pillW, pillH, 10);
+    ctx.roundRect(left, top, pillW, pillH, 999);
     ctx.stroke();
 
     ctx.fillStyle = `rgb(${accentRgb})`;

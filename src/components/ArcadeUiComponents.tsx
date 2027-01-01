@@ -64,10 +64,10 @@ export const RotatePhoneOverlay: React.FC<{ isEnglish: boolean; active?: boolean
   if (!active) return null;
   return (
     <div
-      className="landscape-hint-pill pointer-events-none fixed left-1/2 top-[max(3.6rem,env(safe-area-inset-top))] z-30 -translate-x-1/2 items-center gap-1.5 rounded-full border border-[#00E5FF]/55 bg-[#0B1726]/86 px-3 py-1 font-body text-xs font-semibold text-[#D8ECFF] shadow-md backdrop-blur-sm whitespace-nowrap"
+      className="landscape-hint-pill hud-pill pointer-events-none fixed left-1/2 top-[calc(max(0.25rem,env(safe-area-inset-top))+2.4rem)] z-30 -translate-x-1/2 items-center gap-1.5 rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold shadow-sm whitespace-nowrap"
       aria-live="polite"
     >
-      <RotateCw className="h-3.5 w-3.5 shrink-0 text-[#5CEEFF]" />
+      <RotateCw className="h-3 w-3 shrink-0 text-[var(--hud-accent)]" />
       <span>{isEnglish ? 'Best in landscape' : 'Lépe na šířku'}</span>
     </div>
   );
