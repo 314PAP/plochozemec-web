@@ -40,8 +40,9 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   const isMuted = !musicEnabled && !sfxEnabled;
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#060B13]/80 p-3 backdrop-blur-md">
-      <div className="glass-panel screen-enter max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-3xl border-2 border-[#00E5FF] p-5 text-center shadow-[0_0_32px_rgba(0,229,255,0.28)]">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#060B13]/80 p-2.5 backdrop-blur-sm">
+      <div className="glass-panel ui-modal-card screen-enter rounded-2xl border-2 border-[#00E5FF] p-3.5 text-center shadow-xl sm:p-5">
+        <div className="ui-scroll pr-0.5">
         <h2
           className="font-arcade text-[#5CEEFF]"
           style={{ fontSize: 'clamp(1.1rem, 2.8vw, 1.45rem)' }}
@@ -130,8 +131,9 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           </p>
         </div>
         <RunInboxList items={runInbox} maxItems={3} />
-        <div className="mt-3">
-          <DailyFactTickerCard isEnglish={GameLocale.isEnglish} />
+        <div className="mt-3 hide-short-land">
+          <DailyFactTickerCard isEnglish={GameLocale.isEnglish} className="!px-3.5 !py-2" />
+        </div>
         </div>
       </div>
     </div>
@@ -193,12 +195,13 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
   const fullHpOk = snapshot.player.hp >= 3;
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#060B13]/82 p-3 backdrop-blur-md">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#060B13]/82 p-2.5 backdrop-blur-sm">
       {isWin && <VictoryConfettiOverlay />}
       <div
-        className="glass-panel screen-enter relative z-30 max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-3xl border-2 p-5 text-center shadow-2xl"
+        className="glass-panel ui-modal-card screen-enter relative z-30 rounded-2xl border-2 p-3.5 text-center shadow-2xl sm:p-5"
         style={{ borderColor: accent }}
       >
+        <div className="ui-scroll pr-0.5">
         <div className="flex flex-wrap items-center justify-center gap-2">
           <h2
             className="font-arcade"
@@ -340,8 +343,9 @@ export const GameEndModal: React.FC<GameEndModalProps> = ({
           {GameLocale.tr('Mezerník / Enter = pokračovat · Esc = mapa', 'Space / Enter = continue · Esc = map')}
         </p>
         <RunInboxList items={runInbox} maxItems={4} />
-        <div className="mt-3">
-          <DailyFactTickerCard isEnglish={GameLocale.isEnglish} />
+        <div className="mt-3 hide-short-land">
+          <DailyFactTickerCard isEnglish={GameLocale.isEnglish} className="!px-3.5 !py-2" />
+        </div>
         </div>
       </div>
     </div>

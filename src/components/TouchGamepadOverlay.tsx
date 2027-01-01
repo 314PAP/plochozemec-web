@@ -90,13 +90,13 @@ export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
     <div
       className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between"
       style={{
-        paddingLeft: 'max(0.85rem, env(safe-area-inset-left))',
-        paddingRight: 'max(0.85rem, env(safe-area-inset-right))',
-        paddingBottom: 'max(0.65rem, env(safe-area-inset-bottom))',
+        paddingLeft: 'max(0.6rem, env(safe-area-inset-left))',
+        paddingRight: 'max(0.6rem, env(safe-area-inset-right))',
+        paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
       }}
     >
-      {/* Left/Right D-pad — larger comfortable touch targets */}
-      <div className="pointer-events-auto flex items-center gap-[clamp(0.6rem,1.8vw,1.1rem)]">
+      {/* Left/Right D-pad — compact thumb targets that fit both 412px portrait and 360px landscape */}
+      <div className="pointer-events-auto flex items-center gap-[clamp(0.45rem,1.4vw,0.9rem)]">
         <button
           type="button"
           onPointerDown={handleLeftDown}
@@ -109,11 +109,11 @@ export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
               : 'border-[#00E5FF]/65 bg-[#0B1726]/72 text-[#5CEEFF]'
           }`}
           style={{
-            width: 'clamp(3.6rem, 15vh, 5.2rem)',
-            height: 'clamp(3.6rem, 15vh, 5.2rem)',
+            width: 'clamp(3.15rem, 13vmin, 4.6rem)',
+            height: 'clamp(3.15rem, 13vmin, 4.6rem)',
           }}
         >
-          <ChevronLeft className="h-[clamp(1.9rem,7vh,2.7rem)] w-[clamp(1.9rem,7vh,2.7rem)]" />
+          <ChevronLeft className="h-[clamp(1.65rem,6vmin,2.4rem)] w-[clamp(1.65rem,6vmin,2.4rem)]" />
         </button>
         <button
           type="button"
@@ -127,16 +127,16 @@ export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
               : 'border-[#00E5FF]/65 bg-[#0B1726]/72 text-[#5CEEFF]'
           }`}
           style={{
-            width: 'clamp(3.6rem, 15vh, 5.2rem)',
-            height: 'clamp(3.6rem, 15vh, 5.2rem)',
+            width: 'clamp(3.15rem, 13vmin, 4.6rem)',
+            height: 'clamp(3.15rem, 13vmin, 4.6rem)',
           }}
         >
-          <ChevronRight className="h-[clamp(1.9rem,7vh,2.7rem)] w-[clamp(1.9rem,7vh,2.7rem)]" />
+          <ChevronRight className="h-[clamp(1.65rem,6vmin,2.4rem)] w-[clamp(1.65rem,6vmin,2.4rem)]" />
         </button>
       </div>
 
-      {/* Action buttons: Slap + Jump — larger and crisp labels */}
-      <div className="pointer-events-auto flex items-center gap-[clamp(0.6rem,1.8vw,1.1rem)]">
+      {/* Action buttons: Slap + Jump */}
+      <div className="pointer-events-auto flex items-center gap-[clamp(0.45rem,1.4vw,0.9rem)]">
         <button
           type="button"
           onPointerDown={handleSlapDown}
@@ -149,9 +149,9 @@ export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
               : 'border-[#FF4D6A]/85 bg-[#3B0F1D]/78 text-[#FFE875]'
           }`}
           style={{
-            width: 'clamp(4.1rem, 16.5vh, 5.7rem)',
-            height: 'clamp(3.6rem, 15vh, 5.2rem)',
-            fontSize: 'clamp(0.84rem, 2.3vh, 1.08rem)',
+            width: 'clamp(3.55rem, 14.5vmin, 5rem)',
+            height: 'clamp(3.15rem, 13vmin, 4.6rem)',
+            fontSize: 'clamp(0.76rem, 2vmin, 0.98rem)',
           }}
         >
           {slapCooldownFraction > 0.02 && (
@@ -174,9 +174,9 @@ export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
               : 'border-[#39E75F]/80 bg-[#0C2A1A]/76 text-[#7DFF9C]'
           }`}
           style={{
-            width: 'clamp(4.1rem, 16.5vh, 5.7rem)',
-            height: 'clamp(3.6rem, 15vh, 5.2rem)',
-            fontSize: 'clamp(0.84rem, 2.3vh, 1.08rem)',
+            width: 'clamp(3.55rem, 14.5vmin, 5rem)',
+            height: 'clamp(3.15rem, 13vmin, 4.6rem)',
+            fontSize: 'clamp(0.76rem, 2vmin, 0.98rem)',
           }}
         >
           {s.ctrlJump}

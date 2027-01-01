@@ -57,28 +57,21 @@ export const PipapDevBadge: React.FC<{ className?: string }> = ({ className = ''
   </span>
 );
 
-export const RotatePhoneOverlay: React.FC<{ isEnglish: boolean }> = ({ isEnglish }) => (
-  <div className="landscape-only-warning fixed inset-0 z-50 flex-col items-center justify-center bg-[#080E17]/97 px-6 text-center backdrop-blur-md">
-    <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[#00E5FF] bg-[#0D1B2A] text-[#00E5FF] shadow-[0_0_24px_rgba(0,229,255,0.3)] animate-gentle-pulse">
-      <RotateCw className="h-9 w-9" />
+export const RotatePhoneOverlay: React.FC<{ isEnglish: boolean; active?: boolean }> = ({
+  isEnglish,
+  active = false,
+}) => {
+  if (!active) return null;
+  return (
+    <div
+      className="landscape-hint-pill pointer-events-none fixed left-1/2 top-[max(3.6rem,env(safe-area-inset-top))] z-30 -translate-x-1/2 items-center gap-1.5 rounded-full border border-[#00E5FF]/55 bg-[#0B1726]/86 px-3 py-1 font-body text-xs font-semibold text-[#D8ECFF] shadow-md backdrop-blur-sm whitespace-nowrap"
+      aria-live="polite"
+    >
+      <RotateCw className="h-3.5 w-3.5 shrink-0 text-[#5CEEFF]" />
+      <span>{isEnglish ? 'Best in landscape' : 'Lépe na šířku'}</span>
     </div>
-    <h2
-      className="font-arcade text-[#FFD600] tracking-wider"
-      style={{ fontSize: 'clamp(1.1rem, 4.5vw, 1.55rem)' }}
-    >
-      {isEnglish ? 'ROTATE YOUR PHONE' : 'OTOČ TELEFON NA ŠÍŘKU'}
-    </h2>
-    <p
-      className="mt-3 max-w-sm font-body text-[#E2F1FF] leading-relaxed"
-      style={{ fontSize: 'clamp(0.95rem, 3.4vw, 1.15rem)' }}
-    >
-      {isEnglish
-        ? 'Plochozemec is built for horizontal landscape play (16:9 / Samsung).'
-        : 'Plochozemec je určený pro hraní na šířku (landscape) s dotykovým ovládáním.'}
-    </p>
-    <PipapDevBadge className="mt-5" />
-  </div>
-);
+  );
+};
 
 const DETERMINISTIC_STARS = Array.from({ length: 34 }, (_, i) => ({
   x: (i * 37.3) % 100,
@@ -196,49 +189,33 @@ export const ArcadeStarsRow: React.FC<{
 export const PrivacyPolicyDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const s = strings();
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-xl rounded-2xl border-2 border-[#00E5FF] bg-[#0D1B2A] p-5 shadow-[0_0_32px_rgba(0,229,255,0.28)]">
-        <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#2B4466] pb-3">
-          <h2
-            className="font-arcade text-[#00E5FF]"
-            style={{ fontSize: 'clamp(1rem, 2.4vw, 1.3rem)' }}
-          >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2.5 backdrop-blur-sm">
+      <div className="ui-modal-card rounded-2xl border-2 border-[#00E5FF] bg-[#0D1B2A] p-4 shadow-xl">
+        <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2 border-b border-[#2B4466] pb-2">
+          <h2 className="font-arcade text-[#00E5FF]" style={{ fontSize: 'clamp(0.92rem, 2.2vw, 1.2rem)' }}>
             {s.privacyTitle}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg border border-[#2B4466] p-1.5 text-[#D8ECFF] hover:border-[#00E5FF] hover:text-white"
-            aria-label={s.privacyClose}
-          >
+          <button type="button" onClick={onClose} className="ui-btn-min flex min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-[#2B4466] text-[#D8ECFF] hover:border-[#00E5FF]" aria-label={s.privacyClose}>
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div
-          className="space-y-3 font-body leading-relaxed text-[#E4F2FF]"
-          style={{ fontSize: 'clamp(0.9rem, 1.45vw, 1.06rem)' }}
-        >
+        <div className="ui-scroll space-y-2.5 pr-1 font-body text-sm leading-snug text-[#E4F2FF]">
           <div>
             <h3 className="font-bold text-[#FFD600]">{s.privacySectionAccountTitle}</h3>
-            <p className="mt-1 text-[#C8E4FF]">{s.privacySectionAccountBody}</p>
+            <p className="mt-0.5 text-[#C8E4FF]">{s.privacySectionAccountBody}</p>
           </div>
           <div>
             <h3 className="font-bold text-[#FFD600]">{s.privacySectionCloudTitle}</h3>
-            <p className="mt-1 text-[#C8E4FF]">{s.privacySectionCloudBody}</p>
+            <p className="mt-0.5 text-[#C8E4FF]">{s.privacySectionCloudBody}</p>
           </div>
           <div>
             <h3 className="font-bold text-[#FFD600]">{s.privacySectionControlsTitle}</h3>
-            <p className="mt-1 text-[#C8E4FF]">{s.privacySectionControlsBody}</p>
+            <p className="mt-0.5 text-[#C8E4FF]">{s.privacySectionControlsBody}</p>
           </div>
         </div>
-        <div className="mt-5 flex items-center justify-between">
+        <div className="mt-3 flex shrink-0 items-center justify-between gap-2 pt-2 border-t border-[#2B4466]/60">
           <PipapDevBadge />
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-xl border-2 border-[#00E5FF] bg-[#00E5FF]/20 px-5 py-2 font-body font-bold text-[#00E5FF] hover:bg-[#00E5FF]/30"
-            style={{ fontSize: 'clamp(0.88rem, 1.45vw, 1.02rem)' }}
-          >
+          <button type="button" onClick={onClose} className="ui-btn-min cursor-pointer rounded-xl border-2 border-[#00E5FF] bg-[#00E5FF]/20 px-4 py-1.5 font-body text-sm font-bold text-[#00E5FF] hover:bg-[#00E5FF]/30">
             {s.privacyClose}
           </button>
         </div>

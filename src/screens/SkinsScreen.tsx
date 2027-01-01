@@ -33,38 +33,26 @@ export const SkinsScreen: React.FC<SkinsScreenProps> = ({
 
   return (
     <RetroArcadeBackdrop>
-      <div className="safe-area-shell flex h-full w-full flex-col gap-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#35547A] bg-[#0D1B2A]/92 px-3.5 py-2">
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#16263A] px-3 py-1.5 font-body font-bold text-[#D8ECFF] hover:border-[#00E5FF]"
-              style={{ fontSize: 'clamp(0.84rem, 1.4vw, 1rem)' }}
-            >
+      <div className="safe-area-shell flex flex-col gap-1.5">
+        <div className="ui-header">
+          <div className="flex items-center gap-2 min-w-0">
+            <button type="button" onClick={onBack} className="ui-btn-min flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#35547A] bg-[#16263A] px-2.5 font-body text-[13px] font-bold text-[#D8ECFF] hover:border-[#00E5FF]">
               <ArrowLeft className="h-4 w-4" />
-              {s.navBack}
+              <span className="hide-mobile-port">{s.navBack}</span>
             </button>
-            <h1
-              className="font-arcade text-[#E0BDFF]"
-              style={{ fontSize: 'clamp(1rem, 2.3vw, 1.38rem)' }}
-            >
+            <h1 className="truncate font-arcade text-[#E0BDFF]" style={{ fontSize: 'clamp(0.86rem, 2vw, 1.25rem)' }}>
               {s.skinsTitle}
             </h1>
-            <PipapDevBadge className="hidden sm:inline-flex" />
-            <KeyboardHintBadge className="hidden lg:inline-flex" />
+            <PipapDevBadge className="hidden lg:inline-flex" />
+            <KeyboardHintBadge className="hidden xl:inline-flex" />
           </div>
-          <div
-            className="font-body font-bold text-[#FFE875] tabular-nums"
-            style={{ fontSize: 'clamp(0.84rem, 1.4vw, 1rem)' }}
-          >
-            {s.skinsUnlockedCount}: {unlockedTotal}/{DOMINIK_SKINS.length} · {collectedCount}{' '}
-            {isEnglish ? 'relics' : 'relikvií'}
+          <div className="shrink-0 font-body text-[13px] font-bold text-[#FFE875] tabular-nums">
+            {unlockedTotal}/{DOMINIK_SKINS.length} · {collectedCount}
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto pr-1">
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-5">
+        <div className="ui-scroll pr-0.5">
+          <div className="grid grid-cols-2 gap-2 pb-1 sm:grid-cols-3 lg:grid-cols-5">
             {DOMINIK_SKINS.map((spec) => {
               const unlocked = isSkinUnlocked(spec, collectedCount);
               const active = save.selectedSkinId === spec.id;

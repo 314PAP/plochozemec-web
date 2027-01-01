@@ -55,17 +55,17 @@ export const GameHudBar: React.FC<GameHudBarProps> = ({
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-col gap-1.5"
+      className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-col gap-1"
       style={{
-        paddingTop: 'max(0.45rem, env(safe-area-inset-top))',
-        paddingLeft: 'max(0.75rem, env(safe-area-inset-left))',
-        paddingRight: 'max(0.75rem, env(safe-area-inset-right))',
+        paddingTop: 'max(0.32rem, env(safe-area-inset-top))',
+        paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
+        paddingRight: 'max(0.5rem, env(safe-area-inset-right))',
       }}
     >
-      {/* Top Bar — bold, readable on both Samsung landscape and large PC screens */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Top Bar — compact on S24 Ultra portrait & ~360px landscape, crisp on desktop */}
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
         {/* Left: HP + Coins + Goal / Boss */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#35547A] bg-[#0B1726]/88 px-3 py-1.5 shadow-md backdrop-blur-sm">
             {Array.from({ length: snapshot.player.maxHp }, (_, idx) => (
               <Heart
@@ -202,19 +202,19 @@ export const GameHudBar: React.FC<GameHudBarProps> = ({
           <button
             type="button"
             onClick={onToggleMute}
-            className="flex h-[clamp(2.45rem,6vh,2.9rem)] w-[clamp(2.45rem,6vh,2.9rem)] cursor-pointer items-center justify-center rounded-xl border-2 border-[#35547A] bg-[#0B1726]/90 text-[#D8ECFF] transition hover:border-[#00E5FF] hover:text-white"
+            className="flex h-[clamp(2.25rem,5.5vh,2.75rem)] w-[clamp(2.25rem,5.5vh,2.75rem)] cursor-pointer items-center justify-center rounded-xl border-2 border-[#35547A] bg-[#0B1726]/90 text-[#D8ECFF] transition hover:border-[#00E5FF]"
             aria-label={muted ? 'Unmute' : 'Mute'}
           >
-            {muted ? <VolumeX className="h-5 w-5 text-[#FF3D57]" /> : <Volume2 className="h-5 w-5" />}
+            {muted ? <VolumeX className="h-4 w-4 text-[#FF3D57]" /> : <Volume2 className="h-4 w-4" />}
           </button>
 
           <button
             type="button"
             onClick={onTogglePause}
-            className="flex h-[clamp(2.45rem,6vh,2.9rem)] w-[clamp(2.45rem,6vh,2.9rem)] cursor-pointer items-center justify-center rounded-xl border-2 border-[#00E5FF]/70 bg-[#0B1726]/90 text-[#5CEEFF] transition hover:bg-[#00E5FF]/20"
+            className="flex h-[clamp(2.25rem,5.5vh,2.75rem)] w-[clamp(2.25rem,5.5vh,2.75rem)] cursor-pointer items-center justify-center rounded-xl border-2 border-[#00E5FF]/70 bg-[#0B1726]/90 text-[#5CEEFF] transition hover:bg-[#00E5FF]/20"
             aria-label={s.hudPause}
           >
-            <Pause className="h-5 w-5" />
+            <Pause className="h-4 w-4" />
           </button>
         </div>
       </div>

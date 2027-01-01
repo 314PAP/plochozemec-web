@@ -262,10 +262,14 @@ export const App: React.FC = () => {
     );
   }
 
+  const isInGameplay =
+    Boolean(authUser && isConfirmedPlayerSave(save)) &&
+    (viewState === GameState.PLAYING);
+
   return (
     <ErrorBoundary>
       {screen}
-      <RotatePhoneOverlay isEnglish={isEnglish} />
+      <RotatePhoneOverlay isEnglish={isEnglish} active={isInGameplay} />
     </ErrorBoundary>
   );
 };

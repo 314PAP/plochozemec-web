@@ -19,60 +19,46 @@ export const LevelIntroModal: React.FC<LevelIntroModalProps> = ({
 }) => {
   const accent = isBoss ? '#FF4D7A' : '#00E5FF';
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#040912]/84 p-4 backdrop-blur-md">
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#040912]/82 p-2.5 backdrop-blur-sm">
       <div
-        className="glass-panel screen-enter w-full max-w-2xl rounded-3xl border-2 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.68)]"
+        className="glass-panel ui-modal-card screen-enter rounded-2xl border-2 p-4 text-center shadow-2xl sm:p-5"
         style={{ borderColor: accent }}
       >
-        <div
-          className="inline-flex items-center gap-2 rounded-lg border px-4 py-1 font-body text-sm font-extrabold uppercase tracking-wider"
-          style={{
-            borderColor: `${accent}88`,
-            color: accent,
-            backgroundColor: `${accent}20`,
-          }}
-        >
-          {isBoss
-            ? GameLocale.tr('Souboj s bossem', 'Boss battle')
-            : GameLocale.tr('Nová úroveň', 'New stage')}
-        </div>
+        <div className="ui-scroll flex flex-col items-center gap-2 pr-0.5">
+          <div
+            className="inline-flex items-center rounded-lg border px-3 py-0.5 font-body text-xs font-extrabold uppercase tracking-wider"
+            style={{ borderColor: `${accent}88`, color: accent, backgroundColor: `${accent}20` }}
+          >
+            {isBoss ? GameLocale.tr('Boss souboj', 'Boss battle') : GameLocale.tr('Nová úroveň', 'New stage')}
+          </div>
 
-        <h2
-          className="mt-3.5 font-arcade leading-tight text-[#FFFFFF] drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
-          style={{ fontSize: 'clamp(1.25rem, 3.1vw, 1.9rem)' }}
-        >
-          {title}
-        </h2>
+          <h2 className="font-arcade leading-tight text-[#FFFFFF]" style={{ fontSize: 'clamp(1rem, 2.6vw, 1.55rem)' }}>
+            {title}
+          </h2>
 
-        <p
-          className="mt-3.5 font-body font-semibold leading-relaxed text-[#F2F8FF]"
-          style={{ fontSize: 'clamp(1.1rem, 2.05vw, 1.48rem)' }}
-        >
-          {introText}
-        </p>
+          <p className="font-body font-semibold leading-snug text-[#F2F8FF]" style={{ fontSize: 'clamp(0.9rem, 1.6vw, 1.18rem)' }}>
+            {introText}
+          </p>
 
-        <div
-          className="mt-4 rounded-2xl border-2 border-[#FFD600]/60 bg-[#1B1608]/88 px-5 py-2.5 font-body font-extrabold text-[#FFF08A]"
-          style={{ fontSize: 'clamp(1rem, 1.8vw, 1.3rem)' }}
-        >
-          {goalText}
+          <div
+            className="w-full rounded-xl border border-[#FFD600]/65 bg-[#1B1608]/88 px-3 py-2 font-body font-bold text-[#FFF08A]"
+            style={{ fontSize: 'clamp(0.86rem, 1.45vw, 1.05rem)' }}
+          >
+            {goalText}
+          </div>
         </div>
 
         <button
           type="button"
           autoFocus
           onClick={onStart}
-          className="btn-press mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 border-[#39E75F] bg-gradient-to-r from-[#1FA94B] to-[#39E75F] py-3.5 font-body font-extrabold text-[#06130B] shadow-[0_12px_32px_rgba(57,231,95,0.36)] hover:brightness-110"
-          style={{ fontSize: 'clamp(1.08rem, 2vw, 1.36rem)' }}
+          className="btn-press ui-btn-min mt-3 inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-[#39E75F] bg-gradient-to-r from-[#1FA94B] to-[#39E75F] py-2.5 font-body text-base font-extrabold text-[#06130B] hover:brightness-110"
         >
           <Play className="h-5 w-5 fill-current" />
           {GameLocale.tr('HRÁT ÚROVEŇ', 'PLAY STAGE')}
         </button>
 
-        <p
-          className="mt-2.5 hidden font-body font-semibold text-[#CBE8FF] md:block"
-          style={{ fontSize: 'clamp(0.86rem, 1.3vw, 1.04rem)' }}
-        >
+        <p className="mt-1.5 hidden shrink-0 font-body text-xs font-semibold text-[#CBE8FF] md:block">
           {GameLocale.tr('Mezerník / Enter = pokračovat', 'Space / Enter = continue')}
         </p>
       </div>
