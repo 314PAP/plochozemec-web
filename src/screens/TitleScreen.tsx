@@ -90,7 +90,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </div>
             <div className="min-w-0">
               <h1
-                className="font-arcade leading-tight tracking-wide text-[#45EBFF]"
+                className="font-arcade leading-tight tracking-wide text-[#45EBFF] drop-shadow-[0_2px_12px_rgba(0,229,255,0.32)]"
                 style={{ fontSize: 'var(--ui-text-xl)' }}
               >
                 {isEnglish ? 'FLAT EARTH' : 'PLOCHÁ ZEM'}
@@ -108,8 +108,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <div className="title-primary-grid">
             <button
               type="button"
+              data-start="true"
               onClick={onStartCampaign}
-              className="fluid-btn-lg flex cursor-pointer items-center justify-center border-2 border-[#39E75F] bg-[#39E75F]/24 font-body font-extrabold uppercase tracking-wide text-[#7DFF9C] transition hover:bg-[#39E75F]/34"
+              className="fluid-btn-lg play-cta-sheen btn-press flex cursor-pointer items-center justify-center border-2 border-[#39E75F] bg-[#39E75F]/26 font-body font-extrabold uppercase tracking-wide text-[#7DFF9C] shadow-[0_0_20px_rgba(57,231,95,0.22)] hover:bg-[#39E75F]/36"
             >
               <Play className="fluid-icon fill-current" />
               <span className="truncate">{isEnglish ? 'Play' : 'Hrát'}</span>
@@ -117,7 +118,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               onClick={onOpenWorldMap}
-              className="fluid-btn-lg flex cursor-pointer items-center justify-center border-2 border-[#00E5FF] bg-[#00E5FF]/18 font-body font-extrabold text-[#5CEEFF] transition hover:bg-[#00E5FF]/28"
+              className="fluid-btn-lg btn-press flex cursor-pointer items-center justify-center border-2 border-[#00E5FF] bg-[#00E5FF]/18 font-body font-extrabold text-[#5CEEFF] hover:bg-[#00E5FF]/28"
             >
               <Map className="fluid-icon" />
               <span className="truncate">{isEnglish ? 'Levels' : 'Levely'}</span>
@@ -131,7 +132,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 key={btn.tab}
                 type="button"
                 onClick={() => onOpenSubMenu(btn.tab)}
-                className={`fluid-btn flex cursor-pointer items-center justify-center border-2 bg-[#0D1B2A]/90 font-body font-bold transition hover:bg-[#16263A] ${btn.color}`}
+                className={`fluid-btn btn-press flex cursor-pointer items-center justify-center border-2 bg-[#0D1B2A]/90 font-body font-bold hover:bg-[#16263A] ${btn.color}`}
                 style={{ padding: '0 clamp(5px, 1dvw, 12px)' }}
               >
                 {btn.icon}

@@ -13,6 +13,7 @@ export interface PauseModalProps {
   sfxVolume: number;
   musicEnabled: boolean;
   sfxEnabled: boolean;
+  trackTitle?: string;
   runInbox: RunInboxItem[];
   onChangeVolumes: (musicVol: number, sfxVol: number) => void;
   onToggleAudioEnabled: (musicEnabled: boolean, sfxEnabled: boolean) => void;
@@ -22,7 +23,7 @@ export interface PauseModalProps {
 }
 
 export const PauseModal: React.FC<PauseModalProps> = ({
-  musicVolume, sfxVolume, musicEnabled, sfxEnabled, runInbox,
+  musicVolume, sfxVolume, musicEnabled, sfxEnabled, trackTitle, runInbox,
   onChangeVolumes, onToggleAudioEnabled, onResume, onRestart, onBackToMap,
 }) => {
   const s = strings();
@@ -33,9 +34,17 @@ export const PauseModal: React.FC<PauseModalProps> = ({
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#060B13]/82 p-2 backdrop-blur-sm">
       <div className="glass-panel fluid-modal-card screen-enter border-2 border-[#00E5FF] text-center shadow-xl">
         <div className="flex shrink-0 items-center justify-between gap-2">
-          <h2 className="truncate font-arcade text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
-            {s.hudPauseTitle}
-          </h2>
+          <div className="min-w-0 text-left">
+            <h2 className="truncate font-arcade text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+              {s.hudPauseTitle}
+            </h2>
+            {trackTitle && (
+              <div className="mt-0.5 flex items-center gap-1 truncate font-body font-semibold text-[#A8E6FF]/90" style={{ fontSize: 'var(--ui-text-xs)' }}>
+                <Music className="h-3 w-3 shrink-0 text-[#00E5FF]" />
+                <span className="truncate">{trackTitle}</span>
+              </div>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => onToggleAudioEnabled(!isMuted, !isMuted)}

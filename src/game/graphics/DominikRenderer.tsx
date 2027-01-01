@@ -150,6 +150,19 @@ export function drawDominik(
   }
 
   const spriteCanvas = getDominikFrame(selectedSkin, resolveDominikFrameIndex(player));
+
+  // Soft readability rim-light behind Dominik so character stands out on bright/dark biomes
+  ctx.save();
+  const rimGrad = ctx.createRadialGradient(cx, cy, sw * 0.12, cx, cy, sw * 0.92);
+  rimGrad.addColorStop(0, 'rgba(224, 247, 255, 0.24)');
+  rimGrad.addColorStop(0.6, 'rgba(0, 229, 255, 0.08)');
+  rimGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = rimGrad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, sw * 0.92, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
   ctx.save();
   ctx.imageSmoothingEnabled = false;
   ctx.globalAlpha = blinkAlpha;

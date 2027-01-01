@@ -273,11 +273,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           }
         }
 
-        const sig = `${snap.worldTheme}_${snap.isBonusBoss}_${snap.bossRushMode}_${snap.scoreBossEncounterActive}_${snap.portalUnlocked}_${snap.player.hp <= 1}`;
+        const sig = `${snap.levelId}_${snap.worldTheme}_${snap.isBonusBoss}_${snap.bossRushMode}_${snap.scoreBossEncounterActive}_${snap.portalUnlocked}_${snap.player.hp <= 1}`;
         if (sig !== lastMusicSigRef.current) {
           lastMusicSigRef.current = sig;
-          sound.setMusicSituation(SituationalMusicResolver.resolveForLevel({
-            theme: snap.worldTheme, isBonusBoss: snap.isBonusBoss, isBossRush: snap.bossRushMode,
+          sound.setMusicState(SituationalMusicResolver.resolveForLevel({
+            levelId: snap.levelId, theme: snap.worldTheme, isBonusBoss: snap.isBonusBoss, isBossRush: snap.bossRushMode,
             isBossActive: snap.scoreBossEncounterActive, isPortalUnlocked: snap.portalUnlocked,
             isCriticalDanger: snap.player.hp === 1 && !snap.isGameOver && !snap.isVictory,
           }));
@@ -288,6 +288,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     rafId = window.requestAnimationFrame(loop);
     return () => window.cancelAnimationFrame(rafId);
   }, [sound, pushItem, showBossWarning, subs.enqueue]);
+
+  useEffect(() => {
+    sound.setPauseMuffled(snapshot.isPaused && !showEndModal);
+  }, [sound, snapshot.isPaused, showEndModal]);
+
+  useEffect(() => () => { sound.setPauseMuffled(false); }, [sound]);
 
   useGameKeyboard(engineRef, blockedUntilRef, gameplayActive);
 
@@ -336,6 +342,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       {snapshot.isPaused && !showEndModal && (
         <PauseModal
           musicVolume={save.musicVolume} sfxVolume={save.sfxVolume} musicEnabled={save.musicEnabled} sfxEnabled={save.sfxEnabled}
+          trackTitle={sound.getCurrentTrackTitle(GameLocale.isEnglish)}
           runInbox={runInboxItems}
           onChangeVolumes={(mv, sv) => { sound.setMusicVolume(mv); sound.setSfxVolume(sv); repo.updateAudioVolumes(mv, sv); }}
           onToggleAudioEnabled={(me, se) => { setMuted(!me && !se); sound.setMusicEnabled(me); sound.setSfxEnabled(se); repo.updateAudioSettings(me, se); }}

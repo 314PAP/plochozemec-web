@@ -1,16 +1,35 @@
-import { MOOD_CONFIGS, MoodConfig, MusicMood } from './warmSynthTracks';
-export type { MusicMood };
+import { MUSIC_TRACKS } from './musicTracksBonus';
+import {
+  computeHarmonisedJingleNotes,
+  JingleKind,
+  MusicTrackId,
+  TrackConfig,
+} from './musicTrackTypes';
+import { playBiomeAmbienceStep, playInstrumentNote } from './synthVoiceHelper';
+
+export type { MusicTrackId };
+
+export interface MusicLayersState {
+  bossIntensity: boolean;
+  dangerHeartbeat: boolean;
+  portalLift: boolean;
+}
 
 export class WarmSynthMusicEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private lowpass: BiquadFilterNode | null = null;
+  private delayNode: DelayNode | null = null;
+  private delayFeedback: GainNode | null = null;
+  private delaySendGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private timerId: number | null = null;
   private playing = false;
-  private currentMood: MusicMood = 'menu';
+  private currentTrackId: MusicTrackId = 'menu';
+  private layers: MusicLayersState = { bossIntensity: false, dangerHeartbeat: false, portalLift: false };
   private volume = 0.55;
   private duckFactor = 1.0;
+  private pausedMuffled = false;
   private nextStepTime = 0;
   private stepIndex = 0;
 
@@ -19,29 +38,46 @@ export class WarmSynthMusicEngine {
     this.ctx = ctx;
     this.lowpass = ctx.createBiquadFilter();
     this.lowpass.type = 'lowpass';
-    this.lowpass.frequency.value = MOOD_CONFIGS[this.currentMood].cutoffHz;
-    this.lowpass.Q.value = 0.8;
+    this.lowpass.frequency.value = MUSIC_TRACKS[this.currentTrackId].cutoffHz;
+    this.lowpass.Q.value = 0.75;
 
     this.masterGain = ctx.createGain();
     this.masterGain.gain.value = 0.0001;
 
+    // Gentle cathedral / spatial echo tail
+    this.delayNode = ctx.createDelay(0.6);
+    this.delayNode.delayTime.value = 0.24;
+    this.delayFeedback = ctx.createGain();
+    this.delayFeedback.gain.value = 0.24;
+    this.delaySendGain = ctx.createGain();
+    this.delaySendGain.gain.value = MUSIC_TRACKS[this.currentTrackId].reverbSend * 0.45;
+
     this.lowpass.connect(this.masterGain);
+    this.lowpass.connect(this.delaySendGain);
+    this.delaySendGain.connect(this.delayNode);
+    this.delayNode.connect(this.delayFeedback);
+    this.delayFeedback.connect(this.delayNode);
+    this.delayNode.connect(this.masterGain);
+
     this.masterGain.connect(ctx.destination);
     this.noiseBuffer = this.createSoftNoiseBuffer(ctx);
   }
 
   private createSoftNoiseBuffer(ctx: AudioContext): AudioBuffer {
-    const len = Math.floor(ctx.sampleRate * 0.18);
+    const len = Math.floor(ctx.sampleRate * 0.22);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
     let last = 0;
     for (let i = 0; i < len; i++) {
-      // Slightly smoothed pink-ish noise so drums never sound harsh or hissy
       const white = Math.random() * 2 - 1;
-      last = last * 0.55 + white * 0.45;
+      last = last * 0.58 + white * 0.42;
       data[i] = last;
     }
     return buf;
+  }
+
+  getCurrentTrack(): TrackConfig {
+    return MUSIC_TRACKS[this.currentTrackId];
   }
 
   setVolume(volume: number): void {
@@ -50,57 +86,61 @@ export class WarmSynthMusicEngine {
   }
 
   setDucked(ducked: boolean): void {
-    this.duckFactor = ducked ? 0.38 : 1.0;
+    this.duckFactor = ducked ? 0.4 : 1.0;
     this.rampMasterGain(0.08);
   }
 
-  setMood(mood: MusicMood): void {
-    const changed = this.currentMood !== mood;
-    this.currentMood = mood;
+  setPausedMuffled(muffled: boolean): void {
+    if (this.pausedMuffled === muffled) return;
+    this.pausedMuffled = muffled;
+    this.updateFilterCutoff(0.12);
+    this.rampMasterGain(0.12);
+  }
+
+  setLayers(next: MusicLayersState): void {
+    this.layers = next;
+  }
+
+  setTrack(trackId: MusicTrackId): void {
+    const changed = this.currentTrackId !== trackId;
+    this.currentTrackId = trackId;
+    const cfg = MUSIC_TRACKS[trackId];
+    if (this.delaySendGain && this.ctx) {
+      this.delaySendGain.gain.setTargetAtTime(cfg.reverbSend * 0.45, this.ctx.currentTime, 0.15);
+    }
+    if (this.delayFeedback && this.ctx) {
+      this.delayFeedback.gain.setTargetAtTime(Math.min(0.42, cfg.reverbSend * 0.72), this.ctx.currentTime, 0.15);
+    }
     if (changed && this.ctx && this.lowpass && this.masterGain) {
       const now = this.ctx.currentTime;
-      // Smooth warm crossfade dip & filter sweep between biomes/situations
+      const targetCutoff = this.pausedMuffled ? 340 : cfg.cutoffHz;
       this.lowpass.frequency.cancelScheduledValues(now);
-      this.lowpass.frequency.setTargetAtTime(Math.max(480, MOOD_CONFIGS[mood].cutoffHz * 0.65), now, 0.08);
-      this.lowpass.frequency.setTargetAtTime(MOOD_CONFIGS[mood].cutoffHz, now + 0.16, 0.3);
+      this.lowpass.frequency.setTargetAtTime(Math.max(320, targetCutoff * 0.58), now, 0.08);
+      this.lowpass.frequency.setTargetAtTime(targetCutoff, now + 0.18, 0.32);
       if (this.playing) {
-        const target = Math.max(0.0001, this.volume * this.duckFactor * 0.42);
+        const target = this.computeTargetGain();
         this.masterGain.gain.cancelScheduledValues(now);
-        this.masterGain.gain.setTargetAtTime(Math.max(0.0001, target * 0.25), now, 0.06);
-        this.masterGain.gain.setTargetAtTime(target, now + 0.18, 0.28);
+        this.masterGain.gain.setTargetAtTime(Math.max(0.0001, target * 0.2), now, 0.07);
+        this.masterGain.gain.setTargetAtTime(target, now + 0.2, 0.28);
       }
     }
   }
 
-  playVictoryJingle(): void {
+  playJingle(kind: JingleKind): void {
     if (!this.ctx || this.volume <= 0.01) return;
     const now = this.ctx.currentTime;
-    const vol = Math.min(0.24, this.volume * 0.32);
-    // Warm C-major ascending fanfare (no harsh high pitches)
-    const notes = [261.63, 329.63, 392.0, 523.25, 659.25];
+    const cfg = MUSIC_TRACKS[this.currentTrackId];
+    const notes = computeHarmonisedJingleNotes(cfg.rootMidi, kind);
+    const vol = Math.min(0.24, this.volume * (kind === 'collectible' ? 0.24 : 0.32));
+    const step = kind === 'victory' ? 0.095 : kind === 'defeat' ? 0.13 : kind === 'checkpoint' ? 0.085 : 0.065;
     notes.forEach((hz, idx) => {
-      this.playDirectJingleNote(hz, now + idx * 0.095, idx === notes.length - 1 ? 0.58 : 0.22, vol, 'triangle');
+      const isLast = idx === notes.length - 1;
+      const dur = isLast ? (kind === 'collectible' ? 0.2 : 0.55) : 0.22;
+      this.playDirectJingleNote(hz, now + idx * step, dur, vol, kind === 'defeat' ? 'sine' : 'triangle');
     });
   }
 
-  playDefeatJingle(): void {
-    if (!this.ctx || this.volume <= 0.01) return;
-    const now = this.ctx.currentTime;
-    const vol = Math.min(0.22, this.volume * 0.28);
-    // Soft descending minor motif
-    const notes = [329.63, 293.66, 261.63, 220.0];
-    notes.forEach((hz, idx) => {
-      this.playDirectJingleNote(hz, now + idx * 0.13, idx === notes.length - 1 ? 0.55 : 0.22, vol, 'sine');
-    });
-  }
-
-  private playDirectJingleNote(
-    freq: number,
-    time: number,
-    dur: number,
-    gainAmt: number,
-    wave: OscillatorType
-  ): void {
+  private playDirectJingleNote(freq: number, time: number, dur: number, gainAmt: number, wave: OscillatorType): void {
     if (!this.ctx) return;
     const osc = this.ctx.createOscillator();
     const filter = this.ctx.createBiquadFilter();
@@ -108,9 +148,9 @@ export class WarmSynthMusicEngine {
     osc.type = wave;
     osc.frequency.setValueAtTime(freq, time);
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1400, time);
+    filter.frequency.setValueAtTime(1600, time);
     g.gain.setValueAtTime(0.0001, time);
-    g.gain.linearRampToValueAtTime(gainAmt, time + 0.02);
+    g.gain.linearRampToValueAtTime(gainAmt, time + 0.016);
     g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
     osc.connect(filter);
     filter.connect(g);
@@ -124,8 +164,9 @@ export class WarmSynthMusicEngine {
     this.playing = true;
     this.stepIndex = 0;
     this.nextStepTime = this.ctx.currentTime + 0.06;
+    this.updateFilterCutoff(0.12);
     this.rampMasterGain(0.28);
-    this.timerId = window.setInterval(() => this.schedulerTick(), 50);
+    this.timerId = window.setInterval(() => this.schedulerTick(), 45);
   }
 
   stop(): void {
@@ -141,21 +182,32 @@ export class WarmSynthMusicEngine {
     }
   }
 
+  private computeTargetGain(): number {
+    const pauseScale = this.pausedMuffled ? 0.42 : 1.0;
+    return Math.max(0.0001, this.volume * this.duckFactor * pauseScale * 0.44);
+  }
+
+  private updateFilterCutoff(tau: number): void {
+    if (!this.ctx || !this.lowpass) return;
+    const target = this.pausedMuffled ? 340 : MUSIC_TRACKS[this.currentTrackId].cutoffHz;
+    this.lowpass.frequency.cancelScheduledValues(this.ctx.currentTime);
+    this.lowpass.frequency.setTargetAtTime(target, this.ctx.currentTime, tau);
+  }
+
   private rampMasterGain(tau: number): void {
     if (!this.ctx || !this.masterGain || !this.playing) return;
     const now = this.ctx.currentTime;
-    // Keep music comfortably warm underneath crisp SFX
-    const target = Math.max(0.0001, this.volume * this.duckFactor * 0.42);
     this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setTargetAtTime(target, now, tau);
+    this.masterGain.gain.setTargetAtTime(this.computeTargetGain(), now, tau);
   }
 
   private schedulerTick(): void {
     if (!this.playing || !this.ctx || !this.lowpass) return;
     if (this.ctx.state !== 'running') return;
 
-    const cfg = MOOD_CONFIGS[this.currentMood];
-    const stepDur = 60 / cfg.bpm / 4; // 16th note duration
+    const cfg = MUSIC_TRACKS[this.currentTrackId];
+    const tempoScale = this.layers.bossIntensity ? 1.06 : 1.0;
+    const stepDur = 60 / (cfg.bpm * tempoScale) / 4;
     const lookahead = 0.16;
 
     while (this.nextStepTime < this.ctx.currentTime + lookahead) {
@@ -165,92 +217,59 @@ export class WarmSynthMusicEngine {
     }
   }
 
-  private scheduleStep(step: number, time: number, stepDur: number, cfg: MoodConfig): void {
+  private scheduleStep(step: number, time: number, stepDur: number, cfg: TrackConfig): void {
+    if (!this.ctx || !this.lowpass) return;
     const stepInBar = step % 16;
     const barIdx = Math.floor(step / 16) % cfg.chords.length;
     const chordSpec = cfg.chords[barIdx];
 
-    // 1. Warm sustained pad chord at bar start (soft attack & release — zero click)
     if (stepInBar === 0) {
-      this.playPadChord(chordSpec.notesHz, time, stepDur * 15.2, cfg.padGain, cfg.padWave);
+      this.playPadChord(chordSpec.notesHz, time, stepDur * 15.2, cfg.padGain, cfg.padVoice);
     }
 
-    // 2. Smooth warm bassline
-    if (stepInBar === 0 || stepInBar === 8 || (cfg.doubleBass && (stepInBar === 4 || stepInBar === 12))) {
-      const oct = stepInBar === 12 ? 1.0 : 1.0;
-      this.playTone(
-        chordSpec.rootHz * oct,
-        time,
-        stepDur * (cfg.doubleBass ? 3.2 : 6.4),
-        cfg.bassGain,
-        cfg.bassWave,
-        0.018
-      );
+    const bassHit = stepInBar === 0 || stepInBar === 8 || ((cfg.doubleBass || this.layers.bossIntensity) && (stepInBar === 4 || stepInBar === 12));
+    if (bassHit) {
+      const octShift = this.layers.bossIntensity && stepInBar === 12 ? 2.0 : 1.0;
+      playInstrumentNote(this.ctx, this.lowpass, chordSpec.rootHz * octShift, time, stepDur * (cfg.doubleBass ? 3.1 : 6.2), cfg.bassGain, cfg.bassVoice);
     }
 
-    // 3. Gentle chiptune/synthwave arpeggio on eighth notes (soft high frequencies!)
-    if (stepInBar % 2 === 0) {
-      const patternPos = (stepInBar / 2) % cfg.arpPattern.length;
-      const noteIdx = cfg.arpPattern[patternPos] % chordSpec.notesHz.length;
-      const noteHz = chordSpec.notesHz[noteIdx];
-      // Slight gentle accent on beat 1 & 3
-      const accent = stepInBar % 4 === 0 ? 1.0 : 0.72;
-      this.playTone(noteHz, time, stepDur * 1.9, cfg.arpGain * accent, cfg.arpWave, 0.014);
+    // Distinct melodic motif
+    const melodyDeg = cfg.melodySteps[stepInBar % cfg.melodySteps.length];
+    if (melodyDeg !== null && melodyDeg !== undefined) {
+      const freq = chordSpec.notesHz[melodyDeg % chordSpec.notesHz.length];
+      const glide = cfg.id === 'world_9' && stepInBar % 8 === 2 ? 1.08 : 1.0;
+      playInstrumentNote(this.ctx, this.lowpass, freq, time, stepDur * 2.5, cfg.leadGain, cfg.leadVoice, glide);
+    } else if (stepInBar % 2 === 0) {
+      const arpIdx = cfg.arpPattern[(stepInBar / 2) % cfg.arpPattern.length] % chordSpec.notesHz.length;
+      const arpHz = chordSpec.notesHz[arpIdx] * (this.layers.portalLift ? 2 : 1);
+      playInstrumentNote(this.ctx, this.lowpass, arpHz, time, stepDur * 1.75, cfg.leadGain * 0.52, cfg.leadVoice);
     }
 
-    // 4. Soft cozy percussion
-    if (cfg.kickSteps.includes(stepInBar)) {
-      this.playKick(time, cfg.drumGain);
+    // Biome ambience layer
+    playBiomeAmbienceStep(this.ctx, this.lowpass, this.noiseBuffer, cfg.ambience, step, time);
+
+    // Drum layer + Boss intensity boost + Critical HP heartbeat
+    const drumMult = this.layers.bossIntensity ? 1.25 : 1.0;
+    if (cfg.kickSteps.includes(stepInBar) || (this.layers.bossIntensity && stepInBar % 4 === 0)) {
+      this.playKick(time, cfg.drumGain * drumMult);
     }
-    if (cfg.snareSteps.includes(stepInBar)) {
-      this.playSoftSnare(time, cfg.drumGain * 0.55);
+    if (cfg.snareSteps.includes(stepInBar) || (this.layers.bossIntensity && (stepInBar === 4 || stepInBar === 12))) {
+      this.playSoftSnare(time, cfg.drumGain * 0.55 * drumMult);
     }
     if (cfg.hatSteps.includes(stepInBar)) {
       this.playSoftHat(time, cfg.drumGain * 0.28);
     }
-  }
-
-  private playPadChord(notesHz: number[], time: number, dur: number, gainAmt: number, wave: OscillatorType): void {
-    if (!this.ctx || !this.lowpass) return;
-    const perNote = gainAmt / Math.max(1, notesHz.length);
-    for (let i = 0; i < notesHz.length; i++) {
-      const osc = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      osc.type = wave;
-      // Subtle stereo warmth detune
-      osc.detune.setValueAtTime((i - 1.5) * 3.5, time);
-      osc.frequency.setValueAtTime(notesHz[i], time);
-      g.gain.setValueAtTime(0.0001, time);
-      g.gain.linearRampToValueAtTime(perNote, time + 0.14);
-      g.gain.setValueAtTime(perNote * 0.85, time + Math.max(0.2, dur - 0.28));
-      g.gain.linearRampToValueAtTime(0.0001, time + dur);
-      osc.connect(g);
-      g.connect(this.lowpass);
-      osc.start(time);
-      osc.stop(time + dur + 0.03);
+    if (this.layers.dangerHeartbeat && !this.pausedMuffled && (stepInBar === 0 || stepInBar === 3)) {
+      this.playKick(time, 0.14);
     }
   }
 
-  private playTone(
-    freq: number,
-    time: number,
-    dur: number,
-    gainAmt: number,
-    wave: OscillatorType,
-    attack: number
-  ): void {
+  private playPadChord(notesHz: number[], time: number, dur: number, gainAmt: number, voice: TrackConfig['padVoice']): void {
     if (!this.ctx || !this.lowpass) return;
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = wave;
-    osc.frequency.setValueAtTime(freq, time);
-    g.gain.setValueAtTime(0.0001, time);
-    g.gain.linearRampToValueAtTime(gainAmt, time + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-    osc.connect(g);
-    g.connect(this.lowpass);
-    osc.start(time);
-    osc.stop(time + dur + 0.02);
+    const perNote = gainAmt / Math.max(1, notesHz.length);
+    for (let i = 0; i < notesHz.length; i++) {
+      playInstrumentNote(this.ctx, this.lowpass, notesHz[i], time, dur, perNote, voice);
+    }
   }
 
   private playKick(time: number, gainAmt: number): void {
@@ -258,9 +277,9 @@ export class WarmSynthMusicEngine {
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(112, time);
+    osc.frequency.setValueAtTime(114, time);
     osc.frequency.exponentialRampToValueAtTime(42, time + 0.12);
-    g.gain.setValueAtTime(gainAmt * 1.15, time);
+    g.gain.setValueAtTime(gainAmt * 1.12, time);
     g.gain.exponentialRampToValueAtTime(0.0001, time + 0.15);
     osc.connect(g);
     g.connect(this.masterGain);
@@ -274,7 +293,7 @@ export class WarmSynthMusicEngine {
     src.buffer = this.noiseBuffer;
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.value = 950;
+    filter.frequency.value = 960;
     filter.Q.value = 1.1;
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(gainAmt, time);

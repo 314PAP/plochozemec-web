@@ -83,8 +83,8 @@ const DETERMINISTIC_STARS = Array.from({ length: 34 }, (_, i) => ({
 export const RetroArcadeBackdrop: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
   <div className="ui-backdrop fluid-root relative bg-gradient-to-b from-[#060B13] via-[#0D1B2A] to-[#08121E]">
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="ui-dome-aura absolute left-1/2 top-[-28%] h-[78%] w-[135%] -translate-x-1/2 rounded-full border-2 border-[#00E5FF]/20 bg-[radial-gradient(ellipse_at_bottom,rgba(0,229,255,0.16)_0%,rgba(157,78,221,0.08)_38%,transparent_72%)]" />
-      <div className="ui-horizon-glow absolute inset-x-0 bottom-0 h-[34%] bg-[linear-gradient(to_top,rgba(0,229,255,0.12)_0%,transparent_100%)]" />
+      <div className="ui-dome-aura aurora-drift absolute left-1/2 top-[-28%] h-[78%] w-[135%] -translate-x-1/2 rounded-full border-2 border-[#00E5FF]/20 bg-[radial-gradient(ellipse_at_bottom,rgba(0,229,255,0.18)_0%,rgba(157,78,221,0.1)_40%,transparent_72%)]" />
+      <div className="ui-horizon-glow absolute inset-x-0 bottom-0 h-[36%] bg-[linear-gradient(to_top,rgba(0,229,255,0.13)_0%,transparent_100%)]" />
       <div className="ui-grid-lines absolute inset-x-0 bottom-0 h-[28%] opacity-25 [background-image:linear-gradient(to_right,rgba(0,229,255,0.35)_1px,transparent_1px),linear-gradient(to_top,rgba(0,229,255,0.35)_1px,transparent_1px)] [background-size:48px_28px]" />
       {DETERMINISTIC_STARS.map((star, idx) => (
         <span

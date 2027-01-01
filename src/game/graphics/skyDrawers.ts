@@ -1,4 +1,5 @@
 import { WeatherState, WeatherType, WorldTheme } from "../../types/game";
+import { drawBiomeAmbientAtmosphere } from "./biomeAmbientEffects";
 import { drawBiomeHorizonWaterOrIce, drawVolumetricClouds } from "./biomeDecorDrawers";
 import { drawPaintedBiomeScenery, drawPaintedSunRays } from "./paintedWorldRenderer";
 import { paletteFor, rgba } from "./themePalettes";
@@ -21,7 +22,8 @@ export function drawParallaxBackground(
   height: number,
   theme: WorldTheme,
   camX: number,
-  time: number
+  time: number,
+  reducedMotion = false
 ): void {
   const pal = paletteFor(theme);
 
@@ -374,21 +376,6 @@ export function drawParallaxBackground(
   ctx.fillStyle = hGlow;
   ctx.fillRect(0, height * 0.7, width, height * 0.3);
 
-  // Ambient floating motes
-  const isSnow =
-    theme === WorldTheme.ICE_WALL ||
-    theme === WorldTheme.PENGUIN_FORTRESS ||
-    theme === WorldTheme.SILICON_TUNDRA ||
-    theme === WorldTheme.BOSS_ANTARCTICA;
-  const count = isSnow ? 22 : 14;
-  for (let i = 0; i < count; i++) {
-    const driftX = isSnow ? -time * 22 : Math.sin(time * 1.2 + i) * 14;
-    const driftY = isSnow ? time * (32 + (i % 3) * 12) : -time * (10 + (i % 3) * 6);
-    const x = (((i * 119 + driftX) % width) + width) % width;
-    const y = (((i * 83 + driftY) % height) + height) % height;
-    const alpha = 0.22 + 0.4 * (Math.sin(time * 2.5 + i * 1.9) * 0.5 + 0.5);
-    const moteSize = isSnow ? 2.5 + (i % 2) * 1.5 : 2.2 + (i % 3) * 0.9;
-    ctx.fillStyle = rgba(pal.ambientMote, alpha);
-    ctx.fillRect(x, y, moteSize, moteSize);
-  }
+  // Rich biome ambient atmosphere, depth fog & reduced-motion aware particles
+  drawBiomeAmbientAtmosphere(ctx, width, height, theme, camX, time, reducedMotion);
 }

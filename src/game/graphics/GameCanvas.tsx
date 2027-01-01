@@ -18,6 +18,7 @@ import {
   drawVignetteOverlay,
   drawWeatherOverlay,
 } from './GameBackdropRenderer';
+import { drawBiomeLandmarkProps } from './biomeLandmarkProps';
 import { drawCoinMagnetLines } from './biomeDecorDrawers';
 import { drawBossArenaGate } from './paintedWorldRenderer';
 import { drawCollectibles, drawEnemies, drawProjectiles } from './GameEntityDrawers';
@@ -101,13 +102,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const camX = snapshot.cameraX + snapshot.shakeOffsetX;
     const shakeY = snapshot.shakeOffsetY * scale;
 
-    drawParallaxBackground(ctx, logicalW, logicalH, snapshot.worldTheme, camX, snapshot.elapsedSeconds);
+    drawParallaxBackground(ctx, logicalW, logicalH, snapshot.worldTheme, camX, snapshot.elapsedSeconds, reducedMotion);
     drawWeatherOverlay(ctx, logicalW, logicalH, snapshot.weather, snapshot.elapsedSeconds);
 
     ctx.save();
     ctx.translate(0, shakeY + verticalOffsetPx);
     drawSignposts(ctx, logicalW, snapshot, camX, scale);
     drawPlatforms(ctx, logicalW, snapshot, camX, scale);
+    drawBiomeLandmarkProps(ctx, logicalW, snapshot, camX, scale);
     drawCheckpointFlag(ctx, logicalW, snapshot, camX, scale);
     drawBossArenaGate(ctx, logicalW, snapshot, camX, scale);
     drawAmbientStoryElements(
@@ -150,7 +152,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       const intensity = Math.min(1, shockAbility.remainingSeconds / 1.5);
       drawGravityShockFlatEarthOverlay(ctx, logicalW, logicalH, snapshot.elapsedSeconds, intensity);
     }
-  }, [snapshot, selectedSkin, messagesMode]);
+  }, [snapshot, selectedSkin, messagesMode, reducedMotion]);
 
   const shockAbility = snapshot.activeAbilities.find(
     (a) => a.type === SpecialAbilityType.GRAVITY_SHOCK

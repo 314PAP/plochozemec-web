@@ -198,44 +198,13 @@ export function drawPlatforms(
         break;
       }
       case PlatformType.SOLID: {
-        let topStrip = '#39E75F';
-        if (
-          snapshot.worldTheme === WorldTheme.FOUCAULT_LAB ||
-          snapshot.worldTheme === WorldTheme.PERSPECTIVE_TOWER ||
-          snapshot.worldTheme === WorldTheme.STAR_PROJECTOR ||
-          snapshot.worldTheme === WorldTheme.EDGE_ABYSS ||
-          snapshot.worldTheme === WorldTheme.BOSS_ORBIT ||
-          snapshot.worldTheme === WorldTheme.BOSS_ARCHITECT ||
-          snapshot.worldTheme === WorldTheme.BOSS_EMPEROR
-        ) {
-          topStrip = '#AD5EFF';
-        } else if (
-          snapshot.worldTheme === WorldTheme.FIRMAMENT_DOME ||
-          snapshot.worldTheme === WorldTheme.BERMUDA_VOID
-        ) {
-          topStrip = '#4CC9F0';
-        } else if (
-          snapshot.worldTheme === WorldTheme.MOON_STUDIO ||
-          snapshot.worldTheme === WorldTheme.BOSS_STUDIO
-        ) {
-          topStrip = '#E0AAFF';
-        } else if (
-          snapshot.worldTheme === WorldTheme.SATELLITE_FACTORY ||
-          snapshot.worldTheme === WorldTheme.SOLAR_CLOCKWORK ||
-          snapshot.worldTheme === WorldTheme.BOSS_CARTOGRAPHER
-        ) {
-          topStrip = '#FFB703';
-        } else if (
-          snapshot.worldTheme === WorldTheme.HYPERBOREA_CORE ||
-          snapshot.worldTheme === WorldTheme.CARTOGRAPHY_VAULT
-        ) {
-          topStrip = '#00F5D4';
-        }
+        const pal = paletteFor(snapshot.worldTheme);
+        const topStrip = pal.platformTop;
 
         const sGrad = ctx.createLinearGradient(0, sy, 0, sy + sh);
-        sGrad.addColorStop(0, '#344B63');
-        sGrad.addColorStop(0.5, '#1F2D3D');
-        sGrad.addColorStop(1, '#141E29');
+        sGrad.addColorStop(0, pal.platformBodyTop);
+        sGrad.addColorStop(0.55, pal.platformBodyBot);
+        sGrad.addColorStop(1, '#0F1724');
         ctx.fillStyle = sGrad;
         ctx.fillRect(sx, sy, sw, sh);
 
@@ -262,23 +231,23 @@ export function drawPlatforms(
           }
         }
 
-        ctx.fillStyle = rgba(topStrip, 0.2);
+        ctx.fillStyle = rgba(topStrip, 0.22);
         ctx.fillRect(sx, sy - 3 * scale, sw, 4 * scale);
 
         ctx.fillStyle = topStrip;
         roundRectPath(ctx, sx, sy, sw, 8 * scale, 2.5 * scale);
         ctx.fill();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.fillStyle = rgba(pal.platformRim, 0.72);
         ctx.fillRect(sx + 2, sy + 0.5, Math.max(2, sw - 4), 2.4 * scale);
         ctx.fillStyle = rgba(topStrip, 0.85);
         const tuftStep = Math.max(10, 18 * scale);
         for (let tuftX = sx + 4 * scale; tuftX < sx + sw - 8 * scale; tuftX += tuftStep) {
           ctx.fillRect(tuftX, sy + 7.5 * scale, 5 * scale, 3 * scale);
         }
-        ctx.strokeStyle = 'rgba(148, 197, 255, 0.16)';
+        ctx.strokeStyle = rgba(pal.domeAccent, 0.24);
         ctx.lineWidth = 1.2;
         ctx.strokeRect(sx, sy, sw, sh);
-        ctx.fillStyle = 'rgba(6, 11, 18, 0.36)';
+        ctx.fillStyle = 'rgba(6, 11, 18, 0.42)';
         ctx.fillRect(sx, sy + sh - 2.5 * scale, sw, 2.5 * scale);
         drawPlatformThemeDecor(ctx, snapshot.worldTheme, sx, sy, sw, scale, p.x * 0.13, t);
         break;

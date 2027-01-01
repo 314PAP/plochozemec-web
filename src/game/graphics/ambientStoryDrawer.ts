@@ -56,7 +56,7 @@ function drawWorldSignBoard(
   const textW = ctx.measureText(text).width;
   const boardW = Math.min(viewWidth * 0.44, Math.max(76, textW + 16));
   const boardH = fontSize + 11;
-  const postH = 26 * s;
+  const postH = 42 * s;
 
   // Clamp top away from HUD (top ~44px in screen space)
   const rawBoardTop = groundScreenY - postH - boardH;
@@ -167,7 +167,7 @@ export function drawAmbientStoryElements(
   const t = snapshot.elapsedSeconds;
 
   // 1) In-world ambient signs (start, checkpoint, boss gate) — readable if pausing, ignorable if running
-  const startSpot = resolveSafeWorldX(snapshot, 195);
+  const startSpot = resolveSafeWorldX(snapshot, 188);
   if (startSpot) {
     drawWorldSignBoard(
       ctx,

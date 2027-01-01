@@ -4,7 +4,6 @@ import { computeLevelsCleared } from './data/AchievementEvaluator';
 import { computeTotalScore, LocalProgressRepository } from './data/LocalProgressRepository';
 import { isConfirmedPlayerSave, scheduleOnlineScoreSubmit } from './data/onlineLeaderboard';
 import {
-  GameMusicSituation,
   GameSoundEvent,
   WebHapticEngine,
   WebSoundEngine,
@@ -122,12 +121,22 @@ export const App: React.FC = () => {
   }, [sound]);
 
   useEffect(() => {
-    if (!authUser || viewState === GameState.MAIN_MENU || viewState === GameState.SUB_MENU) {
-      sound.setMusicSituation(GameMusicSituation.MAIN_MENU);
+    if (!authUser || !isConfirmedPlayerSave(save)) {
+      document.body.dataset.state = 'auth';
+      sound.setMenuTrack('menu');
     } else if (viewState === GameState.WORLD_MAP) {
-      sound.setMusicSituation(GameMusicSituation.WORLD_MAP);
+      document.body.dataset.state = 'world_map';
+      sound.setMenuTrack('world_map');
+    } else if (viewState === GameState.PLAYING || viewState === GameState.PAUSED) {
+      document.body.dataset.state = viewState === GameState.PAUSED ? 'paused' : 'playing';
+    } else if (viewState === GameState.SUB_MENU) {
+      document.body.dataset.state = 'sub_menu';
+      sound.setMenuTrack('menu');
+    } else {
+      document.body.dataset.state = 'title';
+      sound.setMenuTrack('menu');
     }
-  }, [authUser, viewState, sound]);
+  }, [authUser, save, viewState, sound]);
 
   const handleToggleLanguage = () => {
     const nextCode = isEnglish ? 'cs' : 'en';

@@ -172,52 +172,61 @@ export const FlatEarthTitleBackdropSvg: React.FC<{ className?: string }> = ({
       <rect x="954" y="220" width="4" height="4" opacity="0.5" />
     </g>
 
-    {/* Huge Glass Dome */}
-    <ellipse cx="640" cy="510" rx="580" ry="380" fill="url(#domeAura)" />
+    {/* Soft aurora ribbon & glass dome */}
+    <ellipse cx="640" cy="510" rx="590" ry="386" fill="url(#domeAura)" />
+    <path
+      d="M150 280 Q410 190, 640 245 T1130 270"
+      fill="none"
+      stroke="#39E75F"
+      strokeWidth="24"
+      strokeOpacity="0.09"
+      strokeLinecap="round"
+    />
     <path
       d="M70 520 C70 90, 1210 90, 1210 520"
       fill="none"
       stroke="#00E5FF"
       strokeWidth="6"
-      strokeOpacity="0.65"
+      strokeOpacity="0.68"
     />
     <path
       d="M120 520 C120 140, 1160 140, 1160 520"
       fill="none"
       stroke="#A8E6FF"
       strokeWidth="2"
-      strokeOpacity="0.3"
+      strokeOpacity="0.34"
     />
 
     {/* Local Sun & Moon */}
-    <circle cx="290" cy="250" r="95" fill="url(#sunAura)" />
-    <rect x="266" y="226" width="48" height="48" fill="#FFD600" />
-    <rect x="274" y="234" width="32" height="32" fill="#FFF3CC" />
+    <circle cx="290" cy="250" r="102" fill="url(#sunAura)" />
+    <circle cx="290" cy="250" r="26" fill="#FFD600" />
+    <circle cx="290" cy="250" r="16" fill="#FFF7D6" />
 
-    <circle cx="990" cy="240" r="80" fill="url(#moonAura)" />
-    <rect x="970" y="220" width="40" height="40" fill="#A8E6FF" />
-    <rect x="978" y="228" width="24" height="24" fill="#F4F8FF" />
+    <circle cx="990" cy="240" r="88" fill="url(#moonAura)" />
+    <circle cx="990" cy="240" r="21" fill="#A8E6FF" />
+    <circle cx="984" cy="236" r="12" fill="#F4F8FF" />
 
-    {/* Distant clouds */}
-    <g fill="#1A3A5A" opacity="0.65">
-      <rect x="160" y="390" width="160" height="24" />
-      <rect x="190" y="370" width="100" height="20" />
-      <rect x="880" y="376" width="200" height="26" />
-      <rect x="920" y="354" width="120" height="22" />
-      <rect x="520" y="420" width="180" height="20" />
+    {/* Layered clouds */}
+    <g fill="#1A3A5A" opacity="0.68">
+      <rect x="160" y="390" width="160" height="24" rx="12" />
+      <rect x="190" y="370" width="100" height="20" rx="10" />
+      <rect x="880" y="376" width="200" height="26" rx="13" />
+      <rect x="920" y="354" width="120" height="22" rx="11" />
+      <rect x="520" y="420" width="180" height="20" rx="10" />
     </g>
 
     {/* Flat Earth Ice Wall & Disk */}
     <rect x="40" y="514" width="1200" height="38" fill="#0088CC" />
+    <rect x="40" y="514" width="1200" height="8" fill="#38BDF8" opacity="0.45" />
     <rect x="40" y="502" width="1200" height="16" fill="#A8E6FF" />
     <rect x="40" y="500" width="210" height="14" fill="#F4F8FF" />
     <rect x="1030" y="500" width="210" height="14" fill="#F4F8FF" />
 
-    {/* Pixel continents on the disk */}
-    <rect x="280" y="492" width="220" height="22" fill="#218B43" />
-    <rect x="310" y="482" width="150" height="12" fill="#39E75F" />
-    <rect x="660" y="488" width="260" height="26" fill="#218B43" />
-    <rect x="700" y="476" width="180" height="14" fill="#39E75F" />
+    {/* Styled continents on the disk */}
+    <rect x="280" y="492" width="220" height="22" rx="6" fill="#218B43" />
+    <rect x="310" y="482" width="150" height="12" rx="5" fill="#39E75F" />
+    <rect x="660" y="488" width="260" height="26" rx="6" fill="#218B43" />
+    <rect x="700" y="476" width="180" height="14" rx="5" fill="#39E75F" />
 
     {/* Rocky underside */}
     <rect x="70" y="552" width="1140" height="62" fill="#232B3A" />

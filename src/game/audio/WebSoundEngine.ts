@@ -1,5 +1,7 @@
 import { WorldTheme } from '../../types/game';
-import { MusicMood, WarmSynthMusicEngine } from './WarmSynthMusicEngine';
+import { getTrackDisplayTitle, resolveTrackIdForLevel } from './musicTracksBonus';
+import { MusicTrackId } from './musicTrackTypes';
+import { MusicLayersState, WarmSynthMusicEngine } from './WarmSynthMusicEngine';
 
 export enum GameSoundEvent {
   JUMP = 'JUMP',
@@ -25,90 +27,30 @@ export enum GameSoundEvent {
   VICTORY = 'VICTORY',
 }
 
-export enum GameMusicSituation {
-  MAIN_MENU = 'MAIN_MENU',
-  WORLD_MAP = 'WORLD_MAP',
-  LEVEL_ADVENTURE = 'LEVEL_ADVENTURE',
-  BIOME_OCEAN = 'BIOME_OCEAN',
-  BIOME_ICE = 'BIOME_ICE',
-  BIOME_LAB = 'BIOME_LAB',
-  BIOME_FACTORY = 'BIOME_FACTORY',
-  BIOME_STUDIO = 'BIOME_STUDIO',
-  BIOME_COSMIC = 'BIOME_COSMIC',
-  PORTAL_OPEN = 'PORTAL_OPEN',
-  DANGER_CRITICAL = 'DANGER_CRITICAL',
-  BOSS_BATTLE = 'BOSS_BATTLE',
-  BOSS_RUSH = 'BOSS_RUSH',
+export interface ResolvedMusicState {
+  trackId: MusicTrackId;
+  layers: MusicLayersState;
 }
-
-const OCEAN_THEMES = new Set<WorldTheme>([WorldTheme.GLASS_OCEAN]);
-
-const ICE_THEMES = new Set<WorldTheme>([
-  WorldTheme.ICE_WALL,
-  WorldTheme.PENGUIN_FORTRESS,
-  WorldTheme.SILICON_TUNDRA,
-  WorldTheme.BOSS_ANTARCTICA,
-]);
-
-const FACTORY_THEMES = new Set<WorldTheme>([
-  WorldTheme.SATELLITE_FACTORY,
-  WorldTheme.SOLAR_CLOCKWORK,
-]);
-
-const STUDIO_THEMES = new Set<WorldTheme>([
-  WorldTheme.MOON_STUDIO,
-  WorldTheme.PERSPECTIVE_TOWER,
-]);
-
-const COSMIC_THEMES = new Set<WorldTheme>([
-  WorldTheme.FIRMAMENT_DOME,
-  WorldTheme.STAR_PROJECTOR,
-  WorldTheme.BERMUDA_VOID,
-  WorldTheme.EDGE_ABYSS,
-]);
-
-const LAB_THEMES = new Set<WorldTheme>([
-  WorldTheme.FOUCAULT_LAB,
-  WorldTheme.CARTOGRAPHY_VAULT,
-  WorldTheme.HYPERBOREA_CORE,
-]);
-
-const SITUATION_TO_MOOD: Record<GameMusicSituation, MusicMood> = {
-  [GameMusicSituation.MAIN_MENU]: 'menu',
-  [GameMusicSituation.WORLD_MAP]: 'map',
-  [GameMusicSituation.LEVEL_ADVENTURE]: 'adventure',
-  [GameMusicSituation.BIOME_OCEAN]: 'ocean',
-  [GameMusicSituation.BIOME_ICE]: 'ice',
-  [GameMusicSituation.BIOME_LAB]: 'lab',
-  [GameMusicSituation.BIOME_FACTORY]: 'factory',
-  [GameMusicSituation.BIOME_STUDIO]: 'studio',
-  [GameMusicSituation.BIOME_COSMIC]: 'cosmic',
-  [GameMusicSituation.PORTAL_OPEN]: 'portal',
-  [GameMusicSituation.DANGER_CRITICAL]: 'danger',
-  [GameMusicSituation.BOSS_BATTLE]: 'boss',
-  [GameMusicSituation.BOSS_RUSH]: 'boss_rush',
-};
 
 export const SituationalMusicResolver = {
   resolveForLevel(params: {
+    levelId?: string;
     theme: WorldTheme;
     isBonusBoss: boolean;
     isBossRush?: boolean;
     isBossActive?: boolean;
     isPortalUnlocked?: boolean;
     isCriticalDanger?: boolean;
-  }): GameMusicSituation {
-    if (params.isBossRush) return GameMusicSituation.BOSS_RUSH;
-    if (params.isBonusBoss || params.isBossActive) return GameMusicSituation.BOSS_BATTLE;
-    if (params.isCriticalDanger) return GameMusicSituation.DANGER_CRITICAL;
-    if (params.isPortalUnlocked) return GameMusicSituation.PORTAL_OPEN;
-    if (OCEAN_THEMES.has(params.theme)) return GameMusicSituation.BIOME_OCEAN;
-    if (ICE_THEMES.has(params.theme)) return GameMusicSituation.BIOME_ICE;
-    if (FACTORY_THEMES.has(params.theme)) return GameMusicSituation.BIOME_FACTORY;
-    if (STUDIO_THEMES.has(params.theme)) return GameMusicSituation.BIOME_STUDIO;
-    if (COSMIC_THEMES.has(params.theme)) return GameMusicSituation.BIOME_COSMIC;
-    if (LAB_THEMES.has(params.theme)) return GameMusicSituation.BIOME_LAB;
-    return GameMusicSituation.LEVEL_ADVENTURE;
+  }): ResolvedMusicState {
+    const trackId = resolveTrackIdForLevel(params.levelId, params.theme, Boolean(params.isBossRush));
+    return {
+      trackId,
+      layers: {
+        bossIntensity: Boolean(params.isBonusBoss || params.isBossActive || params.isBossRush),
+        dangerHeartbeat: Boolean(params.isCriticalDanger),
+        portalLift: Boolean(params.isPortalUnlocked),
+      },
+    };
   },
 };
 
@@ -151,7 +93,10 @@ export class WebSoundEngine {
   private sfxVolume = 0.85;
   private ducked = false;
   private paused = false;
-  private currentSituation: GameMusicSituation = GameMusicSituation.MAIN_MENU;
+  private currentMusicState: ResolvedMusicState = {
+    trackId: 'menu',
+    layers: { bossIntensity: false, dangerHeartbeat: false, portalLift: false },
+  };
   private synthMusic = new WarmSynthMusicEngine();
   private sfxPool = new Map<string, HTMLAudioElement[]>();
   private audioCtx: AudioContext | null = null;
@@ -192,7 +137,8 @@ export class WebSoundEngine {
       if (this.audioCtx.state === 'suspended') {
         void this.audioCtx.resume().catch(() => {});
       }
-      this.synthMusic.setMood(SITUATION_TO_MOOD[this.currentSituation]);
+      this.synthMusic.setTrack(this.currentMusicState.trackId);
+      this.synthMusic.setLayers(this.currentMusicState.layers);
       this.synthMusic.setVolume(this.musicVolume);
       this.synthMusic.setDucked(this.ducked);
       if (this.musicEnabled && !this.paused) {
@@ -206,7 +152,8 @@ export class WebSoundEngine {
     if (!enabled) {
       this.synthMusic.stop();
     } else if (this.userUnlocked && !this.paused) {
-      this.synthMusic.setMood(SITUATION_TO_MOOD[this.currentSituation]);
+      this.synthMusic.setTrack(this.currentMusicState.trackId);
+      this.synthMusic.setLayers(this.currentMusicState.layers);
       this.synthMusic.start();
     }
   }
@@ -231,17 +178,35 @@ export class WebSoundEngine {
     this.synthMusic.setDucked(ducked);
   }
 
-  setMusicSituation(situation: GameMusicSituation): void {
-    this.currentSituation = situation;
-    this.synthMusic.setMood(SITUATION_TO_MOOD[situation]);
+  setPauseMuffled(muffled: boolean): void {
+    this.synthMusic.setPausedMuffled(muffled);
+  }
+
+  setMusicState(next: ResolvedMusicState): void {
+    this.currentMusicState = next;
+    this.synthMusic.setTrack(next.trackId);
+    this.synthMusic.setLayers(next.layers);
     if (this.musicEnabled && this.userUnlocked && !this.paused) {
       this.synthMusic.start();
     }
   }
 
+  setMenuTrack(trackId: 'menu' | 'world_map'): void {
+    this.synthMusic.setPausedMuffled(false);
+    this.setMusicState({
+      trackId,
+      layers: { bossIntensity: false, dangerHeartbeat: false, portalLift: false },
+    });
+  }
+
+  getCurrentTrackTitle(isEnglish: boolean): string {
+    return getTrackDisplayTitle(this.currentMusicState.trackId, isEnglish);
+  }
+
   stopMusic(): void {
     this.paused = false;
     this.ducked = false;
+    this.synthMusic.setPausedMuffled(false);
     this.synthMusic.stop();
   }
 
@@ -252,8 +217,10 @@ export class WebSoundEngine {
 
   resumeAll(): void {
     this.paused = false;
+    this.synthMusic.setPausedMuffled(false);
     if (this.musicEnabled && this.userUnlocked) {
-      this.synthMusic.setMood(SITUATION_TO_MOOD[this.currentSituation]);
+      this.synthMusic.setTrack(this.currentMusicState.trackId);
+      this.synthMusic.setLayers(this.currentMusicState.layers);
       this.synthMusic.start();
     }
   }
@@ -261,13 +228,17 @@ export class WebSoundEngine {
   playSoundEvent(event: GameSoundEvent): void {
     if (event === GameSoundEvent.BOSS_ENCOUNTER_START) {
       this.playSoundEvent(GameSoundEvent.BOSS_WARNING);
-      this.setMusicSituation(GameMusicSituation.BOSS_BATTLE);
+      this.setMusicState({
+        trackId: this.currentMusicState.trackId,
+        layers: { ...this.currentMusicState.layers, bossIntensity: true },
+      });
       return;
     }
-    if (event === GameSoundEvent.VICTORY && this.musicEnabled && this.userUnlocked) {
-      this.synthMusic.playVictoryJingle();
-    } else if (event === GameSoundEvent.GAME_OVER && this.musicEnabled && this.userUnlocked) {
-      this.synthMusic.playDefeatJingle();
+    if (this.musicEnabled && this.userUnlocked) {
+      if (event === GameSoundEvent.VICTORY) this.synthMusic.playJingle('victory');
+      else if (event === GameSoundEvent.GAME_OVER) this.synthMusic.playJingle('defeat');
+      else if (event === GameSoundEvent.PORTAL_OPEN) this.synthMusic.playJingle('checkpoint');
+      else if (event === GameSoundEvent.COLLECTIBLE) this.synthMusic.playJingle('collectible');
     }
     if (!this.sfxEnabled || this.sfxVolume <= 0.01) return;
     const spec = SFX_SPECS[event];
@@ -338,27 +309,10 @@ export class WebHapticEngine {
     }
   }
 
-  vibrateJump(): void {
-    this.pulse(12);
-  }
-
-  vibrateSlap(): void {
-    this.pulse(16);
-  }
-
-  vibrateHit(): void {
-    this.pulse([18, 22, 26]);
-  }
-
-  vibrateCollectible(): void {
-    this.pulse(10);
-  }
-
-  vibrateHurt(): void {
-    this.pulse([35, 30, 50]);
-  }
-
-  vibrateVictory(): void {
-    this.pulse([20, 30, 20, 30, 45]);
-  }
+  vibrateJump(): void { this.pulse(12); }
+  vibrateSlap(): void { this.pulse(16); }
+  vibrateHit(): void { this.pulse([18, 22, 26]); }
+  vibrateCollectible(): void { this.pulse(10); }
+  vibrateHurt(): void { this.pulse([35, 30, 50]); }
+  vibrateVictory(): void { this.pulse([20, 30, 20, 30, 45]); }
 }

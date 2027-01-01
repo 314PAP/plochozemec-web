@@ -8,6 +8,7 @@ import {
 import { getStoryForLevel } from '../data/storyArcData';
 import { getBonusBossLevels, getMainCampaignLevels } from '../game/engine/LevelFactory';
 import { getLocalizedLevelTitle } from '../game/engine/levels/levelLocalizationsEn';
+import { paletteFor } from '../game/graphics/themePalettes';
 import { strings } from '../i18n/locale';
 import { GameProgressSave, SubMenuTab } from '../types/game';
 import { useScreenKeyboard } from './useScreenKeyboard';
@@ -101,6 +102,8 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
               const story = getStoryForLevel(level.id);
               const hasRelic = story ? collectibleSet.has(story.collectible.id) : false;
               const factLine = story ? (isEnglish ? story.checkpointFactEn : story.checkpointFactCz) : '';
+              const pal = paletteFor(level.worldTheme);
+              const thumbBg = `linear-gradient(90deg, ${pal.thumbnailStops[0]}, ${pal.thumbnailStops[1]}, ${pal.thumbnailStops[2]})`;
 
               return (
                 <button
@@ -109,7 +112,7 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
                   disabled={!unlocked}
                   title={factLine || undefined}
                   onClick={() => unlocked && onSelectLevel(level.id)}
-                  className={`flex min-h-0 flex-col justify-between overflow-hidden border-2 text-left transition ${
+                  className={`btn-press relative flex min-h-0 flex-col justify-between overflow-hidden border-2 text-left ${
                     !unlocked
                       ? 'cursor-not-allowed border-[#22354E] bg-[#0B1522]/82 opacity-65'
                       : level.isBonusBoss
@@ -120,9 +123,14 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
                   }`}
                   style={{
                     borderRadius: 'calc(var(--ui-radius) * 0.88)',
-                    padding: 'var(--ui-pad-sm) clamp(6px, 1.3dvw, 12px)',
+                    padding: 'calc(var(--ui-pad-sm) + 3px) clamp(6px, 1.3dvw, 12px) var(--ui-pad-sm)',
                   }}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[4px]"
+                    style={{ backgroundImage: thumbBg, opacity: unlocked ? 0.92 : 0.4 }}
+                  />
                   <div className="min-w-0">
                     <div className="flex items-start justify-between gap-1">
                       <span
