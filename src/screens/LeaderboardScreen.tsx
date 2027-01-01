@@ -1,7 +1,15 @@
-import React, { useState } from 'react';
-import { ArrowLeft, RefreshCw, Timer, Trophy } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, CloudUpload, Globe, RefreshCw, Timer, Trophy } from 'lucide-react';
 import { PipapDevBadge, RetroArcadeBackdrop } from '../components/ArcadeUiComponents';
 import { LocalProgressRepository } from '../data/LocalProgressRepository';
+import {
+  fetchOnlineLeaderboard,
+  OnlineLeaderboardEntry,
+  scheduleOnlineScoreSubmit,
+  slugifyPlayerName,
+  SubmitOnlineStatus,
+  submitOnlineScoreFromSave,
+} from '../data/onlineLeaderboard';
 import { formatTimeMillis, strings } from '../i18n/locale';
 import { KeyboardHintBadge, useScreenKeyboard } from './useScreenKeyboard';
 
@@ -20,11 +28,75 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
 }) => {
   const s = strings();
   const [tab, setTab] = useState<'score' | 'bossRush'>('score');
+  const [onlineEntries, setOnlineEntries] = useState<OnlineLeaderboardEntry[]>([]);
+  const [onlineState, setOnlineState] = useState<'loading' | 'online' | 'offline'>('loading');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<SubmitOnlineStatus | null>(null);
   const [, setTick] = useState(0);
 
-  const scores = repo.getLeaderboardEntries();
+  const save = repo.getCurrentProgress();
+  const mySlug = slugifyPlayerName(save.playerName);
+  const localScores = repo.getLeaderboardEntries();
   const rushRecords = repo.getBossRushRecords();
   useScreenKeyboard({ onBack });
+
+  const loadOnline = useCallback(async () => {
+    setOnlineState('loading');
+    const res = await fetchOnlineLeaderboard(20);
+    if (res.status === 'ok') {
+      setOnlineEntries(res.entries);
+      setOnlineState('online');
+    } else {
+      setOnlineEntries([]);
+      setOnlineState('offline');
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadOnline();
+    if (save.playerName.trim()) {
+      scheduleOnlineScoreSubmit(save, 600);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleRefresh = () => {
+    setTick((n) => n + 1);
+    void loadOnline();
+  };
+
+  const handleManualSubmit = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    setSubmitStatus(null);
+    const result = await submitOnlineScoreFromSave(repo.getCurrentProgress());
+    setSubmitStatus(result.status);
+    await loadOnline();
+    setSubmitting(false);
+  };
+
+  const showingOnline = onlineState === 'online' && onlineEntries.length > 0;
+  const statusBanner =
+    submitStatus === 'submitted'
+      ? {
+          text: isEnglish ? 'Score submitted online!' : 'Skóre odesláno online!',
+          cls: 'border-[#39E75F] bg-[#39E75F]/20 text-[#7DFF9C]',
+        }
+      : submitStatus === 'already-higher'
+        ? {
+            text: isEnglish
+              ? 'A higher score is already saved online.'
+              : 'Na serveru už je uloženo vyšší skóre.',
+            cls: 'border-[#FFD600] bg-[#FFD600]/20 text-[#FFE875]',
+          }
+        : submitStatus === 'error'
+          ? {
+              text: isEnglish
+                ? 'Submit failed (offline mode).'
+                : 'Odeslání selhalo (offline režim).',
+              cls: 'border-[#FF3D57] bg-[#FF3D57]/20 text-[#FF8A9B]',
+            }
+          : null;
 
   return (
     <RetroArcadeBackdrop>
@@ -50,66 +122,150 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
             <KeyboardHintBadge className="hidden lg:inline-flex" />
           </div>
 
-          <button
-            type="button"
-            onClick={() => setTick((n) => n + 1)}
-            className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#00E5FF]/60 bg-[#16263A] px-3 py-1.5 font-body text-sm font-bold text-[#5CEEFF] hover:bg-[#00E5FF]/20"
-          >
-            <RefreshCw className="h-4 w-4" />
-            {s.leaderboardRefresh}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleManualSubmit()}
+              disabled={submitting}
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#39E75F]/75 bg-[#39E75F]/20 px-3 py-1.5 font-body text-sm font-bold text-[#7DFF9C] hover:bg-[#39E75F]/30 disabled:opacity-60"
+            >
+              <CloudUpload className="h-4 w-4" />
+              {submitting
+                ? isEnglish ? 'Sending...' : 'Odesílám...'
+                : isEnglish ? 'Submit score online' : 'Odeslat skóre online'}
+            </button>
+            <button
+              type="button"
+              onClick={handleRefresh}
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#00E5FF]/60 bg-[#16263A] px-3 py-1.5 font-body text-sm font-bold text-[#5CEEFF] hover:bg-[#00E5FF]/20"
+            >
+              <RefreshCw className={`h-4 w-4 ${onlineState === 'loading' ? 'animate-spin' : ''}`} />
+              {s.leaderboardRefresh}
+            </button>
+          </div>
         </div>
 
-        <div className="flex gap-2.5">
-          <button
-            type="button"
-            onClick={() => setTab('score')}
-            className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-4 py-1.5 font-body font-bold ${
-              tab === 'score'
-                ? 'border-[#FFD600] bg-[#FFD600]/20 text-[#FFE875]'
-                : 'border-[#35547A] bg-[#0D1B2A]/90 text-[#CBE8FF]'
-            }`}
-            style={{ fontSize: 'clamp(0.86rem, 1.45vw, 1.02rem)' }}
-          >
-            <Trophy className="h-4 w-4" />
-            {s.leaderboardTabScore}
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('bossRush')}
-            className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-4 py-1.5 font-body font-bold ${
-              tab === 'bossRush'
-                ? 'border-[#FF3D57] bg-[#FF3D57]/20 text-[#FFB35C]'
-                : 'border-[#35547A] bg-[#0D1B2A]/90 text-[#CBE8FF]'
-            }`}
-            style={{ fontSize: 'clamp(0.86rem, 1.45vw, 1.02rem)' }}
-          >
-            <Timer className="h-4 w-4" />
-            {s.leaderboardTabBossRush}
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex gap-2.5">
+            <button
+              type="button"
+              onClick={() => setTab('score')}
+              className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-4 py-1.5 font-body font-bold ${
+                tab === 'score'
+                  ? 'border-[#FFD600] bg-[#FFD600]/20 text-[#FFE875]'
+                  : 'border-[#35547A] bg-[#0D1B2A]/90 text-[#CBE8FF]'
+              }`}
+              style={{ fontSize: 'clamp(0.86rem, 1.45vw, 1.02rem)' }}
+            >
+              <Trophy className="h-4 w-4" />
+              {s.leaderboardTabScore}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('bossRush')}
+              className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-4 py-1.5 font-body font-bold ${
+                tab === 'bossRush'
+                  ? 'border-[#FF3D57] bg-[#FF3D57]/20 text-[#FFB35C]'
+                  : 'border-[#35547A] bg-[#0D1B2A]/90 text-[#CBE8FF]'
+              }`}
+              style={{ fontSize: 'clamp(0.86rem, 1.45vw, 1.02rem)' }}
+            >
+              <Timer className="h-4 w-4" />
+              {s.leaderboardTabBossRush}
+            </button>
+          </div>
+
+          {tab === 'score' && (
+            <div className="flex items-center gap-1.5 rounded-xl border border-[#35547A] bg-[#0D1B2A]/90 px-3 py-1 font-body text-xs font-bold text-[#CBE8FF]">
+              <Globe className="h-3.5 w-3.5 text-[#5CEEFF]" />
+              {onlineState === 'loading'
+                ? isEnglish ? 'Loading online leaderboard...' : 'Načítám online žebříček...'
+                : showingOnline
+                  ? isEnglish ? 'Online leaderboard (top 20)' : 'Online žebříček (top 20)'
+                  : isEnglish ? 'Offline fallback (localStorage)' : 'Offline záloha (localStorage)'}
+            </div>
+          )}
         </div>
+
+        {statusBanner && (
+          <div className={`rounded-xl border-2 px-3.5 py-2 font-body text-sm font-bold ${statusBanner.cls}`}>
+            {statusBanner.text}
+          </div>
+        )}
 
         <div className="flex-1 overflow-y-auto pr-1">
           {tab === 'score' ? (
-            scores.length === 0 ? (
+            showingOnline ? (
+              <div className="space-y-2">
+                {onlineEntries.map((entry, idx) => {
+                  const isYou = entry.id === mySlug;
+                  return (
+                    <div
+                      key={entry.id}
+                      className={`flex items-center justify-between gap-3 rounded-xl border-2 px-4 py-2.5 ${
+                        isYou
+                          ? 'border-[#00E5FF] bg-[#00E5FF]/15'
+                          : 'border-[#35547A] bg-[#0D1B2A]/90'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="w-9 font-arcade text-base text-[#FFE875] tabular-nums">
+                          #{idx + 1}
+                        </span>
+                        <span className="shrink-0 text-xl" aria-hidden="true">
+                          {entry.avatar}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span aria-label="Online" className="text-sm">🌐</span>
+                            <span
+                              className="truncate font-body font-extrabold text-[#F4F8FF]"
+                              style={{ fontSize: 'clamp(0.95rem, 1.5vw, 1.12rem)' }}
+                            >
+                              {entry.name}
+                            </span>
+                            {isYou && (
+                              <span className="font-body text-xs font-bold text-[#5CEEFF]">
+                                ({s.leaderboardYouTag})
+                              </span>
+                            )}
+                          </div>
+                          <div className="font-body text-sm text-[#CBE8FF]">
+                            {s.leaderboardStatPrefix}: {entry.level}/22
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        className="font-arcade text-[#7DFF9C] tabular-nums"
+                        style={{ fontSize: 'clamp(0.95rem, 1.6vw, 1.2rem)' }}
+                      >
+                        {entry.score.toLocaleString(isEnglish ? 'en-US' : 'cs-CZ')}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : localScores.length === 0 ? (
               <div className="rounded-2xl border-2 border-[#35547A] bg-[#0D1B2A]/90 p-8 text-center font-body text-base text-[#D8ECFF]">
                 {s.leaderboardEmpty}
               </div>
             ) : (
               <div className="space-y-2">
-                {scores.map((entry, idx) => {
+                {localScores.map((entry, idx) => {
                   const isYou = entry.userId === currentUid;
                   return (
                     <div
                       key={`${entry.userId}_${idx}`}
                       className={`flex items-center justify-between gap-3 rounded-xl border-2 px-4 py-2.5 ${
                         isYou
-                          ? 'border-[#00E5FF] bg-[#0E2B3D]/92'
+                          ? 'border-[#00E5FF] bg-[#00E5FF]/15'
                           : 'border-[#35547A] bg-[#0D1B2A]/90'
                       }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-9 font-arcade text-base text-[#FFE875] tabular-nums">#{idx + 1}</span>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="w-9 font-arcade text-base text-[#FFE875] tabular-nums">
+                          #{idx + 1}
+                        </span>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <span
@@ -152,8 +308,10 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                   key={`${rec.userId}_${rec.updatedAtMillis}_${idx}`}
                   className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#FF3D57]/55 bg-[#1B1220]/90 px-4 py-2.5"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-9 font-arcade text-base text-[#FFB35C] tabular-nums">#{idx + 1}</span>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="w-9 font-arcade text-base text-[#FFB35C] tabular-nums">
+                      #{idx + 1}
+                    </span>
                     <div className="min-w-0">
                       <div className="truncate font-body text-base font-extrabold text-[#F4F8FF]">
                         {rec.displayName}

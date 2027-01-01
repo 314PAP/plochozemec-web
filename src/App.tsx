@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorBoundary, RotatePhoneOverlay } from './components/ArcadeUiComponents';
-import { LocalProgressRepository } from './data/LocalProgressRepository';
+import { computeLevelsCleared } from './data/AchievementEvaluator';
+import { computeTotalScore, LocalProgressRepository } from './data/LocalProgressRepository';
+import { scheduleOnlineScoreSubmit } from './data/onlineLeaderboard';
 import {
   GameMusicSituation,
   GameSoundEvent,
@@ -69,6 +71,14 @@ export const App: React.FC = () => {
     applyUiThemeToDocument(save.uiTheme);
   }, [save.uiTheme]);
 
+  const totalScore = useMemo(() => computeTotalScore(save), [save]);
+  const levelsCleared = useMemo(() => computeLevelsCleared(save), [save]);
+
+  useEffect(() => {
+    if (!authUser || !save.playerName.trim()) return;
+    scheduleOnlineScoreSubmit(save, 1800);
+  }, [authUser, save.playerName, save.selectedSkinId, totalScore, levelsCleared]);
+
   useEffect(() => {
     const unlock = () => {
       sound.unlockAudio();
@@ -101,6 +111,7 @@ export const App: React.FC = () => {
     sound.unlockAudio();
     const user = repo.signInLocal(displayName, isGuest);
     setAuthUser(user);
+    scheduleOnlineScoreSubmit(repo.getCurrentProgress(), 800, true);
     stateManagerRef.current.openMainMenu();
     syncViewFromManager();
   };
@@ -202,8 +213,9 @@ export const App: React.FC = () => {
           save={save}
           isEnglish={isEnglish}
           onUpdateName={(name) => {
-            repo.updatePlayerName(name);
+            const updated = repo.updatePlayerName(name);
             setAuthUser(repo.getAuthUser());
+            scheduleOnlineScoreSubmit(updated, 800, true);
           }}
           onUpdateAudio={(m, sf) => repo.updateAudioSettings(m, sf)}
           onUpdateVolumes={(mv, sv) => repo.updateAudioVolumes(mv, sv)}

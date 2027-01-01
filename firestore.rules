@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// Poznámka: Pravidla pro existující kolekce `users` a `leaderboard`
+// v Firebase konzoli (projekt plochazem-8c034, databáze
+// `ai-studio-android-plochoze-e3ded818-4088-4fe3-808b-83aa16a726a0`)
+// zůstávají beze změny. Tento soubor dokumentuje blok pro veřejný
+// webový žebříček `leaderboard_web` (jen podle jména, bez Firebase Auth).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isValidWebLeaderboardEntry(data) {
+      return data.keys().hasOnly(['name', 'score', 'level', 'avatar', 'updatedAt'])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 24
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 10000000
+        && data.level is int
+        && data.level >= 0
+        && data.level <= 1000
+        && data.avatar is string
+        && data.avatar.size() <= 16
+        && data.updatedAt == request.time;
+    }
+
+    match /leaderboard_web/{playerSlug} {
+      allow read: if true;
+      allow create: if isValidWebLeaderboardEntry(request.resource.data);
+      allow update: if isValidWebLeaderboardEntry(request.resource.data)
+        && request.resource.data.name == resource.data.name
+        && request.resource.data.score >= resource.data.score;
+      allow delete: if false;
+    }
+  }
+}

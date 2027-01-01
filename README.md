@@ -6,12 +6,22 @@ Retro 8-bitová satirická plošinovka **„Plochozemec Dominik: Odplata Pláca�
 - **10 odemykatelných 8-bitových skinů Dominika** a **9 achievementů**
 - **CZ / EN lokalizace**, retro chiptune hudba (`.ogg`/`.wav` + Web Audio fallback) a haptika
 - **Landscape-first responzivní design** (optimalizováno pro Samsung 915×412, 740×360, `100dvh`, `safe-area`, výzva k otočení telefonu na výšku, vícedotykové ovládání i klávesnice)
-- **Lokální ukládání bez registrace a Firebase** — skóre (jen přezdívka hráče), rekordy, skiny a nastavení se ukládají do `localStorage` s možností exportu JSON zálohy
+- **Lokální progress bez loginu + online žebříček** — postup, rekordy, skiny a nastavení se ukládají do `localStorage` (s exportem JSON zálohy); sdílený žebříček `leaderboard_web` běží přes veřejný Firebase Firestore jen podle jména profilu (bez Firebase Auth) s automatickým offline fallbackem
+- **Discord-style témata rozhraní** — **Discord Dark**, **Midnight**, **Blurple**, **Light** a **Klasické** v Nastavení
 - **Vylepšená grafika bez blikání** — parallax, jemný glow, částice, šetrný režim bouřky (bez stroboskopických záblesků)
 
 ## Ovládání
 - **Klávesnice:** `Šipky` / `A, D` pohyb • `Mezerník` / `W` / `Šipka nahoru` skok (i dvojitý skok) • `F` / `Enter` / `X` / `J` plácačka • `P` / `Esc` pauza
 - **Dotykový displej:** levá tlačítka `◀` / `▶`, pravá tlačítka `PLÁC!` a `SKOK` (podpora simultánního dotyku)
+
+## Online žebříček (Firebase Firestore, jen podle jména)
+- **Projekt:** `plochazem-8c034` (bez Analytics, bez Firebase Auth / loginu / hesla)
+- **Databáze:** `ai-studio-android-plochoze-e3ded818-4088-4fe3-808b-83aa16a726a0` (ne `(default)`)
+- **Kolekce:** `leaderboard_web`
+- **ID dokumentu:** slug jména hráče (`[a-z0-9-]`, bez diakritiky, max 40 znaků; prázdný slug → `p-<hash>`)
+- **Povolená pole (`hasOnly`):** `name` (1–24 znaků), `score` (int `0–10 000 000`), `level` (int `0–1000`, počet splněných levelů), `avatar` (max 16 znaků), `updatedAt` (`serverTimestamp()`)
+- **Pravidla (`firestore.rules`):** čtení veřejné; `create`/`update` jen validní 5polový dokument; `update` vyžaduje stejné `name` a `score >= dosavadní`; `delete` zakázáno. Existující pravidla pro `users`/`leaderboard` v konzoli zůstávají beze změny.
+- **Offline fallback:** pokud je Firestore nedostupný nebo prázdný, hra bez přerušení zobrazuje lokální záznamy z `localStorage`. Firebase SDK se načítá dynamicky (lazy import), aby hra fungovala i offline.
 
 ## Lokální spuštění
 ```bash
@@ -24,7 +34,7 @@ npm run dev
    ```bash
    npm run build:pages
    ```
-   (Projekt používá relativní cesty díky `base: './'` v `vite.config.ts`, takže vše včetně fontů, obrázků a zvuku funguje i v podsložce `/plochozemec-web/`.)
+   (Projekt používá relativní cesty díky `base: './'` v `vite.config.ts`, takže vše včetně fontů a zvuku funguje i v podsložce `/plochozemec-web/`.)
 2. Commitni a pushni složku `docs/` do větve `main`.
 3. V repozitáři na GitHubu otevři **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `/docs`**.
 
@@ -37,6 +47,7 @@ npm run dev
 3. Klikni **Deploy**.
 
 ## Vlastnictví & Čistota repozitáře
-Tento veřejný webový port **neobsahuje** žádný Android/Kotlin/Gradle kód, `google-services.json`, Firebase konfiguraci ani privátní klíče.
+Tento veřejný webový port **neobsahuje** žádný Android/Kotlin/Gradle kód, `google-services.json`, serverové klíče ani Firebase Auth. Obsahuje pouze veřejnou webovou konfiguraci Firestore pro sdílený žebříček `leaderboard_web`.
 
 Vytvořeno pod značkou **PIPAP DEV**.
+
