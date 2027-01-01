@@ -100,13 +100,14 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
               const stars = rec ? Math.max(rec.stars, computeLevelStars(rec.bestScore, rec.completed, level.isBonusBoss)) : 0;
               const story = getStoryForLevel(level.id);
               const hasRelic = story ? collectibleSet.has(story.collectible.id) : false;
-              const chapterLabel = story ? (isEnglish ? story.chapterEn : story.chapterCz) : '';
+              const factLine = story ? (isEnglish ? story.checkpointFactEn : story.checkpointFactCz) : '';
 
               return (
                 <button
                   key={level.id}
                   type="button"
                   disabled={!unlocked}
+                  title={factLine || undefined}
                   onClick={() => unlocked && onSelectLevel(level.id)}
                   className={`flex min-h-0 flex-col justify-between overflow-hidden border-2 text-left transition ${
                     !unlocked
@@ -136,12 +137,12 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
                         <Lock className="fluid-icon-sm text-[#7F9ABB]" />
                       )}
                     </div>
-                    {chapterLabel && (
+                    {factLine && (
                       <p
-                        className="fluid-sub-opt mt-0.5 line-clamp-1 font-body font-semibold text-[#CBE8FF]/90"
+                        className="fluid-sub-opt mt-0.5 line-clamp-1 font-body font-medium text-[#CBE8FF]/85"
                         style={{ fontSize: 'var(--ui-text-xs)' }}
                       >
-                        {chapterLabel}
+                        {factLine}
                       </p>
                     )}
                   </div>

@@ -1,12 +1,12 @@
 import { STORY_BONUS_BOSSES } from './storyArcBonus';
 import { STORY_WORLDS_1_TO_8 } from './storyArcWorlds1to8';
 import { STORY_WORLDS_9_TO_16 } from './storyArcWorlds9to16';
-import { StoryEpistemicTag, WorldStoryScript } from './storyTypes';
+import { WorldStoryScript } from './storyTypes';
 
 export type {
+  AmbientNpcRole,
+  AmbientNpcSpec,
   StoryCollectibleSpec,
-  StoryDialogueLine,
-  StoryEpistemicTag,
   WorldStoryScript,
 } from './storyTypes';
 
@@ -22,19 +22,4 @@ const STORY_MAP = new Map<string, WorldStoryScript>(
 
 export function getStoryForLevel(levelId: string): WorldStoryScript | undefined {
   return STORY_MAP.get(levelId);
-}
-
-export function getStoryTagLabel(tag: StoryEpistemicTag, isEnglish: boolean): string {
-  switch (tag) {
-    case 'obs':
-      return isEnglish ? 'Observation' : 'Pozorování';
-    case 'model':
-      return isEnglish ? 'Model' : 'Model';
-    case 'text':
-      return isEnglish ? 'Text reading' : 'Výklad textu';
-    case 'belief':
-      return isEnglish ? 'Belief' : 'Víra';
-    case 'story':
-      return isEnglish ? 'Story' : 'Příběh';
-  }
 }

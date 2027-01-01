@@ -56,12 +56,11 @@ function measureScreens(w, h) {
   const authH = 2 * t.pad + (t.textLg * 1.25 + (t.showSub ? t.textSm * 1.35 : 0)) + t.btnH + t.btnSm + t.btnLg + (t.textXs * 1.4) + 4 * t.gap + 2 * t.gapSm + 3;
   const pauseH = 2 * t.pad + t.btnSm + (2 * t.padSm + t.textSm * 1.3 + 14) + (t.btnLg + t.btnH + t.gapSm) + (t.showSub ? ctrlH : 0) + (t.showDecor ? factLineH : 0) + (3 + (t.showSub ? 1 : 0) + (t.showDecor ? 1 : 0)) * t.gap + 4;
   const endH = 2 * t.pad + t.textLg * 1.3 + (t.showSub ? t.textBase * 1.35 * 2 : 0) + (2 * t.padSm + t.textXs * 1.3 + t.textMd * 1.25) + (2 * t.padSm + t.textSm * 1.3 + (t.showSub ? t.textXs * 1.3 : 0)) + (t.btnLg + t.btnH + t.gapSm) + 4 * t.gap + 4;
-  const dialogH = 2 * t.pad + Math.max(t.textSm * 1.3, 18) + clamp(38, 8 * (h / 100), 56) + (t.textMd * 1.35 * 4) + t.btnLg + (t.showSub ? t.textXs * 1.3 : 0) + (t.showSub ? 4 : 3) * t.gap + 4;
   const mapMinRowH = 44;
   const mapRows = w >= 640 ? 2 : 4;
   const mapH = headerH + t.btnH + (mapRows * mapMinRowH + (mapRows - 1) * t.gapSm) + 2 * t.gap;
 
-  return { t, screens: { titleH, settingsH, authH, lbH, pauseH, endH, dialogH, mapH } };
+  return { t, screens: { titleH, settingsH, authH, lbH, pauseH, endH, mapH } };
 }
 
 const MATRIX = [
@@ -82,15 +81,15 @@ const MATRIX = [
 ];
 
 let failed = 0;
-console.log('Viewport             | innerH | title  | sett.  | auth   | lb     | pause  | end    | dialog | map    | btn/base');
-console.log('---------------------+--------+--------+--------+--------+--------+--------+--------+--------+--------+---------');
+console.log('Viewport             | innerH | title  | sett.  | auth   | lb     | pause  | end    | map    | btn/base');
+console.log('---------------------+--------+--------+--------+--------+--------+--------+--------+--------+---------');
 for (const [label, w, h] of MATRIX) {
   const { t, screens } = measureScreens(w, h);
   const overflow = Object.entries(screens).filter(([, val]) => val > t.innerH + 0.5);
   if (overflow.length > 0) failed++;
   const fmt = (v) => `${Math.round(v).toString().padStart(3)}${v <= t.innerH + 0.5 ? ' OK' : ' !!'}`;
   console.log(
-    `${label.padEnd(20)} | ${String(Math.round(t.innerH)).padStart(6)} | ${fmt(screens.titleH)} | ${fmt(screens.settingsH)} | ${fmt(screens.authH)} | ${fmt(screens.lbH)} | ${fmt(screens.pauseH)} | ${fmt(screens.endH)} | ${fmt(screens.dialogH)} | ${fmt(screens.mapH)} | ${t.btnH.toFixed(0)}/${t.textBase.toFixed(1)}`
+    `${label.padEnd(20)} | ${String(Math.round(t.innerH)).padStart(6)} | ${fmt(screens.titleH)} | ${fmt(screens.settingsH)} | ${fmt(screens.authH)} | ${fmt(screens.lbH)} | ${fmt(screens.pauseH)} | ${fmt(screens.endH)} | ${fmt(screens.mapH)} | ${t.btnH.toFixed(0)}/${t.textBase.toFixed(1)}`
   );
   if (overflow.length > 0) {
     console.log(`  OVERFLOW at ${label}:`, overflow.map(([k, v]) => `${k}=${v.toFixed(1)} > ${t.innerH.toFixed(1)}`).join(', '));

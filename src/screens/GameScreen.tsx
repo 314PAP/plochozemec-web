@@ -1,11 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckpointFactToast } from '../components/CheckpointFactToast';
 import { ControlsStrip } from '../components/ControlsStrip';
 import { GameEndModal, PauseModal } from '../components/GameEndModal';
 import { GameHudBar } from '../components/GameHudBar';
-import { LevelIntroModal } from '../components/LevelIntroModal';
+import { RelicPickupFlash } from '../components/RelicPickupFlash';
 import { isBossAlertBanner } from '../components/RunInboxPanel';
-import { StoryDialogueOverlay } from '../components/StoryDialogueOverlay';
 import { TouchGamepadOverlay } from '../components/TouchGamepadOverlay';
 import { evaluateAchievements } from '../data/AchievementEvaluator';
 import { LocalProgressRepository } from '../data/LocalProgressRepository';
@@ -15,15 +13,14 @@ import { FlatEarthSatire } from '../game/engine/FlatEarthSatire';
 import { GameEngine } from '../game/engine/GameEngine';
 import { GameStateManager } from '../game/engine/GameStateManager';
 import { buildLevel, findNextLevelId } from '../game/engine/LevelFactory';
-import { getLocalizedLevelIntro, getLocalizedLevelTitle } from '../game/engine/levels/levelLocalizationsEn';
 import { GameCanvas } from '../game/graphics/GameCanvas';
 import { evaluateBossRushRewardTier, GameLocale, getSkinSpec } from '../i18n/locale';
 import { DominikSkin, GameProgressSave, GameSnapshot } from '../types/game';
 import { GameCombatSystemsObserver } from './gameObserverTypes';
+import { useAmbientStory } from './useAmbientStory';
 import { useGameKeyboard } from './useGameKeyboard';
 import { useGameModalKeyboard } from './useGameModalKeyboard';
 import { useRunInbox } from './useRunInbox';
-import { useStoryDialogue } from './useStoryDialogue';
 import { useSubtitleQueue } from './useSubtitleQueue';
 
 export interface GameScreenProps {
@@ -46,7 +43,6 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [runSeed, setRunSeed] = useState(0);
   const [muted, setMuted] = useState(!save.musicEnabled && !save.sfxEnabled);
   const [victoryQuote, setVictoryQuote] = useState('');
-  const [introData, setIntroData] = useState<{ title: string; body: string; goal: string; isBoss: boolean } | null>(null);
   const [bossRushResult, setBossRushResult] = useState({
     completed: false, totalTimeMs: 0, totalScore: 0, newRecord: false, newRewards: [] as string[],
   });
@@ -56,7 +52,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   messagesModeRef.current = messagesMode;
   const { items: runInboxItems, cornerBadge, bossWarningText, pushItem, showBossWarning, resetInbox } = useRunInbox();
   const subs = useSubtitleQueue(save.readingSpeed ?? 'normal');
-  const story = useStoryDialogue(repo);
+  const story = useAmbientStory(repo);
   const viewportWidthRef = useRef(860);
   const engineRef = useRef<GameEngine | null>(null);
   const bossRushTimerRef = useRef<number | null>(null);
@@ -66,7 +62,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const onSelectLevelRef = useRef(onSelectLevel);
   const initializedKeyRef = useRef<string | null>(null);
   const blockedUntilRef = useRef(0);
-  const blockGameplayBriefly = useCallback((ms = 340) => { blockedUntilRef.current = performance.now() + ms; }, []);
+  const blockGameplayBriefly = useCallback((ms = 300) => { blockedUntilRef.current = performance.now() + ms; }, []);
 
   useEffect(() => { onSelectLevelRef.current = onSelectLevel; }, [onSelectLevel]);
   useEffect(() => () => { if (bossRushTimerRef.current) window.clearTimeout(bossRushTimerRef.current); }, []);
@@ -91,13 +87,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     } catch { /* Never disrupt active gameplay */ }
   }, [repo, pushItem, showToast]);
 
-  const resumeEngineAfterDialogue = useCallback(() => {
-    blockGameplayBriefly(360);
-    engineRef.current?.setPaused(false);
-  }, [blockGameplayBriefly]);
-
   const createEngineForLevel = useCallback((targetId: string) => {
     const level = buildLevel(targetId);
+    const levelStory = getStoryForLevel(targetId);
+    const bossLabel = levelStory
+      ? (GameLocale.isEnglish ? levelStory.bossNameEn : levelStory.bossNameCz)
+      : undefined;
+
     const observer: GameCombatSystemsObserver = {
       onPlayerJump: () => { sound.playSoundEvent(GameSoundEvent.JUMP); haptics.vibrateJump(); },
       onPlayerDoubleJump: () => { sound.playSoundEvent(GameSoundEvent.DOUBLE_JUMP); haptics.vibrateJump(); },
@@ -144,20 +140,15 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       onTeaBoost: () => sound.playSoundEvent(GameSoundEvent.TEA_BOOST),
       onBossWarning: () => {
         sound.playSoundEvent(GameSoundEvent.BOSS_WARNING);
-        showBossWarning(GameLocale.tr('POZOR: BOSS ARÉNA!', 'WARNING: BOSS ARENA!'));
+        showBossWarning(bossLabel ?? GameLocale.tr('POZOR: BOSS ARÉNA!', 'WARNING: BOSS ARENA!'));
       },
       onBossEncounterStarted: () => {
         sound.playSoundEvent(GameSoundEvent.BOSS_ENCOUNTER_START);
-        if (!stateManager.bossRush && story.openBoss(targetId, resumeEngineAfterDialogue)) {
-          engineRef.current?.setPaused(true);
-        } else {
-          showBossWarning(GameLocale.tr('BOSS SOUBOJ ZAČÍNÁ!', 'BOSS FIGHT STARTED!'), 2000);
-        }
+        showBossWarning(bossLabel ?? GameLocale.tr('BOSS SOUBOJ ZAČÍNÁ!', 'BOSS FIGHT STARTED!'), 2200);
       },
       onCheckpointReached: () => {
         sound.playSoundEvent(GameSoundEvent.COMBO_UP);
         haptics.vibrateCollectible();
-        story.triggerCheckpointFact(targetId);
       },
       onPortalUnlocked: () => sound.playSoundEvent(GameSoundEvent.PORTAL_OPEN),
       onGameOver: () => {
@@ -193,9 +184,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           }
         } else {
           story.awardStoryCollectible(targetId, false);
+          story.markChapterCleared(targetId);
           repo.recordLevelVictory(targetId, score, savedCount, elapsedMs, Math.max(1, snap?.starsEarned ?? 1));
           syncAchievements(0);
-          story.openEnd(targetId, () => blockGameplayBriefly(280));
         }
       },
     };
@@ -211,29 +202,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     engine.bannerMessage = null;
     lastBannerSigRef.current = '';
     resetInbox(); subs.resetQueue(); story.resetForRun();
-    if (!rush) {
-      engine.setPaused(true);
-      if (story.openStart(targetId, resumeEngineAfterDialogue)) {
-        setIntroData(null);
-      } else {
-        setIntroData({
-          title: getLocalizedLevelTitle(level),
-          body: getLocalizedLevelIntro(level),
-          goal: level.isBonusBoss
-            ? GameLocale.tr('Cíl: Poraz bosse a odemkni portál!', 'Goal: Defeat the boss to unlock the portal!')
-            : GameLocale.tr(`Cíl: Plácni všech ${level.enemies.length} globerů a skoč do portálu!`, `Goal: Slap all ${level.enemies.length} globers and reach the portal!`),
-          isBoss: level.isBonusBoss,
-        });
-      }
-    } else {
-      setIntroData(null);
-    }
+    engine.setPaused(false);
+    blockGameplayBriefly(180);
 
     handledEndRef.current = false;
     setBossRushResult({ completed: false, totalTimeMs: 0, totalScore: 0, newRecord: false, newRewards: [] });
     engineRef.current = engine; lastMusicSigRef.current = '';
     return engine;
-  }, [sound, haptics, repo, pushItem, showBossWarning, resetInbox, showToast, syncAchievements, stateManager, subs.resetQueue, story.resetForRun, story.openStart, story.openBoss, story.openEnd, story.triggerCheckpointFact, story.awardStoryCollectible, resumeEngineAfterDialogue, blockGameplayBriefly]);
+  }, [sound, haptics, repo, pushItem, showBossWarning, resetInbox, showToast, syncAchievements, stateManager, subs.resetQueue, story.resetForRun, story.awardStoryCollectible, story.markChapterCleared, blockGameplayBriefly]);
 
   const [snapshot, setSnapshot] = useState<GameSnapshot>(() => { initializedKeyRef.current = `${levelId}:${runSeed}`; return createEngineForLevel(levelId).snapshot(); });
 
@@ -244,29 +220,25 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     setSnapshot(createEngineForLevel(levelId).snapshot());
   }, [levelId, runSeed, createEngineForLevel]);
 
-  const startFromIntro = useCallback(() => { blockGameplayBriefly(360); setIntroData(null); engineRef.current?.setPaused(false); }, [blockGameplayBriefly]);
-  const resumeFromPause = useCallback(() => { blockGameplayBriefly(320); engineRef.current?.setPaused(false); }, [blockGameplayBriefly]);
+  const resumeFromPause = useCallback(() => { blockGameplayBriefly(280); engineRef.current?.setPaused(false); }, [blockGameplayBriefly]);
 
-  const storyOpen = Boolean(story.active);
-  const showEndModal = !storyOpen && (bossRushResult.completed || snapshot.isGameOver || (snapshot.isVictory && !snapshot.bossRushMode));
-  const gameplayActive = !introData && !storyOpen && !snapshot.isPaused && !showEndModal;
+  const showEndModal = bossRushResult.completed || snapshot.isGameOver || (snapshot.isVictory && !snapshot.bossRushMode);
+  const gameplayActive = !snapshot.isPaused && !showEndModal;
   const nextLevelId = findNextLevelId(snapshot.levelId);
   const levelStory = getStoryForLevel(snapshot.levelId);
   const storyBossName = levelStory ? (GameLocale.isEnglish ? levelStory.bossNameEn : levelStory.bossNameCz) : null;
 
   const bumpRunSeed = useCallback(() => setRunSeed((n) => n + 1), []);
   useGameModalKeyboard({
-    introOpen: Boolean(introData) || storyOpen,
     showEndModal,
-    isPaused: snapshot.isPaused || storyOpen,
+    isPaused: snapshot.isPaused,
     isVictory: snapshot.isVictory,
     bossRushMode: snapshot.bossRushMode,
     bossRushCompleted: bossRushResult.completed,
     nextLevelId,
     hasSubtitle: Boolean(subs.current),
     stateManager,
-    onStartFromIntro: storyOpen ? () => {} : startFromIntro,
-    onResumeFromPause: storyOpen ? () => {} : resumeFromPause,
+    onResumeFromPause: resumeFromPause,
     onSelectLevel,
     onBumpRunSeed: bumpRunSeed,
     onBackToMap,
@@ -345,15 +317,15 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         bossWarningText={bossWarningText}
         bossDisplayName={storyBossName}
         onToggleMute={handleToggleMute}
-        onTogglePause={() => { if (!introData && !storyOpen) engineRef.current?.togglePause(); }}
-        subtitleItem={introData || storyOpen ? null : subs.current}
+        onTogglePause={() => engineRef.current?.togglePause()}
+        subtitleItem={subs.current}
         subtitleVisible={subs.visible}
         subtitleQueuedCount={subs.queuedCount}
         subtitleActiveKey={subs.activeKey}
         onDismissSubtitle={subs.dismissCurrent}
       />
 
-      {gameplayActive && <CheckpointFactToast toast={story.toast} />}
+      {gameplayActive && <RelicPickupFlash flash={story.relicFlash} />}
       {gameplayActive && (
         <ControlsStrip isEnglish={GameLocale.isEnglish} variant="gameplay" autoHideMs={snapshot.levelId === 'world_1' ? 8500 : 5000} resetKey={`${levelId}:${runSeed}`} />
       )}
@@ -361,22 +333,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         <TouchGamepadOverlay onMoveChange={(dir) => engineRef.current?.dispatchMove(dir)} onJumpChange={(p) => engineRef.current?.dispatchJump(p)} onSlap={() => engineRef.current?.dispatchSlap()} slapCooldownFraction={snapshot.slapCooldownFraction} />
       )}
 
-      {story.active && (
-        <StoryDialogueOverlay
-          chapterTitle={story.active.chapterTitle}
-          lines={story.active.lines}
-          lineIndex={story.active.lineIndex}
-          isEnglish={GameLocale.isEnglish}
-          onNext={story.nextLine}
-          onSkip={story.skipDialogue}
-        />
-      )}
-
-      {introData && !storyOpen && !showEndModal && (
-        <LevelIntroModal title={introData.title} introText={introData.body} goalText={introData.goal} isBoss={introData.isBoss} onStart={startFromIntro} />
-      )}
-
-      {snapshot.isPaused && !introData && !storyOpen && !showEndModal && (
+      {snapshot.isPaused && !showEndModal && (
         <PauseModal
           musicVolume={save.musicVolume} sfxVolume={save.sfxVolume} musicEnabled={save.musicEnabled} sfxEnabled={save.sfxEnabled}
           runInbox={runInboxItems}

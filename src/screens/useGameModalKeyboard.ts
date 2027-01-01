@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { GameStateManager } from '../game/engine/GameStateManager';
 
 export interface GameModalKeyboardOptions {
-  introOpen: boolean;
   showEndModal: boolean;
   isPaused: boolean;
   isVictory: boolean;
@@ -11,7 +10,6 @@ export interface GameModalKeyboardOptions {
   nextLevelId: string | null;
   hasSubtitle: boolean;
   stateManager: GameStateManager;
-  onStartFromIntro: () => void;
   onResumeFromPause: () => void;
   onSelectLevel: (levelId: string) => void;
   onBumpRunSeed: () => void;
@@ -19,11 +17,11 @@ export interface GameModalKeyboardOptions {
   onDismissSubtitle: () => void;
 }
 
-/** Full PC keyboard navigation for intro / pause / end modals with repeat guard & debounce. */
+/** Full PC keyboard navigation for pause / end modals with repeat guard & debounce. */
 export function useGameModalKeyboard(opts: GameModalKeyboardOptions) {
   const {
-    introOpen, showEndModal, isPaused, isVictory, bossRushMode, bossRushCompleted,
-    nextLevelId, hasSubtitle, stateManager, onStartFromIntro, onResumeFromPause,
+    showEndModal, isPaused, isVictory, bossRushMode, bossRushCompleted,
+    nextLevelId, hasSubtitle, stateManager, onResumeFromPause,
     onSelectLevel, onBumpRunSeed, onBackToMap, onDismissSubtitle,
   } = opts;
 
@@ -32,16 +30,6 @@ export function useGameModalKeyboard(opts: GameModalKeyboardOptions) {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat) {
         if (e.key === ' ' || e.key === 'Enter') e.preventDefault();
-        return;
-      }
-      if (introOpen && !showEndModal) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          if (performance.now() >= modalOpenAt) onStartFromIntro();
-        } else if (e.key === 'Escape') {
-          e.preventDefault();
-          onBackToMap();
-        }
         return;
       }
       if (showEndModal) {
@@ -77,8 +65,8 @@ export function useGameModalKeyboard(opts: GameModalKeyboardOptions) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [
-    introOpen, showEndModal, isPaused, isVictory, bossRushMode, bossRushCompleted,
-    nextLevelId, hasSubtitle, stateManager, onStartFromIntro, onResumeFromPause,
+    showEndModal, isPaused, isVictory, bossRushMode, bossRushCompleted,
+    nextLevelId, hasSubtitle, stateManager, onResumeFromPause,
     onSelectLevel, onBumpRunSeed, onBackToMap, onDismissSubtitle,
   ]);
 }

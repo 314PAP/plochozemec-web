@@ -1,13 +1,13 @@
-export type StoryEpistemicTag = 'obs' | 'model' | 'text' | 'belief' | 'story';
+export type AmbientNpcRole = 'sloj' | 'radio' | 'surveyor' | 'baker' | 'watcher' | 'chronicler';
 
-export interface StoryDialogueLine {
-  speakerCz: string;
-  speakerEn: string;
-  portrait: string;
+export interface AmbientNpcSpec {
+  role: AmbientNpcRole;
+  nameCz: string;
+  nameEn: string;
+  bubbleCz: string;
+  bubbleEn: string;
+  xRatio: number;
   accent: string;
-  textCz: string;
-  textEn: string;
-  tag?: StoryEpistemicTag;
 }
 
 export interface StoryCollectibleSpec {
@@ -24,13 +24,15 @@ export interface WorldStoryScript {
   chapterCz: string;
   chapterEn: string;
   collectible: StoryCollectibleSpec;
-  enemyLabelCz?: string;
-  enemyLabelEn?: string;
   bossNameCz?: string;
   bossNameEn?: string;
-  startLines: StoryDialogueLine[];
-  bossIntroLines?: StoryDialogueLine[];
-  endLines: StoryDialogueLine[];
+  startSignCz: string;
+  startSignEn: string;
+  checkpointSignCz?: string;
+  checkpointSignEn?: string;
+  bossSignCz?: string;
+  bossSignEn?: string;
+  npc?: AmbientNpcSpec;
   checkpointFactCz: string;
   checkpointFactEn: string;
 }

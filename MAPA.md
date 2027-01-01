@@ -24,7 +24,7 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 - `AchievementEvaluator.ts` — výpočet postupů achievementů, bonus skóre
 - `progressHelpers.ts` — sanitizace `GameProgressSave`, `unlockNextStages`, `computeTotalScore`, klíče `localStorage`
 - `LocalProgressRepository.ts` — třída `LocalProgressRepository` (lokální profil, rekordy, žebříček, Boss Rush, `recordStoryProgress`, reset; bez JSON zálohy)
-- `storyTypes.ts`, `storyArcWorlds1to8.ts`, `storyArcWorlds9to16.ts`, `storyArcBonus.ts`, `storyArcData.ts` — integrovaný příběh „Dominik a kotel“ (dialogy, fakta k checkpointům, relikvie, názvy bossů pro 16 světů + 6 bonus bossů, CZ/EN)
+- `storyTypes.ts`, `storyArcWorlds1to8.ts`, `storyArcWorlds9to16.ts`, `storyArcBonus.ts`, `storyArcData.ts` — integrovaný ambientní příběh „Dominik a kotel“ (cedule do světa, přátelští NPC u trasy, fakta pro menu, relikvie, názvy bossů pro 16 světů + 6 bonus bossů, CZ/EN)
 
 ## `src/game/audio/`
 - `WebSoundEngine.ts` — `GameSoundEvent` (21), `GameMusicSituation` (9), `SituationalMusicResolver`, `WebSoundEngine` (relativní `./audio/`), `WebHapticEngine`
@@ -42,7 +42,7 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 ## `src/game/graphics/`
 - `PixelArtSprites.ts` + `spriteEnemies.ts` + `spriteCollectibles.ts` + `spriteDominik.ts` — ASCII pixel-art matice → offscreen canvas cache
 - `DominikRenderer.tsx` + `DominikSkinFlair.ts` — vykreslení Dominika, efektů skinů a plácačky + náhledová komponenta `DominikSpriteCanvas`
-- `GameBackdropRenderer.ts` + `themePalettes.ts` + `skyDrawers.ts` + `weatherOverlayDrawer.ts` + `worldPropDrawers.ts` — parallax pozadí, šetrné počasí bez blikání, plošiny, pasti, portál
+- `GameBackdropRenderer.ts` + `ambientStoryDrawer.ts` + `themePalettes.ts` + `skyDrawers.ts` + `weatherOverlayDrawer.ts` + `worldPropDrawers.ts` — parallax pozadí, šetrné počasí bez blikání, plošiny, pasti, portál, ambientní cedule a NPC s bublinami v dosahu
 - `GameCanvas.tsx` + `GameEntityDrawers.ts` + `GameOverlayDrawers.ts` — hlavní responzivní DPR canvas
 
 ## `src/components/` a `src/screens/`
@@ -55,9 +55,8 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 - `ControlsStrip.tsx` — okamžitě viditelný přehled ovládání (menu i neblokující nápověda při startu hry)
 - `PipapDevFacebookCard.tsx` — jemně animovaný odkaz PIPAP DEV na Facebook (min. 56 px, `prefers-reduced-motion`)
 - `SettingsTabPanels.tsx` — 3 kompaktní záložky Nastavení bez scrollování a bez JSON zálohy
-- `StoryDialogueOverlay.tsx` — znovupoužitelný in-game dialog (1 replika najednou, štítek Pozorování/Model/Výklad/Víra/Příběh, Další + Přeskočit >=56 px)
-- `CheckpointFactToast.tsx` — neblokující auto-fading toast pod horním HUD pro fakta z checkpointů a sebrané relikvie
-- `useStoryDialogue.ts` — hook pro řízení herních scén (`start`/`boss`/`end`), toastů a ukládání `storySeenIds`/`storyCollectibleIds`
-- `GameEndModal.tsx` — pauza a výsledkový modal bez scrollování (včetně zobrazení získané příběhové relikvie a Boss Rush)
-- `AuthScreen.tsx`, `TitleScreen.tsx`, `WorldMapScreen.tsx` (3 taby: 1–8 / 9–16 / Bonus), `LeaderboardScreen.tsx` (stránkování 5/str), `AchievementsScreen.tsx` (6/str), `SkinsScreen.tsx` (5/str), `BossRushScreen.tsx` (2 taby: Arény/Odměny), `SettingsScreen.tsx` (vycentrované), `GameScreen.tsx`, `gameObserverTypes.ts`
+- `RelicPickupFlash.tsx` — miniaturní neblokující záblesk (ikona + název relikvie) pod HUD bez faktů a bez klikání
+- `useAmbientStory.ts` — neblokující ukládání splněných kapitol/relikvií a krátkého záblesku při sebrání
+- `GameEndModal.tsx` — pauza a výsledkový modal bez scrollování (včetně zobrazení získané příběhové relikvie, faktu a Boss Rush)
+- `AuthScreen.tsx`, `TitleScreen.tsx`, `WorldMapScreen.tsx` (3 taby: 1–8 / 9–16 / Bonus + fakta v kartách), `LeaderboardScreen.tsx` (stránkování 5/str), `AchievementsScreen.tsx` (6/str), `SkinsScreen.tsx` (5/str), `BossRushScreen.tsx` (2 taby: Arény/Odměny), `SettingsScreen.tsx` (vycentrované), `GameScreen.tsx`, `gameObserverTypes.ts`
 - `src/App.tsx`, `src/main.tsx` — kořen aplikace

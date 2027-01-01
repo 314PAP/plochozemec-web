@@ -1,16 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { GameLocale } from '../../i18n/locale';
 import {
-  CollectibleKind,
   DominikSkin,
-  EnemyKind,
   GameplayMessagesMode,
   GameSnapshot,
-  isEnemyBoss,
-  ParticleShape,
-  ProjectileKind,
   SpecialAbilityType,
 } from '../../types/game';
+import { drawAmbientStoryElements } from './ambientStoryDrawer';
 import { drawDominik } from './DominikRenderer';
 import {
   drawCheckpointFlag,
@@ -24,14 +20,8 @@ import {
 } from './GameBackdropRenderer';
 import { drawCoinMagnetLines } from './biomeDecorDrawers';
 import { drawBossArenaGate } from './paintedWorldRenderer';
-import {
-  getCollectibleSprite,
-  getEnemySprite,
-  getSavedFlatEartherSprite,
-} from './PixelArtSprites';
-
-import { drawCollectibles, drawEnemies, drawProjectiles } from "./GameEntityDrawers";
-import { drawFloatingBubbles, drawGravityShockFlatEarthOverlay, drawOffscreenObjectiveIndicators, drawParticles } from "./GameOverlayDrawers";
+import { drawCollectibles, drawEnemies, drawProjectiles } from './GameEntityDrawers';
+import { drawFloatingBubbles, drawGravityShockFlatEarthOverlay, drawOffscreenObjectiveIndicators, drawParticles } from './GameOverlayDrawers';
 
 export interface GameCanvasProps {
   snapshot: GameSnapshot;
@@ -59,6 +49,17 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sizeRef = useRef<{ w: number; h: number }>({ w: 860, h: 480 });
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -109,6 +110,16 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     drawPlatforms(ctx, logicalW, snapshot, camX, scale);
     drawCheckpointFlag(ctx, logicalW, snapshot, camX, scale);
     drawBossArenaGate(ctx, logicalW, snapshot, camX, scale);
+    drawAmbientStoryElements(
+      ctx,
+      logicalW,
+      snapshot,
+      camX,
+      scale,
+      verticalOffsetPx,
+      GameLocale.isEnglish,
+      reducedMotion
+    );
     drawHazards(ctx, logicalW, snapshot, camX, scale);
     drawPortal(ctx, snapshot, camX, scale);
     drawCoinMagnetLines(ctx, logicalW, snapshot, camX, scale);
