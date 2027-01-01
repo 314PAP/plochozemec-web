@@ -134,8 +134,6 @@ export interface UiStrings {
   settingsResetConfirmBody: string;
   settingsResetConfirmYes: string;
   settingsResetCancel: string;
-  settingsExportBtn: string;
-  settingsExportSuccess: string;
 
   hudPause: string;
   hudLives: string;

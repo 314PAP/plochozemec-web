@@ -268,6 +268,15 @@ export class LocalProgressRepository {
     return this.commit({ ...this.currentSave, uiTheme: safeTheme });
   }
 
+  markKotelCardRead(cardId: string): GameProgressSave {
+    const clean = cardId.trim();
+    if (!clean || this.currentSave.readKotelCardIds.includes(clean)) return this.currentSave;
+    return this.commit({
+      ...this.currentSave,
+      readKotelCardIds: [...this.currentSave.readKotelCardIds, clean].slice(0, 40),
+    });
+  }
+
   recordBossRushCompletion(
     bossesCleared: number,
     timeMillis: number,
@@ -306,10 +315,6 @@ export class LocalProgressRepository {
     });
 
     return { save: nextSave, isNewRecord: isBetter, newlyUnlockedRewards };
-  }
-
-  exportToJsonString(): string {
-    return JSON.stringify(this.currentSave, null, 2);
   }
 
   resetProgress(): GameProgressSave {

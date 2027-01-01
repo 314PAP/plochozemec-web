@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ControlsStrip } from '../components/ControlsStrip';
 import { GameEndModal, PauseModal } from '../components/GameEndModal';
 import { GameHudBar } from '../components/GameHudBar';
 import { LevelIntroModal } from '../components/LevelIntroModal';
@@ -348,6 +349,15 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         subtitleActiveKey={subs.activeKey}
         onDismissSubtitle={subs.dismissCurrent}
       />
+
+      {gameplayActive && (
+        <ControlsStrip
+          isEnglish={GameLocale.isEnglish}
+          variant="gameplay"
+          autoHideMs={snapshot.levelId === 'world_1' ? 8500 : 5000}
+          resetKey={`${levelId}:${runSeed}`}
+        />
+      )}
 
       {!snapshot.isPaused && !introData && !showEndModal && (
         <TouchGamepadOverlay

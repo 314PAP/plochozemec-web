@@ -102,6 +102,7 @@ export enum SubMenuTab {
   ACHIEVEMENTS = 'ACHIEVEMENTS',
   SKINS = 'SKINS',
   BOSS_RUSH = 'BOSS_RUSH',
+  DEBATE_KOTEL = 'DEBATE_KOTEL',
   SETTINGS = 'SETTINGS',
 }
 
@@ -242,6 +243,7 @@ export interface GameProgressSave {
   readingSpeed: ReadingSpeed;
   gameplayMessagesMode: GameplayMessagesMode;
   uiTheme: UiThemeId;
+  readKotelCardIds: string[];
 }
 
 export interface LeaderboardEntry {

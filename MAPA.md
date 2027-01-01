@@ -48,7 +48,12 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 - `ArcadeUiComponents.tsx` — `PipapDevBadge`, `RotatePhoneOverlay`, `RetroArcadeBackdrop`, `DailyFactTickerCard`, `ArcadeStarsRow`, `PrivacyPolicyDialog`, `PixelSpritePreview`, `ErrorBoundary`
 - `TouchGamepadOverlay.tsx` — kompaktní průhledná rohová dotyková tlačítka (52–60 px, ~28 % opacity, rozšířený hit area, ikony, safe-area)
 - `GameHudBar.tsx` — jeden tenký průhledný HUD proužek (36 px na mobilu, 40 px na desktopu, ikony + čísla, tenký boss bar)
-- `src/hudTheme.css` — sdílené průhledné styly HUD a dotykového ovládání odvozené z Discord/classic témat
-- `GameEndModal.tsx` — pauza a výsledkový modal (včetně Boss Rush)
+- `src/hudTheme.css` — sdílené průhledné styly HUD, dotykového ovládání a animace karty PIPAP DEV
+- `ControlsStrip.tsx` — okamžitě viditelný přehled ovládání (menu i neblokující nápověda při startu hry)
+- `PipapDevFacebookCard.tsx` — jemně animovaný odkaz PIPAP DEV na Facebook (min. 56 px, `prefers-reduced-motion`)
+- `SettingsTabPanels.tsx` — 3 kompaktní záložky Nastavení bez scrollování a bez JSON zálohy
+- `KotelCardView.tsx`, `KotelChecklistView.tsx`, `DebateKotelScreen.tsx` — Kotel názorů (16 karet CZ/EN, checklist ukládaný per hráč)
+- `src/data/kotelStoryTypes.ts`, `kotelCardsCore.ts`, `kotelCardsBiblicalMethod.ts`, `kotelStoryData.ts` — obsah Kotle názorů
+- `GameEndModal.tsx` — pauza a výsledkový modal bez scrollování (včetně Boss Rush)
 - `AuthScreen.tsx`, `TitleScreen.tsx`, `WorldMapScreen.tsx`, `LeaderboardScreen.tsx`, `AchievementsScreen.tsx`, `SkinsScreen.tsx`, `BossRushScreen.tsx`, `SettingsScreen.tsx`, `GameScreen.tsx`, `gameObserverTypes.ts`
 - `src/App.tsx`, `src/main.tsx` — kořen aplikace

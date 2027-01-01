@@ -129,3 +129,58 @@ html[data-ui-theme="light"] .touch-pad-btn {
   background-color: color-mix(in srgb, var(--hud-base) 34%, transparent);
   color: var(--hud-fg);
 }
+
+/* PIPAP DEV Facebook card: gentle, non-flashing glow + slow sheen (prefers-reduced-motion safe) */
+@keyframes pipap-gentle-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--hud-accent) 42%, transparent),
+                0 6px 18px color-mix(in srgb, var(--hud-accent) 16%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--hud-accent) 82%, transparent),
+                0 8px 26px color-mix(in srgb, var(--hud-accent) 30%, transparent);
+  }
+}
+@keyframes pipap-slow-sheen {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  45%, 100% { transform: translateX(240%) skewX(-18deg); }
+}
+.pipap-fb-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, #1877f2 26%, var(--ui-panel, #0d1b2a)),
+    color-mix(in srgb, var(--hud-accent) 22%, var(--ui-panel, #0d1b2a))
+  );
+  border: 2px solid color-mix(in srgb, #1877f2 62%, var(--hud-accent));
+  animation: pipap-gentle-glow 4.6s ease-in-out infinite;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+.pipap-fb-card:hover,
+.pipap-fb-card:focus-visible {
+  transform: translateY(-1px);
+  border-color: #ffffff;
+}
+.pipap-fb-shine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 50%,
+    transparent 100%
+  );
+  animation: pipap-slow-sheen 6.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pipap-fb-card,
+  .pipap-fb-shine {
+    animation: none !important;
+  }
+  .pipap-fb-shine {
+    display: none;
+  }
+}

@@ -61,6 +61,7 @@ export function createDefaultProgressSave(): GameProgressSave {
     readingSpeed: 'normal',
     gameplayMessagesMode: 'menu',
     uiTheme: DEFAULT_UI_THEME,
+    readKotelCardIds: [],
   };
 }
 
@@ -168,6 +169,9 @@ export function sanitizeSave(raw: Partial<GameProgressSave> | null | undefined):
     readingSpeed: sanitizeReadingSpeed(raw.readingSpeed),
     gameplayMessagesMode: sanitizeGameplayMessagesMode(raw.gameplayMessagesMode),
     uiTheme: sanitizeUiTheme(raw.uiTheme),
+    readKotelCardIds: Array.isArray(raw.readKotelCardIds)
+      ? Array.from(new Set(raw.readKotelCardIds.filter((x): x is string => typeof x === 'string' && x.trim().length > 0))).slice(0, 40)
+      : [],
   };
 }
 
