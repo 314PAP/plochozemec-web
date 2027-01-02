@@ -1,32 +1,21 @@
 import { WorldTheme } from '../../types/game';
-import { isAudioCtxRunning, needsAudioResume, shouldStartMusicAfterUnlock } from './audioUnlockHelpers';
+import { playAudibleTestMelody, playSilentUnlockKick, playSoftUiUnlockTick } from './audioTestTone';
+import {
+  AudioDiagnosticSnapshot,
+  isAudioCtxRunning,
+  isTestSoundExplicitlyMuted,
+  needsAudioResume,
+  shouldRecreateAudioCtx,
+  shouldRetryResume,
+  shouldStartMusicAfterUnlock,
+  TestSoundResult,
+} from './audioUnlockHelpers';
 import { getTrackDisplayTitle, resolveTrackIdForLevel } from './musicTracksBonus';
 import { MusicTrackId } from './musicTrackTypes';
+import { GameSoundEvent, playProceduralSfx, SFX_SPECS } from './sfxSpecs';
 import { MusicLayersState, WarmSynthMusicEngine } from './WarmSynthMusicEngine';
 
-export enum GameSoundEvent {
-  JUMP = 'JUMP',
-  DOUBLE_JUMP = 'DOUBLE_JUMP',
-  LAND = 'LAND',
-  BOUNCE = 'BOUNCE',
-  FLYSWATTER_SWING = 'FLYSWATTER_SWING',
-  FLYSWATTER_HIT_FLY = 'FLYSWATTER_HIT_FLY',
-  COLLECTIBLE = 'COLLECTIBLE',
-  ABILITY_UNLOCKED = 'ABILITY_UNLOCKED',
-  SHIELD_HIT = 'SHIELD_HIT',
-  SHIELD_BREAK = 'SHIELD_BREAK',
-  PARRY = 'PARRY',
-  REFLECT = 'REFLECT',
-  TEA_BOOST = 'TEA_BOOST',
-  SPRAY_FREEZE = 'SPRAY_FREEZE',
-  BOSS_WARNING = 'BOSS_WARNING',
-  BOSS_ENCOUNTER_START = 'BOSS_ENCOUNTER_START',
-  PORTAL_OPEN = 'PORTAL_OPEN',
-  COMBO_UP = 'COMBO_UP',
-  HURT = 'HURT',
-  GAME_OVER = 'GAME_OVER',
-  VICTORY = 'VICTORY',
-}
+export { GameSoundEvent };
 
 export interface ResolvedMusicState {
   trackId: MusicTrackId;
@@ -55,38 +44,6 @@ export const SituationalMusicResolver = {
   },
 };
 
-interface SfxSpec {
-  src: string;
-  volume: number;
-  fallbackStartHz: number;
-  fallbackEndHz: number;
-  fallbackMs: number;
-  wave?: OscillatorType;
-}
-
-const SFX_SPECS: Record<Exclude<GameSoundEvent, GameSoundEvent.BOSS_ENCOUNTER_START>, SfxSpec> = {
-  [GameSoundEvent.JUMP]: { src: './audio/sfx_jump.wav', volume: 0.7, fallbackStartHz: 240, fallbackEndHz: 520, fallbackMs: 110, wave: 'triangle' },
-  [GameSoundEvent.DOUBLE_JUMP]: { src: './audio/sfx_double_jump.wav', volume: 0.72, fallbackStartHz: 330, fallbackEndHz: 680, fallbackMs: 120, wave: 'triangle' },
-  [GameSoundEvent.LAND]: { src: './audio/sfx_land.wav', volume: 0.5, fallbackStartHz: 140, fallbackEndHz: 62, fallbackMs: 75, wave: 'sine' },
-  [GameSoundEvent.BOUNCE]: { src: './audio/sfx_bounce.wav', volume: 0.78, fallbackStartHz: 210, fallbackEndHz: 780, fallbackMs: 175, wave: 'triangle' },
-  [GameSoundEvent.FLYSWATTER_SWING]: { src: './audio/sfx_slap.wav', volume: 0.82, fallbackStartHz: 420, fallbackEndHz: 140, fallbackMs: 95, wave: 'triangle' },
-  [GameSoundEvent.FLYSWATTER_HIT_FLY]: { src: './audio/sfx_glober_pop.wav', volume: 0.88, fallbackStartHz: 260, fallbackEndHz: 640, fallbackMs: 140, wave: 'triangle' },
-  [GameSoundEvent.COLLECTIBLE]: { src: './audio/sfx_collectible.wav', volume: 0.8, fallbackStartHz: 587, fallbackEndHz: 880, fallbackMs: 135, wave: 'sine' },
-  [GameSoundEvent.ABILITY_UNLOCKED]: { src: './audio/sfx_ability_unlocked.wav', volume: 0.86, fallbackStartHz: 392, fallbackEndHz: 784, fallbackMs: 220, wave: 'triangle' },
-  [GameSoundEvent.SHIELD_HIT]: { src: './audio/sfx_shield_hit.wav', volume: 0.8, fallbackStartHz: 520, fallbackEndHz: 320, fallbackMs: 110, wave: 'triangle' },
-  [GameSoundEvent.SHIELD_BREAK]: { src: './audio/sfx_shield_break.wav', volume: 0.84, fallbackStartHz: 460, fallbackEndHz: 110, fallbackMs: 210, wave: 'triangle' },
-  [GameSoundEvent.PARRY]: { src: './audio/sfx_parry.wav', volume: 0.9, fallbackStartHz: 494, fallbackEndHz: 988, fallbackMs: 165, wave: 'triangle' },
-  [GameSoundEvent.REFLECT]: { src: './audio/sfx_reflect.wav', volume: 0.85, fallbackStartHz: 440, fallbackEndHz: 880, fallbackMs: 120, wave: 'triangle' },
-  [GameSoundEvent.TEA_BOOST]: { src: './audio/sfx_tea_boost.wav', volume: 0.82, fallbackStartHz: 392, fallbackEndHz: 784, fallbackMs: 190, wave: 'sine' },
-  [GameSoundEvent.SPRAY_FREEZE]: { src: './audio/sfx_spray_freeze.wav', volume: 0.82, fallbackStartHz: 760, fallbackEndHz: 290, fallbackMs: 210, wave: 'sine' },
-  [GameSoundEvent.BOSS_WARNING]: { src: './audio/sfx_boss_warning.wav', volume: 0.88, fallbackStartHz: 220, fallbackEndHz: 330, fallbackMs: 260, wave: 'triangle' },
-  [GameSoundEvent.PORTAL_OPEN]: { src: './audio/sfx_portal_open.wav', volume: 0.88, fallbackStartHz: 440, fallbackEndHz: 880, fallbackMs: 250, wave: 'sine' },
-  [GameSoundEvent.COMBO_UP]: { src: './audio/sfx_combo_up.wav', volume: 0.82, fallbackStartHz: 523, fallbackEndHz: 784, fallbackMs: 130, wave: 'triangle' },
-  [GameSoundEvent.HURT]: { src: './audio/sfx_hurt.wav', volume: 0.82, fallbackStartHz: 210, fallbackEndHz: 78, fallbackMs: 185, wave: 'triangle' },
-  [GameSoundEvent.GAME_OVER]: { src: './audio/sfx_game_over.wav', volume: 0.82, fallbackStartHz: 294, fallbackEndHz: 110, fallbackMs: 360, wave: 'triangle' },
-  [GameSoundEvent.VICTORY]: { src: './audio/sfx_victory.wav', volume: 0.9, fallbackStartHz: 440, fallbackEndHz: 880, fallbackMs: 320, wave: 'triangle' },
-};
-
 export class WebSoundEngine {
   private musicEnabled = true;
   private sfxEnabled = true;
@@ -95,7 +52,10 @@ export class WebSoundEngine {
   private ducked = false;
   private paused = false;
   private documentHidden = false;
-  private resumeInFlight = false;
+  private lastResumeAttemptMs = 0;
+  private resumeAttempts = 0;
+  private lastError: string | null = null;
+  private firstTapCuePlayed = false;
   private currentMusicState: ResolvedMusicState = {
     trackId: 'menu',
     layers: { bossIntensity: false, dangerHeartbeat: false, portalLift: false },
@@ -107,6 +67,19 @@ export class WebSoundEngine {
 
   isRunning(): boolean {
     return isAudioCtxRunning(this.audioCtx?.state);
+  }
+
+  hasEverUnlocked(): boolean {
+    return this.firstTapCuePlayed;
+  }
+
+  getDiagnostic(): AudioDiagnosticSnapshot {
+    return {
+      state: this.audioCtx ? this.audioCtx.state : 'not created',
+      sampleRate: this.audioCtx ? Math.round(this.audioCtx.sampleRate || 0) || null : null,
+      resumeAttempts: this.resumeAttempts,
+      lastError: this.lastError,
+    };
   }
 
   onRunningChange(listener: () => void): () => void {
@@ -121,31 +94,36 @@ export class WebSoundEngine {
   }
 
   private ensureContext(): AudioContext | null {
+    if (this.audioCtx && shouldRecreateAudioCtx(this.audioCtx.state)) {
+      this.audioCtx = null;
+      this.stateChangeBound = false;
+      this.lastResumeAttemptMs = 0;
+    }
     if (this.audioCtx) return this.audioCtx;
     if (typeof window === 'undefined') return null;
     const Ctx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return null;
+    if (!Ctx) {
+      this.lastError = 'AudioContext unavailable';
+      return null;
+    }
     try {
       this.audioCtx = new Ctx();
+      this.lastError = null;
       this.synthMusic.attachContext(this.audioCtx);
       if (!this.stateChangeBound) {
         this.stateChangeBound = true;
         this.audioCtx.addEventListener?.('statechange', () => {
+          if (this.audioCtx?.state === 'running') {
+            this.synthMusic.resyncSchedule();
+          }
           this.syncMusicAfterStateChange();
           this.notifyStateChange();
         });
       }
-      // Subtle silent buffer kick unlocks WebKit/Android Chrome reliably inside user gesture
-      try {
-        const silentBuf = this.audioCtx.createBuffer(1, 1, 22050);
-        const src = this.audioCtx.createBufferSource();
-        src.buffer = silentBuf;
-        src.connect(this.audioCtx.destination);
-        src.start(0);
-      } catch { /* ignore silent buffer restriction */ }
-    } catch {
+    } catch (err) {
+      this.lastError = err instanceof Error ? err.message : 'create AudioContext failed';
       return null;
     }
     return this.audioCtx;
@@ -169,9 +147,20 @@ export class WebSoundEngine {
     }
   }
 
-  unlockAudio(): void {
+  private maybePlayFirstTapCue(ctx: AudioContext): void {
+    if (this.firstTapCuePlayed || !isAudioCtxRunning(ctx.state)) return;
+    this.firstTapCuePlayed = true;
+    if (this.sfxEnabled && this.sfxVolume > 0) {
+      try { playSoftUiUnlockTick(ctx, this.sfxVolume); } catch { /* ignore */ }
+    }
+  }
+
+  unlockAudio(options?: { playTapCue?: boolean; force?: boolean }): void {
     const ctx = this.ensureContext();
-    if (!ctx) return;
+    if (!ctx) {
+      this.notifyStateChange();
+      return;
+    }
 
     this.synthMusic.attachContext(ctx);
     this.synthMusic.setTrack(this.currentMusicState.trackId);
@@ -179,24 +168,98 @@ export class WebSoundEngine {
     this.synthMusic.setVolume(this.musicVolume);
     this.synthMusic.setDucked(this.ducked);
 
-    if (needsAudioResume(ctx.state) && !this.resumeInFlight) {
-      this.resumeInFlight = true;
-      void ctx
-        .resume()
-        .then(() => {
-          this.resumeInFlight = false;
-          this.syncMusicAfterStateChange();
-          this.notifyStateChange();
-        })
-        .catch(() => {
-          this.resumeInFlight = false;
-          this.notifyStateChange();
-        });
+    if (needsAudioResume(ctx.state)) {
+      try { playSilentUnlockKick(ctx); } catch { /* ignore */ }
+      const nowMs = Date.now();
+      if (shouldRetryResume({ state: ctx.state, lastAttemptMs: this.lastResumeAttemptMs, nowMs, force: options?.force })) {
+        this.lastResumeAttemptMs = nowMs;
+        this.resumeAttempts += 1;
+        void ctx
+          .resume()
+          .then(() => {
+            this.lastError = null;
+            this.synthMusic.resyncSchedule();
+            this.syncMusicAfterStateChange();
+            if (options?.playTapCue) this.maybePlayFirstTapCue(ctx);
+            this.notifyStateChange();
+          })
+          .catch((err: unknown) => {
+            this.lastError = err instanceof Error ? err.message : 'resume rejected';
+            this.notifyStateChange();
+          });
+      }
+      this.notifyStateChange();
       return;
     }
 
+    this.synthMusic.resyncSchedule();
     this.syncMusicAfterStateChange();
+    if (options?.playTapCue) this.maybePlayFirstTapCue(ctx);
     this.notifyStateChange();
+  }
+
+  playTestTone(): TestSoundResult {
+    const explicitlyMuted = isTestSoundExplicitlyMuted({
+      musicEnabled: this.musicEnabled,
+      sfxEnabled: this.sfxEnabled,
+      musicVolume: this.musicVolume,
+      sfxVolume: this.sfxVolume,
+    });
+    const ctx = this.ensureContext();
+    if (!ctx) {
+      this.notifyStateChange();
+      return { ok: false, status: 'unavailable', state: 'not created', sampleRate: null };
+    }
+    if (explicitlyMuted) {
+      this.unlockAudio({ force: true });
+      const d = this.getDiagnostic();
+      return { ok: false, status: 'muted', state: d.state, sampleRate: d.sampleRate };
+    }
+
+    try { playSilentUnlockKick(ctx); } catch { /* ignore */ }
+    const targetPeak = Math.max(0.24, Math.min(0.42, Math.max(this.sfxVolume, this.musicVolume) * 0.42));
+
+    if (needsAudioResume(ctx.state)) {
+      this.lastResumeAttemptMs = Date.now();
+      this.resumeAttempts += 1;
+      void ctx
+        .resume()
+        .then(() => {
+          this.lastError = null;
+          this.synthMusic.resyncSchedule();
+          this.syncMusicAfterStateChange();
+          if (isAudioCtxRunning(ctx.state)) {
+            this.firstTapCuePlayed = true;
+            try { playAudibleTestMelody(ctx, targetPeak); } catch { /* ignore */ }
+          }
+          this.notifyStateChange();
+        })
+        .catch((err: unknown) => {
+          this.lastError = err instanceof Error ? err.message : 'resume rejected';
+          this.notifyStateChange();
+        });
+      const d = this.getDiagnostic();
+      return { ok: false, status: 'queued', state: d.state, sampleRate: d.sampleRate };
+    }
+
+    if (!isAudioCtxRunning(ctx.state)) {
+      const d = this.getDiagnostic();
+      return { ok: false, status: 'suspended', state: d.state, sampleRate: d.sampleRate };
+    }
+
+    this.firstTapCuePlayed = true;
+    this.syncMusicAfterStateChange();
+    try {
+      playAudibleTestMelody(ctx, targetPeak);
+    } catch (err) {
+      this.lastError = err instanceof Error ? err.message : 'test tone failed';
+      this.notifyStateChange();
+      const d = this.getDiagnostic();
+      return { ok: false, status: 'suspended', state: d.state, sampleRate: d.sampleRate };
+    }
+    this.notifyStateChange();
+    const d = this.getDiagnostic();
+    return { ok: true, status: 'played', state: d.state, sampleRate: d.sampleRate };
   }
 
   handleVisibilityChange(hidden: boolean): void {
@@ -205,10 +268,12 @@ export class WebSoundEngine {
       this.synthMusic.stop();
       return;
     }
+    this.lastResumeAttemptMs = 0;
     if (this.audioCtx && needsAudioResume(this.audioCtx.state)) {
-      this.unlockAudio();
+      this.unlockAudio({ force: true });
       return;
     }
+    this.synthMusic.resyncSchedule();
     this.syncMusicAfterStateChange();
   }
 
@@ -309,37 +374,11 @@ export class WebSoundEngine {
       else if (event === GameSoundEvent.PORTAL_OPEN) this.synthMusic.playJingle('checkpoint');
       else if (event === GameSoundEvent.COLLECTIBLE) this.synthMusic.playJingle('collectible');
     }
-    if (!this.sfxEnabled || this.sfxVolume <= 0.01) return;
+    if (!this.sfxEnabled || this.sfxVolume <= 0) return;
     const spec = SFX_SPECS[event];
-    if (!spec) return;
-    this.playFallbackSynth(spec);
-  }
-
-  private playFallbackSynth(spec: SfxSpec): void {
-    if (!this.audioCtx || !this.isRunning()) return;
+    if (!spec || !this.audioCtx || !this.isRunning()) return;
     try {
-      const now = this.audioCtx.currentTime;
-      const dur = spec.fallbackMs / 1000;
-      const osc = this.audioCtx.createOscillator();
-      const filter = this.audioCtx.createBiquadFilter();
-      const gain = this.audioCtx.createGain();
-      osc.type = spec.wave ?? 'triangle';
-      osc.frequency.setValueAtTime(spec.fallbackStartHz, now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(48, spec.fallbackEndHz), now + dur);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(1600, now);
-
-      const vol = Math.max(0.015, Math.min(0.32, spec.volume * this.sfxVolume * 0.28));
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(vol, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.015);
+      playProceduralSfx(this.audioCtx, spec, this.sfxVolume);
     } catch {
       // Ignore synth playback failure
     }

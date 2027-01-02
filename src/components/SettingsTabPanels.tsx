@@ -12,11 +12,13 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { AudioDiagnosticSnapshot, TestSoundResult } from '../game/audio/audioUnlockHelpers';
 import { getReadingSpeedLabel, READING_SPEED_OPTIONS } from '../game/engine/subtitleTiming';
 import { UI_THEME_OPTIONS, UiThemeId } from '../game/engine/uiThemes';
 import { TOUCH_CONTROLS_DEFAULT_MODE, TOUCH_CONTROLS_DEFAULT_OPACITY, TOUCH_CONTROLS_DEFAULT_SCALE } from '../data/touchControlsHelpers';
 import { strings } from '../i18n/locale';
 import { GameplayMessagesMode, GameProgressSave, ReadingSpeed, TouchControlsMode } from '../types/game';
+import { AudioDiagnosticStrip } from './AudioDiagnosticStrip';
 
 export type SettingsTabId = 'audio' | 'game' | 'profile';
 
@@ -26,6 +28,9 @@ export interface SettingsAudioTabProps {
   onUpdateAudio: (musicEnabled: boolean, sfxEnabled: boolean) => void;
   onUpdateVolumes: (musicVol: number, sfxVol: number) => void;
   onPreviewSfx: () => void;
+  getAudioDiagnostic: () => AudioDiagnosticSnapshot;
+  subscribeAudioState: (listener: () => void) => () => void;
+  onTestSound: () => TestSoundResult;
   onUpdateUiTheme: (theme: UiThemeId) => void;
 }
 
@@ -35,9 +40,12 @@ export const SettingsAudioTab: React.FC<SettingsAudioTabProps> = ({
   onUpdateAudio,
   onUpdateVolumes,
   onPreviewSfx,
+  getAudioDiagnostic,
+  subscribeAudioState,
+  onTestSound,
   onUpdateUiTheme,
 }) => (
-  <div className="flex flex-col" style={{ gap: 'var(--ui-gap)' }}>
+  <div className="flex flex-col" style={{ gap: 'var(--ui-gap-sm)' }}>
     <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 'var(--ui-gap-sm)' }}>
       <div
         className="rounded-xl border border-[#35547A] bg-[#122235]/90"
@@ -113,6 +121,13 @@ export const SettingsAudioTab: React.FC<SettingsAudioTabProps> = ({
         />
       </div>
     </div>
+
+    <AudioDiagnosticStrip
+      isEnglish={isEnglish}
+      getDiagnostic={getAudioDiagnostic}
+      subscribeAudioState={subscribeAudioState}
+      onTestSound={onTestSound}
+    />
 
     <div>
       <div

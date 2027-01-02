@@ -107,26 +107,32 @@ export const App: React.FC = () => {
   }, [authUser, save.nameConfirmed, save.playerName, save.profileAvatar, save.selectedSkinId, totalScore, levelsCleared]);
 
   useEffect(() => {
+    const syncBodyAudioDataset = () => {
+      const d = sound.getDiagnostic();
+      document.body.dataset.audioState = d.state;
+      document.body.dataset.audioSampleRate = d.sampleRate ? String(d.sampleRate) : '';
+    };
     const unlock = () => {
-      if (!sound.isRunning()) {
-        sound.unlockAudio();
+      if (!sound.isRunning() || !sound.hasEverUnlocked()) {
+        sound.unlockAudio({ playTapCue: !sound.hasEverUnlocked(), force: true });
       }
     };
     const onVisibility = () => {
       sound.handleVisibilityChange(document.hidden);
     };
-    window.addEventListener('pointerdown', unlock, { passive: true, capture: true });
+    // Use trusted user-activation events (Android Chrome may ignore pointerdown for AudioContext.resume)
     window.addEventListener('touchend', unlock, { passive: true, capture: true });
+    window.addEventListener('pointerup', unlock, { passive: true, capture: true });
+    window.addEventListener('click', unlock, { passive: true, capture: true });
     window.addEventListener('keydown', unlock, { passive: true, capture: true });
     document.addEventListener('visibilitychange', onVisibility);
-    // Expose current AudioContext running state for headless diagnostics only (non-visual)
-    const unsubAudio = sound.onRunningChange(() => {
-      document.body.dataset.audioState = sound.isRunning() ? 'running' : 'locked';
-    });
+    syncBodyAudioDataset();
+    const unsubAudio = sound.onRunningChange(syncBodyAudioDataset);
     return () => {
       unsubAudio();
-      window.removeEventListener('pointerdown', unlock, { capture: true });
       window.removeEventListener('touchend', unlock, { capture: true });
+      window.removeEventListener('pointerup', unlock, { capture: true });
+      window.removeEventListener('click', unlock, { capture: true });
       window.removeEventListener('keydown', unlock, { capture: true });
       document.removeEventListener('visibilitychange', onVisibility);
     };
@@ -157,7 +163,7 @@ export const App: React.FC = () => {
   };
 
   const handleEnterGame = (displayName: string, avatar: string) => {
-    sound.unlockAudio();
+    sound.unlockAudio({ playTapCue: !sound.hasEverUnlocked(), force: true });
     const user = repo.signInLocal(displayName, false, avatar);
     if (!user) return;
     setAuthUser(user);
@@ -170,7 +176,7 @@ export const App: React.FC = () => {
   };
 
   const handleStartCampaign = () => {
-    sound.unlockAudio();
+    sound.unlockAudio({ playTapCue: !sound.hasEverUnlocked(), force: true });
     const latestUnlocked = save.unlockedLevelIds.filter((id) => id.startsWith('world_'));
     const nextId =
       latestUnlocked.find((id) => !save.levelRecords[id]?.completed) ??
@@ -278,6 +284,9 @@ export const App: React.FC = () => {
           onUpdateAudio={(m, sf) => repo.updateAudioSettings(m, sf)}
           onUpdateVolumes={(mv, sv) => repo.updateAudioVolumes(mv, sv)}
           onPreviewSfx={() => sound.playSoundEvent(GameSoundEvent.COLLECTIBLE)}
+          getAudioDiagnostic={() => sound.getDiagnostic()}
+          subscribeAudioState={(listener) => sound.onRunningChange(listener)}
+          onTestSound={() => sound.playTestTone()}
           onUpdateHaptics={(en) => repo.updateHapticsEnabled(en)}
           onUpdateLanguage={(code) => repo.updateLanguage(code)}
           onUpdateReadingSpeed={(speed) => repo.updateReadingSpeed(speed)}

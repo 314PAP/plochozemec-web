@@ -8,6 +8,7 @@ import {
   SettingsProfileTab,
   SettingsTabId,
 } from '../components/SettingsTabPanels';
+import { AudioDiagnosticSnapshot, TestSoundResult } from '../game/audio/audioUnlockHelpers';
 import { strings } from '../i18n/locale';
 import { GameplayMessagesMode, GameProgressSave, ReadingSpeed, TouchControlsMode, UiThemeId } from '../types/game';
 import { useScreenKeyboard } from './useScreenKeyboard';
@@ -19,6 +20,9 @@ export interface SettingsScreenProps {
   onUpdateAudio: (musicEnabled: boolean, sfxEnabled: boolean) => void;
   onUpdateVolumes: (musicVol: number, sfxVol: number) => void;
   onPreviewSfx: () => void;
+  getAudioDiagnostic: () => AudioDiagnosticSnapshot;
+  subscribeAudioState: (listener: () => void) => () => void;
+  onTestSound: () => TestSoundResult;
   onUpdateHaptics: (enabled: boolean) => void;
   onUpdateLanguage: (code: 'cs' | 'en') => void;
   onUpdateReadingSpeed: (speed: ReadingSpeed) => void;
@@ -37,6 +41,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onUpdateAudio,
   onUpdateVolumes,
   onPreviewSfx,
+  getAudioDiagnostic,
+  subscribeAudioState,
+  onTestSound,
   onUpdateHaptics,
   onUpdateLanguage,
   onUpdateReadingSpeed,
@@ -131,6 +138,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 onUpdateAudio={onUpdateAudio}
                 onUpdateVolumes={onUpdateVolumes}
                 onPreviewSfx={onPreviewSfx}
+                getAudioDiagnostic={getAudioDiagnostic}
+                subscribeAudioState={subscribeAudioState}
+                onTestSound={onTestSound}
                 onUpdateUiTheme={onUpdateUiTheme}
               />
             )}

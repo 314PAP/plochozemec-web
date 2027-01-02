@@ -22,6 +22,7 @@ import {
   computeBossRushBonusScore,
   computeLevelsCleared,
 } from './AchievementEvaluator';
+import { sanitizeAudioVolume } from '../game/audio/audioUnlockHelpers';
 import { sanitizeReadingSpeed } from '../game/engine/subtitleTiming';
 import { DEFAULT_UI_THEME, sanitizeUiTheme } from '../game/engine/uiThemes';
 import {
@@ -105,9 +106,8 @@ export function extractUnlockedBossIds(unlockedLevelIds: string[]): string[] {
   return BOSS_RUSH_ORDERED_IDS.filter((id) => unlocked.has(id));
 }
 
-export function sanitizeVolume(v: unknown): number {
-  if (typeof v !== 'number' || !Number.isFinite(v)) return 1.0;
-  return Math.max(0, Math.min(1, v));
+export function sanitizeVolume(v: unknown, fallback = 0.75): number {
+  return sanitizeAudioVolume(v, fallback);
 }
 
 export function sanitizeSave(raw: Partial<GameProgressSave> | null | undefined): GameProgressSave {
@@ -169,8 +169,8 @@ export function sanitizeSave(raw: Partial<GameProgressSave> | null | undefined):
     selectedSkinId: safeSkinId,
     musicEnabled: typeof raw.musicEnabled === 'boolean' ? raw.musicEnabled : true,
     sfxEnabled: typeof raw.sfxEnabled === 'boolean' ? raw.sfxEnabled : true,
-    musicVolume: sanitizeVolume(raw.musicVolume),
-    sfxVolume: sanitizeVolume(raw.sfxVolume),
+    musicVolume: sanitizeVolume(raw.musicVolume, def.musicVolume),
+    sfxVolume: sanitizeVolume(raw.sfxVolume, def.sfxVolume),
     hapticsEnabled: typeof raw.hapticsEnabled === 'boolean' ? raw.hapticsEnabled : true,
     bossRushBestTimeMillis: typeof raw.bossRushBestTimeMillis === 'number' ? Math.max(0, Math.floor(raw.bossRushBestTimeMillis)) : 0,
     bossRushBestBossCount: typeof raw.bossRushBestBossCount === 'number' ? Math.max(0, Math.min(6, Math.floor(raw.bossRushBestBossCount))) : 0,

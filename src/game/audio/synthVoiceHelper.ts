@@ -39,6 +39,9 @@ export function playInstrumentNote(
   voice: InstrumentVoice,
   glideRatio = 1
 ): void {
+  if (!Number.isFinite(freq) || freq <= 0 || !Number.isFinite(dur) || dur <= 0 || !Number.isFinite(gainAmt) || gainAmt <= 0) {
+    return;
+  }
   const recipe = VOICE_RECIPES[voice];
   const osc = ctx.createOscillator();
   const filter = ctx.createBiquadFilter();
@@ -51,7 +54,7 @@ export function playInstrumentNote(
   }
 
   filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(recipe.filterHz, time);
+  filter.frequency.setValueAtTime(Math.min(4200, Math.max(1850, recipe.filterHz * 1.35)), time);
 
   const atk = Math.min(dur * 0.35, recipe.attack);
   const decEnd = time + Math.max(atk + 0.02, dur * recipe.decayRatio);
@@ -69,16 +72,14 @@ export function playInstrumentNote(
   if (recipe.secondWave && recipe.harmonicRatio) {
     const osc2 = ctx.createOscillator();
     const g2 = ctx.createGain();
+    const harmonic = freq < 180 ? Math.max(2, recipe.harmonicRatio) : recipe.harmonicRatio;
     osc2.type = recipe.secondWave;
-    osc2.frequency.setValueAtTime(freq * recipe.harmonicRatio, time);
+    osc2.frequency.setValueAtTime(freq * harmonic, time);
     osc2.detune.setValueAtTime(recipe.detuneCents, time);
-    const subGain = gainAmt * (recipe.harmonicRatio > 1 ? 0.24 : 0.42);
+    const subGain = gainAmt * (harmonic > 1 ? 0.34 : 0.44);
     g2.gain.setValueAtTime(0.0001, time);
     g2.gain.linearRampToValueAtTime(subGain, time + atk);
     g2.gain.exponentialRampToValueAtTime(0.0001, time + dur * 0.85);
-    osc2.connect(filter);
-    g2.connect(dest);
-    osc2.disconnect();
     osc2.connect(g2);
     g2.connect(filter);
     osc2.start(time);

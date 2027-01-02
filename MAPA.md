@@ -30,10 +30,12 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 ## `src/game/audio/`
 - `musicTrackTypes.ts` — typy skladeb (`MusicTrackId`, `InstrumentVoice`, `AmbienceType`, `TrackConfig`), `midiToHz`, `chord`, harmonizace fanfár (`computeHarmonisedJingleNotes`)
 - `musicTracksMain.ts` + `musicTracksLate.ts` + `musicTracksBonus.ts` — 25 unikátních skladeb podle biomu/situace (`menu`, `world_map`, `boss_rush`, `world_1`..`world_16`, `bonus_1`..`bonus_6`), `MUSIC_TRACKS`, `resolveTrackIdForLevel`, `getTrackDisplayTitle`
-- `synthVoiceHelper.ts` — 15 nástrojových hlasů WebAudio (`playInstrumentNote`) + biomové ambientní vrstvy (`playBiomeAmbienceStep`)
-- `audioUnlockHelpers.ts` — čisté pomocné funkce pro mobilní odemykání zvuku (`needsAudioResume` pro `suspended`/`interrupted`, `isAudioCtxRunning`, `shouldStartMusicAfterUnlock`, `clampNextStepTime`)
-- `WarmSynthMusicEngine.ts` — procedurální WebAudio sekvencer s feedback delay reverbem, crossfade přechody, ztlumením při pauze (`setPausedMuffled`), ořezem zastaralého kroku po probuzení záložky, dynamikou pro boss/low-HP/portál a tóninově sladěnými fanfárami
-- `WebSoundEngine.ts` — `GameSoundEvent` (21), `SituationalMusicResolver`, `WebSoundEngine` (opakované odemykání AudioContextu pro Android Chrome/iOS, `visibilitychange`, okamžité procedurální WebAudio SFX bez 404 WAV požadavků), `WebHapticEngine`
+- `synthVoiceHelper.ts` — 15 nástrojových hlasů WebAudio (`playInstrumentNote` s čistým routingem `osc2 -> g2 -> filter` a harmonickým posílením basů pro reproduktor mobilu) + biomové ambientní vrstvy (`playBiomeAmbienceStep`)
+- `audioUnlockHelpers.ts` — čisté pomocné funkce (`needsAudioResume`, `shouldRecreateAudioCtx`, `shouldRetryResume`, `isAudioCtxRunning`, `shouldStartMusicAfterUnlock`, `clampNextStepTime`, `sanitizeAudioVolume`, `isTestSoundExplicitlyMuted`, `AudioDiagnosticSnapshot`)
+- `audioTestTone.ts` — `playAudibleTestMelody` (C5-E5-G5-C6 pro tlačítko „Test zvuku“), `playSoftUiUnlockTick` (potvrzovací tón prvního klepnutí) a `playSilentUnlockKick` s reálným `ctx.sampleRate`
+- `sfxSpecs.ts` — enum `GameSoundEvent` (21), `SFX_SPECS` a `playProceduralSfx` (filtr 3200 Hz, čisté zisky pro reproduktor mobilu)
+- `WarmSynthMusicEngine.ts` — procedurální WebAudio sekvencer s `DynamicsCompressorNode`, feedback delay reverbem, posíleným výstupem a vyšším cutoffem pro telefon, resyncem plánovače (`resyncSchedule()`), ztlumením při pauze a tóninově sladěnými fanfárami
+- `WebSoundEngine.ts` — `SituationalMusicResolver`, `WebSoundEngine` (odemykání přes `touchend`/`pointerup`/`click`/`keydown` bez `resumeInFlight` deadlocku, obnova při `closed`, `playTestTone()`, `getDiagnostic()`, `visibilitychange`), `WebHapticEngine`
 
 ## `src/game/engine/`
 - `WorldPhysics.ts`, `FloorCollisionDetector.ts`, `DominikMovementPhysics.ts`, `PhysicsManager2D.ts`, `GameFeelSystems.ts`, `ParticleEmitter.ts`, `WeatherManager.ts`, `SwatterCombatDetector.ts`, `ScoreBossEncounterManager.ts`
@@ -68,7 +70,7 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 - `src/hudTheme.css` — sdílené kontrastní průhledné styly HUD, `--touch-scale`/`--touch-opacity` proměnné dotykového ovládání, klidný fade-in přechod mezi světy (`.level-enter-veil`) a animace karty PIPAP DEV
 - `ControlsStrip.tsx` — okamžitě viditelný přehled ovládání (menu i neblokující nápověda při startu hry)
 - `PipapDevFacebookCard.tsx` — jemně animovaný odkaz PIPAP DEV na Facebook (min. 56 px, `prefers-reduced-motion`, bez oříznutí horních tahů písma)
-- `SettingsTabPanels.tsx` — 3 kompaktní záložky Nastavení bez scrollování a bez JSON zálohy (včetně nastavení dotykového ovládání)
+- `SettingsTabPanels.tsx` + `AudioDiagnosticStrip.tsx` — 3 kompaktní záložky Nastavení bez scrollování a bez JSON zálohy (včetně nastavení dotykového ovládání, live diagnostiky AudioContextu a tlačítka „Test zvuku“)
 - `RelicPickupFlash.tsx` + `useAmbientStory.ts` — miniaturní neblokující záblesk relikvie pod HUD bez faktů a bez klikání
 - `GameEndModal.tsx` — pauza (včetně názvu aktuální skladby) a výsledkový modal bez scrollování
 - `AuthScreen.tsx`, `TitleScreen.tsx`, `WorldMapScreen.tsx` (3 taby + `.ui-scroll` + mini biomové gradient pruhy a fakta v kartách), `LeaderboardScreen.tsx` (5/str), `AchievementsScreen.tsx` (6/str + `.ui-scroll`), `SkinsScreen.tsx` (5/str + `.ui-scroll`), `BossRushScreen.tsx` (Arény/Odměny), `SettingsScreen.tsx` (`justify-start` bez oříznutí při scrollu), `GameScreen.tsx`, `gameObserverTypes.ts`
