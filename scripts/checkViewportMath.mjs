@@ -21,11 +21,23 @@ function tokens(w, h) {
   const textSm = clamp(11.84, Math.min(1.6 * vw, 2.05 * vh), 16.0);
   const textXs = clamp(10.88, Math.min(1.35 * vw, 1.75 * vh), 14.08);
 
+  if (h <= 260) {
+    return {
+      safeTop: 2, safeBot: 2, pad: 6, padSm: 3, gap: 3, gapSm: 3,
+      btnH: 25, btnLg: 27, btnSm: 23, rowH: 24,
+      textXl: 12.5, textLg: 12, textMd: 11.5, textBase: 10.5, textSm: 10, textXs: 9.5,
+      showDecor: false, showSub: false, showFact: false,
+      wideTitle: w >= 480, wideCtrl: w >= 480,
+      innerH: h - 4,
+      ultraShort: true,
+    };
+  }
+
   const showDecor = h > 500;
   const showSub = h > 440 && !(w <= 480 && h <= 680);
   const showFact = h > 440;
-  const wideTitle = w >= 500;
-  const wideCtrl = w >= 500;
+  const wideTitle = w >= 480;
+  const wideCtrl = w >= 480;
 
   return {
     safeTop, safeBot, pad, padSm, gap, gapSm,
@@ -33,11 +45,25 @@ function tokens(w, h) {
     textXl, textLg, textMd, textBase, textSm, textXs,
     showDecor, showSub, showFact, wideTitle, wideCtrl,
     innerH: h - safeTop - safeBot,
+    ultraShort: false,
   };
 }
 
 function measureScreens(w, h) {
   const t = tokens(w, h);
+  if (t.ultraShort) {
+    const titleH = 2 * 5 + t.btnSm + t.btnLg + t.btnH + 20 + 3 * 4 + 2;
+    const headerH = 4 + t.btnSm + 2;
+    const fbCardH = 24;
+    const settingsAudioTabH = 8 + (4 + 22 + 10) + 24 + 22 + 6;
+    const settingsH = headerH + t.btnH + settingsAudioTabH + fbCardH + 3 * t.gap;
+    const authH = 12 + t.textLg * 1.25 + t.btnLg + t.btnSm + t.textXs * 1.3 + 4 * 4 + 2;
+    const lbH = headerH + t.btnH + (8 + 4 * 20 + 4 * 3) + t.btnSm + 3 * t.gap;
+    const pauseH = 10 + t.btnSm + (6 + t.textSm * 1.2 + 13) + t.btnLg + 2 * 3 + 2;
+    const endH = 10 + t.textLg * 1.25 + (6 + t.textXs * 1.2 + t.textMd * 1.2) + (4 + t.textSm * 1.2) + 26 + 3 * 3 + 2;
+    const mapH = headerH + t.btnH + (2 * 28 + 3) + 2 * t.gap;
+    return { t, screens: { titleH, settingsH, authH, lbH, pauseH, endH, mapH } };
+  }
   const isCompactH = h <= 440;
   const ctrlItemH = 2 * clamp(3, 0.7 * (h / 100), 7) + (t.textSm + (isCompactH ? 0 : t.textXs)) * 1.25;
   const ctrlH = 2 * (isCompactH ? clamp(2, 0.5 * (h / 100), 5) : t.padSm) + (t.wideCtrl ? ctrlItemH : 2 * ctrlItemH + t.gapSm) + 2;
@@ -78,6 +104,7 @@ const MATRIX = [
   ['Phone L 915×360', 915, 360],
   ['Phone L 740×360', 740, 360],
   ['Phone L 640×360', 640, 360],
+  ['Phone U 495×205', 495, 205],
   ['Tablet 768×1024', 768, 1024],
   ['Tablet 1024×768', 1024, 768],
   ['Ultrawide 2560×1080', 2560, 1080],

@@ -80,22 +80,33 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             )}
 
             <form onSubmit={(e) => { e.preventDefault(); submitName(); }} className="flex flex-col" style={{ gap: 'var(--ui-gap-sm)' }}>
-              <div className="relative">
-                <User className="fluid-icon-sm pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#00E5FF]/85" />
-                <input
-                  id="player-name"
-                  type="text"
-                  autoFocus
-                  maxLength={24}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder={isEnglish ? 'Your name' : 'Tvoje jméno'}
-                  className="fluid-btn w-full border-2 border-[#35547A] bg-[#080E17] font-body font-bold text-[#F4F8FF] outline-none focus:border-[#00E5FF]"
-                  style={{ paddingLeft: 'clamp(2.1rem, 3.6dvw, 2.75rem)' }}
-                />
+              <div className="auth-form-row flex flex-col" style={{ gap: 'var(--ui-gap-sm)' }}>
+                <div className="relative">
+                  <User className="fluid-icon-sm pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#00E5FF]/85" />
+                  <input
+                    id="player-name"
+                    type="text"
+                    autoFocus
+                    maxLength={24}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder={isEnglish ? 'Your name' : 'Tvoje jméno'}
+                    className="fluid-btn w-full border-2 border-[#35547A] bg-[#080E17] font-body font-bold text-[#F4F8FF] outline-none focus:border-[#00E5FF]"
+                    style={{ paddingLeft: 'clamp(1.75rem, 3.6dvw, 2.75rem)' }}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!isValidName}
+                  className="fluid-btn-lg flex w-full cursor-pointer items-center justify-center border-2 border-[#39E75F] bg-[#39E75F]/24 font-body font-extrabold text-[#7DFF9C] transition hover:bg-[#39E75F]/34 disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <Play className="fluid-icon fill-current" />
+                  <span>{isEnglish ? 'Play' : 'Hrát'}</span>
+                </button>
               </div>
 
-              <div className="grid grid-cols-8" style={{ gap: 'clamp(2px, 0.5dvw, 6px)' }}>
+              <div className="auth-avatar-row grid grid-cols-8" style={{ gap: 'clamp(2px, 0.5dvw, 6px)' }}>
                 {AVATAR_OPTIONS.map((em) => (
                   <button
                     key={em}
@@ -111,15 +122,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   </button>
                 ))}
               </div>
-
-              <button
-                type="submit"
-                disabled={!isValidName}
-                className="fluid-btn-lg flex w-full cursor-pointer items-center justify-center border-2 border-[#39E75F] bg-[#39E75F]/24 font-body font-extrabold text-[#7DFF9C] transition hover:bg-[#39E75F]/34 disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                <Play className="fluid-icon fill-current" />
-                <span>{isEnglish ? 'Play' : 'Hrát'}</span>
-              </button>
             </form>
 
             {savedNames.length > 0 && (
@@ -132,7 +134,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                     key={n}
                     type="button"
                     onClick={() => setName(n)}
-                    className="cursor-pointer rounded-lg border border-[#35547A] bg-[#16263A] px-2 font-body font-bold text-[#D8ECFF] hover:border-[#00E5FF]"
+                    className="auth-saved-chip cursor-pointer rounded-lg border border-[#35547A] bg-[#16263A] px-2 font-body font-bold text-[#D8ECFF] hover:border-[#00E5FF]"
                     style={{ minHeight: 'clamp(28px, 5dvh, 36px)', fontSize: 'var(--ui-text-xs)' }}
                   >
                     {n}

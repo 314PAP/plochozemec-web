@@ -71,7 +71,7 @@ export const ControlsStrip: React.FC<ControlsStripProps> = ({
       <div
         className="pointer-events-none fixed inset-x-0 z-20 flex justify-center px-2 transition-opacity duration-700"
         style={{
-          top: 'calc(max(0.25rem, env(safe-area-inset-top)) + 2.35rem)',
+          top: 'var(--hud-offset-top, calc(max(0.25rem, env(safe-area-inset-top)) + 2.35rem))',
         }}
         aria-live="polite"
       >
@@ -109,14 +109,14 @@ export const ControlsStrip: React.FC<ControlsStripProps> = ({
       {items.map((item) => (
         <div
           key={item.label}
-          className="flex min-w-0 items-center rounded-lg bg-[#16263A]/85"
+          className="fluid-ctrl-cell flex min-w-0 items-center rounded-lg bg-[#16263A]/85"
           style={{
             gap: 'var(--ui-gap-sm)',
             padding: 'clamp(3px, 0.7dvh, 7px) clamp(5px, 1dvw, 10px)',
           }}
         >
           {item.icon}
-          <div className="flex min-w-0 flex-col leading-tight text-left">
+          <div className="fluid-ctrl-line flex min-w-0 flex-col leading-tight text-left">
             <span
               className="truncate font-body font-extrabold text-[#F4F8FF]"
               style={{ fontSize: 'var(--ui-text-sm)' }}

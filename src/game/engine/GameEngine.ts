@@ -1,6 +1,7 @@
 import { applyLoadLevel, createInitialPlayer, runEnemyBodyCollisions, runHazardCollisions, runHurtPlayer, runPortalExit, runScoreBossEncounter, runSignposts, runTimers } from "./GameEngineHelpers";
 import { buildGameSnapshot } from "./GameEngineSnapshot";
 import { checkAndActivateCheckpoint, CheckpointState, computeLevelCheckpoint, respawnPlayerSafely } from "./checkpointHelper";
+import { computeLevelStarsDetailed } from "./gameplayPolishHelpers";
 import { DominikQuips } from "./dominikQuips";
 import {
   ActiveAbilityState,
@@ -393,13 +394,16 @@ export class GameEngine implements GameSimulationContext {
   }
 
   computeStars(): number {
-    if (!this.isVictory) return 0;
-    const collectedCount = this.collectibles.filter((c) => c.collected).length;
-    const allCollected =
-      this.collectibles.length === 0 || collectedCount >= Math.ceil(this.collectibles.length * 0.65);
-    if (this.player.hp >= 3 && allCollected) return 3;
-    if (this.player.hp >= 2 || allCollected) return 2;
-    return 1;
+    return computeLevelStarsDetailed({
+      isVictory: this.isVictory,
+      hp: this.player.hp,
+      collectedCoins: this.collectibles.filter((c) => c.collected).length,
+      totalCoins: this.collectibles.length,
+      enemiesSlapped: this.enemies.filter((e) => e.convertedToFlatEarther).length,
+      totalEnemies: this.enemies.length,
+      elapsedSeconds: this.elapsedSeconds,
+      isBonusBoss: this.level.isBonusBoss,
+    });
   }
 
   snapshot(): GameSnapshot { return buildGameSnapshot(this); }

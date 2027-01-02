@@ -42,7 +42,8 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 - `EnemyStrategies.ts` + `BossStrategies.ts` + `BossStrategiesLate.ts` — AI běžných Globerů i všech 7 bossů
 - `GameCombatSystems.ts` + `GameCombatCollectibles.ts` — vyhodnocení plácačky, odrazy, parry, sběr relikvií, částice
 - `GameWorldSystems.ts` — pohyb plošin, nepřátel, projektilů
-- `GameEngine.ts` + `GameEngineHelpers.ts` + `GameEngineSnapshot.ts` — jádro simulace (`GameEngine`)
+- `GameEngine.ts` + `GameEngineHelpers.ts` + `GameEngineSnapshot.ts` + `gameplayPolishHelpers.ts` — jádro simulace (`GameEngine`), combo násobič (`3.5 s`), magnet mincí, stoupající výška tónu při sérii, hodnocení hvězd, porovnání rekordů a součet hvězd (`MAX_TOTAL_STARS = 66`)
+- `checkpointHelper.ts` — aktivace checkpointu včetně krátkého štítku `CHECKPOINT` a částicového efektu
 - `GameStateManager.ts` — automat stavů obrazovek a Boss Rush fronty
 - `FlatEarthSatire.ts` + `satireQuotes.ts` + `satireCollectibles.ts` — satirické hlášky CZ/EN
 - `LevelFactory.ts` + `levels/` (`campaignHelpers.ts`, `campaignLevelsA/B/C.ts`, `campaignLevels.ts`, `bonusLevels.ts`, `levelLocalizationsEn.ts`) — všech 16 světů a 6 bonus bossů
@@ -62,16 +63,16 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 - `ArcadeUiComponents.tsx` + `FlatEarthArtwork.tsx` — `PipapDevBadge`, `RotatePhoneOverlay`, `RetroArcadeBackdrop` s polární září (`.aurora-drift`), `DailyFactTickerCard`, `ArcadeStarsRow`, `PrivacyPolicyDialog`, `PixelSpritePreview`, `ErrorBoundary`, vektorové ilustrace desky
 - `TouchGamepadOverlay.tsx` — kompaktní průhledná rohová dotyková tlačítka (auto-hide na desktopu s myší/klávesnicí, volitelný režim, velikost a průsvitnost, safe-area)
 - `GameHudBar.tsx` — tenký kontrastní HUD proužek (36 px na mobilu, 40 px na desktopu, čitelné ikony + čísla, výrazné tlačítko pauzy, tenký boss bar s příběhovým názvem bosse)
-- `src/fluidScale.css` + `src/index.css` — jednotný fluidní škálovací systém (`--ui-*` z `min(dvw, dvh)` a `dvh`, `.fluid-stack-fill`, `.title-topbar`/`.title-player-group`/`.title-pwa-actions` v normálním flow bez překryvu, 5sloupcový `.title-secondary-grid` od `500 px`, bezpečný vnitřní scroll `.fluid-panel`/`.fluid-modal-card` a `.ui-scroll` jako fallback, živé `visualViewport` přes `App.tsx`, `.aurora-drift`, `.play-cta-sheen`)
+- `src/fluidScale.css` + `src/ultraShort.css` + `src/index.css` — jednotný fluidní škálovací systém (`--ui-*` z `min(dvw, dvh)` a `dvh`), breakpoint `480 px` pro mřížky, samostatné ultra-krátké styly `@media (max-height: 260px)` pro `495×205`, `.title-topbar`/`.title-player-group`/`.title-pwa-actions` v normálním flow bez překryvu, bezpečný vnitřní scroll fallback, živé `visualViewport` přes `App.tsx`
 - `src/pwa/usePwaLifecycle.ts` — registrace `./sw.js` jen v produkci, detekce aktualizace (`updatefound`/`waiting` → `SKIP_WAITING` + 1× reload na `controllerchange`), zachycení `beforeinstallprompt`, detekce `standalone`/`appinstalled`, dev-only listener `__pipap_test_pwa_state` (`import.meta.env.DEV`, vyřazeno z produkčního buildu)
 - `scripts/generatePwaIcons.mjs` — generátor ostrých PNG ikon (192/512 any, 512 maskable se safe zone, 180 apple-touch-icon) bez externích závislostí
-- `scripts/checkViewportMath.mjs` — automatický matematický test přetečení na 15 rozlišeních (včetně `915×412`, `915×360`, `740×360`, `640×360`, DeX, monitory, telefony, tablety, ultrawide)
-- `tests/musicTracks.test.ts` + `tests/themePalettes.test.ts` + `tests/uiPolishHelpers.test.ts` + `tests/visualPolishHelpers.test.ts` + `tests/npcBubbleHelpers.test.ts` + `tests/audioUnlockHelpers.test.ts` — jednotkové testy (`node:test`) pro 25 skladeb, 22 palet, layout cedulí/bublin, TTL auto-fade nad ovládáním, mobilní odemykání zvuku, adaptivní dotykové ovládání, stíny, `calmPulse` a siluety biomů
-- `src/hudTheme.css` — sdílené kontrastní průhledné styly HUD, `--touch-scale`/`--touch-opacity` proměnné dotykového ovládání, klidný fade-in přechod mezi světy (`.level-enter-veil`) a animace karty PIPAP DEV
-- `ControlsStrip.tsx` — okamžitě viditelný přehled ovládání (menu i neblokující nápověda při startu hry)
-- `PipapDevFacebookCard.tsx` — jemně animovaný odkaz PIPAP DEV na Facebook (min. 56 px, `prefers-reduced-motion`, bez oříznutí horních tahů písma)
-- `SettingsTabPanels.tsx` + `AudioDiagnosticStrip.tsx` — 3 kompaktní záložky Nastavení bez scrollování a bez JSON zálohy (včetně nastavení dotykového ovládání, live diagnostiky AudioContextu a tlačítka „Test zvuku“)
+- `scripts/checkViewportMath.mjs` — automatický matematický test přetečení na 16 rozlišeních (včetně **`495×205`**, `915×412`, `915×360`, `740×360`, `640×360`, DeX, monitory, telefony, tablety, ultrawide)
+- `tests/` (`musicTracks.test.ts`, `themePalettes.test.ts`, `uiPolishHelpers.test.ts`, `visualPolishHelpers.test.ts`, `npcBubbleHelpers.test.ts`, `audioUnlockHelpers.test.ts`, `gameplayPolishHelpers.test.ts`) — 28 jednotkových testů (`node:test`)
+- `src/hudTheme.css` — sdílené kontrastní průhledné styly HUD (`--hud-offset-top`), `--touch-scale`/`--touch-opacity` proměnné dotykového ovládání, kompaktní `24 px` HUD a `34 px` dotykové kruhy pro `max-height: 260px`
+- `ControlsStrip.tsx` — okamžitě viditelný přehled ovládání (menu 1 řádek i na `495×205` + neblokující nápověda při startu hry)
+- `PipapDevFacebookCard.tsx` — jemně animovaný odkaz PIPAP DEV na Facebook (kompaktní varianta na `max-height: 260px`, `prefers-reduced-motion`)
+- `SettingsTabPanels.tsx` + `AudioDiagnosticStrip.tsx` — 3 kompaktní záložky Nastavení bez scrollování a bez JSON zálohy (včetně inline řady témat a kompaktních posuvníků na `495×205`, live diagnostiky AudioContextu a tlačítka „Test zvuku“)
 - `RelicPickupFlash.tsx` + `useAmbientStory.ts` — miniaturní neblokující záblesk relikvie pod HUD bez faktů a bez klikání
-- `GameEndModal.tsx` — pauza (včetně názvu aktuální skladby) a výsledkový modal bez scrollování
-- `AuthScreen.tsx`, `TitleScreen.tsx`, `WorldMapScreen.tsx` (3 taby + `.ui-scroll` + mini biomové gradient pruhy a fakta v kartách), `LeaderboardScreen.tsx` (5/str), `AchievementsScreen.tsx` (6/str + `.ui-scroll`), `SkinsScreen.tsx` (5/str + `.ui-scroll`), `BossRushScreen.tsx` (Arény/Odměny), `SettingsScreen.tsx` (`justify-start` bez oříznutí při scrollu), `GameScreen.tsx`, `gameObserverTypes.ts`
+- `GameEndModal.tsx` + `GameEndStatsGrid.tsx` — pauza (včetně názvu aktuální skladby) a výsledkový modal bez scrollování (hvězdy, mince, nepřátelé, čas, porovnání s minulým rekordem, jedno kliknutí Další svět / Znovu / Žebříček / Mapa)
+- `AuthScreen.tsx`, `TitleScreen.tsx` (zobrazuje celkové skóre i `★ X/66` hvězd + inline titulek na `max-height: 260px`), `WorldMapScreen.tsx`, `LeaderboardScreen.tsx`, `AchievementsScreen.tsx`, `SkinsScreen.tsx`, `BossRushScreen.tsx`, `SettingsScreen.tsx`, `GameScreen.tsx`, `useTouchMode.ts`, `devGameTestHook.ts` (dev-only `__pipap_test_victory`, vyřazeno v produkci), `gameObserverTypes.ts`
 - `src/App.tsx`, `src/main.tsx` — kořen aplikace a synchronizace menu hudby (`menu` / `world_map`)

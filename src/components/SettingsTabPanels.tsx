@@ -46,7 +46,7 @@ export const SettingsAudioTab: React.FC<SettingsAudioTabProps> = ({
   onUpdateUiTheme,
 }) => (
   <div className="flex flex-col" style={{ gap: 'var(--ui-gap-sm)' }}>
-    <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 'var(--ui-gap-sm)' }}>
+    <div className="settings-two-col grid grid-cols-1 sm:grid-cols-2" style={{ gap: 'var(--ui-gap-sm)' }}>
       <div
         className="rounded-xl border border-[#35547A] bg-[#122235]/90"
         style={{ padding: 'var(--ui-pad-sm) var(--ui-pad)' }}
@@ -79,7 +79,7 @@ export const SettingsAudioTab: React.FC<SettingsAudioTabProps> = ({
           aria-label={isEnglish ? 'Music volume' : 'Hlasitost hudby'}
           value={save.musicVolume}
           onChange={(e) => onUpdateVolumes(Number(e.target.value), save.sfxVolume)}
-          className="mt-1 w-full accent-[#00E5FF]"
+          className="settings-slider-input mt-1 w-full accent-[#00E5FF]"
         />
       </div>
 
@@ -117,7 +117,7 @@ export const SettingsAudioTab: React.FC<SettingsAudioTabProps> = ({
           onChange={(e) => onUpdateVolumes(save.musicVolume, Number(e.target.value))}
           onMouseUp={onPreviewSfx}
           onTouchEnd={onPreviewSfx}
-          className="mt-1 w-full accent-[#FFD600]"
+          className="settings-slider-input mt-1 w-full accent-[#FFD600]"
         />
       </div>
     </div>
@@ -129,15 +129,15 @@ export const SettingsAudioTab: React.FC<SettingsAudioTabProps> = ({
       onTestSound={onTestSound}
     />
 
-    <div>
+    <div className="settings-theme-wrap">
       <div
-        className="mb-1 flex items-center gap-1.5 font-body font-extrabold text-[#5CEEFF]"
+        className="settings-theme-label mb-1 flex items-center gap-1.5 font-body font-extrabold text-[#5CEEFF]"
         style={{ fontSize: 'var(--ui-text-sm)' }}
       >
         <Palette className="fluid-icon-sm" />
-        {isEnglish ? 'Theme' : 'Téma vzhledu'}
+        <span className="settings-theme-label-text">{isEnglish ? 'Theme' : 'Téma vzhledu'}</span>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-5" style={{ gap: 'var(--ui-gap-sm)' }}>
+      <div className="settings-theme-grid grid grid-cols-2 sm:grid-cols-5" style={{ gap: 'var(--ui-gap-sm)' }}>
         {UI_THEME_OPTIONS.map((opt) => {
           const active = (save.uiTheme ?? 'classic') === opt.id;
           return (
@@ -190,9 +190,9 @@ export const SettingsGameTab: React.FC<SettingsGameTabProps> = ({
   onUpdateGameplayMessagesMode,
   onUpdateTouchControls,
 }) => (
-  <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 'var(--ui-gap-sm)' }}>
+  <div className="settings-two-col grid grid-cols-1 sm:grid-cols-2" style={{ gap: 'var(--ui-gap-sm)' }}>
     <div>
-      <div className="mb-1 flex items-center gap-1.5 font-body font-extrabold text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
+      <div className="settings-tab-label mb-1 flex items-center gap-1.5 font-body font-extrabold text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
         <Globe className="fluid-icon-sm" />
         {isEnglish ? 'Language' : 'Jazyk'}
       </div>
@@ -219,7 +219,7 @@ export const SettingsGameTab: React.FC<SettingsGameTabProps> = ({
     </div>
 
     <div>
-      <div className="mb-1 flex items-center gap-1.5 font-body font-extrabold text-[#E0BDFF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
+      <div className="settings-tab-label mb-1 flex items-center gap-1.5 font-body font-extrabold text-[#E0BDFF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
         <Vibrate className="fluid-icon-sm" />
         {isEnglish ? 'Vibration' : 'Vibrace'}
       </div>
@@ -238,7 +238,7 @@ export const SettingsGameTab: React.FC<SettingsGameTabProps> = ({
     </div>
 
     <div>
-      <div className="mb-1 font-body font-extrabold text-[#FFE875]" style={{ fontSize: 'var(--ui-text-sm)' }}>
+      <div className="settings-tab-label mb-1 font-body font-extrabold text-[#FFE875]" style={{ fontSize: 'var(--ui-text-sm)' }}>
         {isEnglish ? 'Reading speed' : 'Rychlost titulků'}
       </div>
       <div className="grid grid-cols-3" style={{ gap: 'var(--ui-gap-sm)' }}>
@@ -262,7 +262,7 @@ export const SettingsGameTab: React.FC<SettingsGameTabProps> = ({
     </div>
 
     <div>
-      <div className="mb-1 flex items-center gap-1.5 font-body font-extrabold text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
+      <div className="settings-tab-label mb-1 flex items-center gap-1.5 font-body font-extrabold text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
         <MessageSquare className="fluid-icon-sm" />
         {isEnglish ? 'Messages in play' : 'Hlášky ve hře'}
       </div>
@@ -286,8 +286,8 @@ export const SettingsGameTab: React.FC<SettingsGameTabProps> = ({
       </div>
     </div>
 
-    <div className="sm:col-span-2 rounded-xl border border-[#35547A] bg-[#122235]/90" style={{ padding: 'var(--ui-pad-sm) var(--ui-pad)' }}>
-      <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr] items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
+    <div className="settings-span-two sm:col-span-2 rounded-xl border border-[#35547A] bg-[#122235]/90" style={{ padding: 'var(--ui-pad-sm) var(--ui-pad)' }}>
+      <div className="settings-touch-grid grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr] items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
         <div className="grid grid-cols-3" style={{ gap: 'var(--ui-gap-sm)' }}>
           {([{ id: 'auto', cz: 'Auto', en: 'Auto' }, { id: 'always', cz: 'Vždy', en: 'On' }, { id: 'off', cz: 'Vyp.', en: 'Off' }] as const).map((opt) => {
             const active = (save.touchControlsMode ?? TOUCH_CONTROLS_DEFAULT_MODE) === opt.id;
@@ -307,13 +307,13 @@ export const SettingsGameTab: React.FC<SettingsGameTabProps> = ({
             );
           })}
         </div>
-        <label className="flex flex-col font-body font-bold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>
-          <span>{isEnglish ? 'Touch size' : 'Velikost tlačítek'} · {Math.round((save.touchControlsScale ?? TOUCH_CONTROLS_DEFAULT_SCALE) * 100)}%</span>
-          <input type="range" min={0.7} max={1.35} step={0.05} value={save.touchControlsScale ?? TOUCH_CONTROLS_DEFAULT_SCALE} onChange={(e) => onUpdateTouchControls({ scale: Number(e.target.value) })} className="mt-1 w-full accent-[#00E5FF]" />
+        <label className="flex flex-col font-body font-bold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)', lineHeight: 1.05 }}>
+          <span className="truncate">{isEnglish ? 'Touch size' : 'Velikost'} · {Math.round((save.touchControlsScale ?? TOUCH_CONTROLS_DEFAULT_SCALE) * 100)}%</span>
+          <input type="range" min={0.7} max={1.35} step={0.05} value={save.touchControlsScale ?? TOUCH_CONTROLS_DEFAULT_SCALE} onChange={(e) => onUpdateTouchControls({ scale: Number(e.target.value) })} className="settings-slider-input mt-1 w-full accent-[#00E5FF]" />
         </label>
-        <label className="flex flex-col font-body font-bold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>
-          <span>{isEnglish ? 'Touch opacity' : 'Průsvitnost tlačítek'} · {Math.round((save.touchControlsOpacity ?? TOUCH_CONTROLS_DEFAULT_OPACITY) * 100)}%</span>
-          <input type="range" min={0.25} max={0.95} step={0.05} value={save.touchControlsOpacity ?? TOUCH_CONTROLS_DEFAULT_OPACITY} onChange={(e) => onUpdateTouchControls({ opacity: Number(e.target.value) })} className="mt-1 w-full accent-[#FFD600]" />
+        <label className="flex flex-col font-body font-bold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)', lineHeight: 1.05 }}>
+          <span className="truncate">{isEnglish ? 'Opacity' : 'Průsvitnost'} · {Math.round((save.touchControlsOpacity ?? TOUCH_CONTROLS_DEFAULT_OPACITY) * 100)}%</span>
+          <input type="range" min={0.25} max={0.95} step={0.05} value={save.touchControlsOpacity ?? TOUCH_CONTROLS_DEFAULT_OPACITY} onChange={(e) => onUpdateTouchControls({ opacity: Number(e.target.value) })} className="settings-slider-input mt-1 w-full accent-[#FFD600]" />
         </label>
       </div>
     </div>
@@ -363,7 +363,7 @@ export const SettingsProfileTab: React.FC<SettingsProfileTabProps> = ({
         </button>
       </form>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3" style={{ gap: 'var(--ui-gap-sm)' }}>
+      <div className="settings-profile-grid grid grid-cols-1 sm:grid-cols-3" style={{ gap: 'var(--ui-gap-sm)' }}>
         <button
           type="button"
           onClick={onSwitchProfile}

@@ -26,7 +26,7 @@ export const PipapDevFacebookCard: React.FC<PipapDevFacebookCardProps> = ({
     <span className="pipap-fb-shine" aria-hidden="true" />
     <span className="relative z-10 flex min-w-0 items-center" style={{ gap: 'var(--ui-gap)' }}>
       <span
-        className="flex shrink-0 items-center justify-center rounded-xl bg-[#1877F2] text-white shadow-md"
+        className="pipap-fb-icon-box flex shrink-0 items-center justify-center rounded-xl bg-[#1877F2] text-white shadow-md"
         style={{
           width: 'clamp(30px, 6.2dvh, 42px)',
           height: 'clamp(30px, 6.2dvh, 42px)',
@@ -37,10 +37,10 @@ export const PipapDevFacebookCard: React.FC<PipapDevFacebookCardProps> = ({
         </svg>
       </span>
       <span className="flex min-w-0 flex-col leading-snug">
-        <span className="whitespace-nowrap py-0.5 font-arcade leading-normal tracking-wide text-white" style={{ fontSize: 'max(12px, var(--ui-text-base))' }}>
+        <span className="pipap-fb-title whitespace-nowrap py-0.5 font-arcade leading-normal tracking-wide text-white" style={{ fontSize: 'max(12px, var(--ui-text-base))' }}>
           PIPAP DEV
         </span>
-        <span className="truncate font-body font-bold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>
+        <span className="pipap-fb-sub truncate font-body font-bold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>
           Facebook · facebook.com/pipap.tvorba
         </span>
       </span>

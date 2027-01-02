@@ -93,7 +93,7 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
           </div>
 
           <div
-            className={`ui-scroll grid min-h-0 flex-1 ${tab === 'boss' ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}
+            className={`ui-scroll grid min-h-0 flex-1 ${tab === 'boss' ? 'ultra-map-boss-grid grid-cols-2 sm:grid-cols-3' : 'ultra-map-grid grid-cols-2 sm:grid-cols-4'}`}
             style={{ gap: 'var(--ui-gap-sm)' }}
           >
             {visibleLevels.map((level) => {

@@ -1,0 +1,271 @@
+/* Ultra-short viewport (e.g. 495x205 Samsung phone dev browser window):
+ * Condenses every screen so ALL buttons, inputs, audio controls, install/update,
+ * settings tabs, and controls hint fit cleanly with zero overlap and zero cut-off.
+ */
+.title-heading-inline {
+  display: none;
+}
+
+@media (max-height: 260px) {
+  :root {
+    --u: 0.42rem;
+    --ui-safe-top: max(2px, env(safe-area-inset-top));
+    --ui-safe-bot: max(2px, env(safe-area-inset-bottom));
+    --ui-safe-left: max(4px, env(safe-area-inset-left));
+    --ui-safe-right: max(4px, env(safe-area-inset-right));
+    --ui-pad: 6px;
+    --ui-pad-sm: 3px;
+    --ui-gap: 3px;
+    --ui-gap-sm: 3px;
+    --ui-radius: 7px;
+    --ui-btn-h: 25px;
+    --ui-btn-h-lg: 27px;
+    --ui-btn-h-sm: 23px;
+    --ui-row-h: 24px;
+    --ui-ctrl-h: 20px;
+    --ui-text-xl: 12.5px;
+    --ui-text-lg: 12px;
+    --ui-text-md: 11.5px;
+    --ui-text-base: 10.5px;
+    --ui-text-sm: 10px;
+    --ui-text-xs: 9.5px;
+    --ui-icon: 13px;
+    --ui-icon-sm: 11px;
+  }
+
+  .fluid-header {
+    padding: 2px 6px;
+  }
+  .fluid-panel {
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .fluid-modal-card {
+    padding: 5px 8px;
+    gap: 3px;
+    max-height: calc(var(--app-vh, 100dvh) - 4px);
+    width: calc(100% - 8px);
+  }
+  .fluid-btn,
+  .fluid-btn-lg,
+  .fluid-btn-sm {
+    padding: 0 6px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  /* Title screen: single condensed topbar with inline title + player + stars + install/update + CS */
+  .fluid-title-panel {
+    padding: 5px 8px !important;
+    gap: 4px !important;
+  }
+  .title-topbar {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .title-player-group {
+    flex: 1 1 auto;
+    gap: 4px;
+  }
+  .title-pwa-actions {
+    order: 2;
+    width: auto;
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+  .title-pwa-btn {
+    min-height: 23px;
+    height: 23px;
+    padding: 0 6px;
+    font-size: 9.5px;
+    gap: 3px;
+  }
+  .title-lang-btn {
+    order: 3;
+  }
+  .title-heading-inline {
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .title-hero-block {
+    display: none !important;
+  }
+  .title-secondary-grid .fluid-btn {
+    font-size: 9.5px;
+    padding: 0 3px;
+    gap: 2px;
+  }
+  .fluid-controls-compact {
+    padding: 2px 3px !important;
+    grid-template-columns: 1fr 1.38fr 0.88fr 0.94fr !important;
+  }
+  .fluid-controls-compact .fluid-ctrl-cell {
+    padding: 2px 3px !important;
+    gap: 2px !important;
+  }
+  .fluid-controls-compact .fluid-ctrl-line {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 2px !important;
+  }
+  .fluid-controls-compact .fluid-ctrl-line span {
+    font-size: 8.8px !important;
+  }
+  .fluid-controls-compact .fluid-ctrl-sub {
+    display: inline !important;
+    font-size: 8.2px !important;
+    opacity: 0.92;
+  }
+
+  /* Auth screen: compact horizontal layout */
+  .fluid-auth-panel {
+    padding: 6px 8px !important;
+    gap: 4px !important;
+  }
+  .auth-form-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 4px;
+    align-items: center;
+  }
+  .auth-avatar-row {
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  }
+  .auth-saved-chip {
+    min-height: 22px !important;
+    height: 22px !important;
+    padding: 0 6px !important;
+  }
+
+  /* Settings screen: multi-column grids even below 640px so Audio + Diagnostic + Themes + FB card fit */
+  .settings-two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 2px 4px !important;
+  }
+  .settings-two-col .fluid-btn,
+  .settings-two-col .fluid-btn-sm {
+    height: 22px !important;
+    min-height: 22px !important;
+    font-size: 9.5px !important;
+  }
+  .settings-tab-label {
+    margin-bottom: 1px !important;
+    font-size: 9px !important;
+    line-height: 1.05 !important;
+  }
+  .settings-span-two {
+    grid-column: span 2 / span 2 !important;
+    padding: 2px 5px !important;
+  }
+  .settings-theme-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .settings-theme-grid {
+    flex: 1 1 auto;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+  }
+  .settings-theme-grid .fluid-btn-sm {
+    height: 22px !important;
+    min-height: 22px !important;
+    padding: 0 3px !important;
+    font-size: 9px !important;
+  }
+  .settings-theme-label {
+    margin-bottom: 0 !important;
+    font-size: 9px !important;
+    flex-shrink: 0;
+  }
+  .settings-theme-label-text {
+    display: none;
+  }
+  .settings-touch-grid {
+    grid-template-columns: 1.05fr 1fr 1fr !important;
+    gap: 5px !important;
+  }
+  .settings-profile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+  }
+  .settings-slider-input {
+    margin-top: 1px !important;
+    height: 10px !important;
+  }
+  .settings-audio-diag {
+    padding: 2px 6px !important;
+    flex-wrap: nowrap !important;
+  }
+  .settings-audio-diag button {
+    min-height: 20px !important;
+    height: 20px !important;
+    padding: 0 6px !important;
+    font-size: 9.5px !important;
+  }
+  .pipap-fb-card {
+    min-height: 24px !important;
+    padding: 2px 8px !important;
+    gap: 6px !important;
+  }
+  .pipap-fb-icon-box {
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 6px !important;
+  }
+  .pipap-fb-title {
+    font-size: 10.5px !important;
+    padding: 0 !important;
+    line-height: 1.1 !important;
+  }
+  .pipap-fb-sub {
+    display: none !important;
+  }
+
+  /* Map / Achievements / Skins / BossRush: compact multi-col grids at 495px wide */
+  .ultra-map-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+  .ultra-map-boss-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .ultra-ach-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .ultra-skins-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+  .ultra-skins-grid > :last-child {
+    grid-column: auto !important;
+  }
+  .ultra-skin-sprite canvas {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  .ultra-boss-arenas-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .ultra-boss-rewards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Pause & End modals: ultra-compact single-row actions */
+  .pause-actions-grid {
+    grid-template-columns: 1.35fr 1fr 1fr !important;
+  }
+  .pause-actions-grid > :first-child {
+    grid-column: auto !important;
+  }
+  .end-stats-grid > div {
+    padding: 3px 4px !important;
+  }
+  .end-relic-strip {
+    padding: 2px 6px !important;
+  }
+  .end-actions-grid .fluid-btn,
+  .end-actions-grid .fluid-btn-lg {
+    height: 26px !important;
+    min-height: 26px !important;
+    font-size: 10px !important;
+  }
+}

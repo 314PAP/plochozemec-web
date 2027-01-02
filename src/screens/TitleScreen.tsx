@@ -5,6 +5,7 @@ import { ControlsStrip } from '../components/ControlsStrip';
 import { FlatEarthTitleBackdropSvg } from '../components/FlatEarthArtwork';
 import { computeLevelsCleared } from '../data/AchievementEvaluator';
 import { computeTotalScore } from '../data/LocalProgressRepository';
+import { computeTotalStars, MAX_TOTAL_STARS } from '../game/engine/gameplayPolishHelpers';
 import { DominikSpriteCanvas } from '../game/graphics/DominikRenderer';
 import { strings } from '../i18n/locale';
 import { usePwaLifecycle } from '../pwa/usePwaLifecycle';
@@ -39,6 +40,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   }, []);
 
   const totalScore = computeTotalScore(save);
+  const totalStars = computeTotalStars(save);
   const levelsCleared = computeLevelsCleared(save);
   const relicsFound = save.storyCollectibleIds?.length ?? 0;
   const skin = (save.selectedSkinId as DominikSkin) || DominikSkin.CLASSIC;
@@ -61,17 +63,26 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           className="fluid-panel fluid-title-panel mx-auto w-full text-center backdrop-blur-md"
           style={{ width: 'min(62rem, 100%)', padding: 'clamp(8px, 2.1dvh, 24px) clamp(10px, 2.2dvw, 28px)', gap: 'clamp(6px, 1.55dvh, 16px)' }}
         >
-          {/* Minimal top bar: player + score + discreet PWA buttons + CS/EN (never overlaps) */}
+          {/* Minimal top bar: inline title (ultra-short) + player + score + stars + PWA buttons + CS/EN */}
           <div className="title-topbar">
             <div className="title-player-group">
               <PipapDevBadge className="hidden sm:inline-flex" />
+              <span
+                className="title-heading-inline font-arcade leading-none text-[#45EBFF]"
+                style={{ fontSize: 'var(--ui-text-xl)' }}
+              >
+                {isEnglish ? 'FLAT EARTH' : 'PLOCHÁ ZEM'}
+              </span>
               <span
                 className="truncate font-body font-extrabold text-[#FFE875] tabular-nums"
                 style={{ fontSize: 'var(--ui-text-base)' }}
               >
                 {save.profileAvatar ? `${save.profileAvatar} ` : ''}{save.playerName}
-                <span className="mx-1.5 opacity-60">·</span>
+                <span className="mx-1 opacity-60">·</span>
                 {totalScore.toLocaleString(isEnglish ? 'en-US' : 'cs-CZ')}
+                <span className="ml-1.5 text-[#FFD600]" data-testid="menu-total-stars">
+                  ★{totalStars}/{MAX_TOTAL_STARS}
+                </span>
               </span>
             </div>
 
@@ -110,8 +121,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </button>
           </div>
 
-          {/* Title + sprite (sprite sheds first under 500px height, subtitle under 440px) */}
-          <div className="flex shrink-0 items-center justify-center" style={{ gap: 'var(--ui-gap)' }}>
+          {/* Title + sprite (merges into topbar on ultra-short <=260px height) */}
+          <div className="title-hero-block flex shrink-0 items-center justify-center" style={{ gap: 'var(--ui-gap)' }}>
             <div className="fluid-decor-opt hidden sm:block">
               <DominikSpriteCanvas skin={skin} elapsedSeconds={animTime} actionState={PlayerActionState.RUNNING} size={58} />
             </div>

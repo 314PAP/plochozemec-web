@@ -264,7 +264,7 @@
 .title-secondary-grid > :last-child {
   grid-column: span 2 / span 2;
 }
-@media (min-width: 500px) {
+@media (min-width: 480px) {
   .title-primary-grid {
     grid-template-columns: 1.45fr 1fr;
   }
@@ -276,12 +276,23 @@
   }
   .title-secondary-grid .fluid-btn {
     padding: 0 clamp(3px, 0.7dvw, 10px);
-    font-size: clamp(0.72rem, min(1.55dvw, 2.25dvh), 1.05rem);
-    gap: clamp(3px, 0.55dvw, 7px);
+    font-size: clamp(0.7rem, min(1.5dvw, 2.25dvh), 1.05rem);
+    gap: clamp(3px, 0.5dvw, 7px);
   }
 }
 
-/* Controls strip grid: 4 cols on >=500px, 2x2 on narrow portrait */
+/* Level-complete action row: 4-col when wide enough so Next/Replay/Ranks/Map stay visible */
+@media (min-width: 480px) {
+  .end-actions-grid {
+    grid-template-columns: 1.35fr 1fr 1fr 1fr;
+  }
+  .end-actions-grid .end-primary-btn,
+  .end-actions-grid .end-map-btn {
+    grid-column: auto;
+  }
+}
+
+/* Controls strip grid: 4 cols on >=480px, 2x2 on narrow portrait */
 .fluid-controls-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -289,7 +300,7 @@
   width: 100%;
   flex-shrink: 0;
 }
-@media (min-width: 500px) {
+@media (min-width: 480px) {
   .fluid-controls-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

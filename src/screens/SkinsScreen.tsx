@@ -51,7 +51,7 @@ export const SkinsScreen: React.FC<SkinsScreenProps> = ({ save, isEnglish, onSel
             </div>
           </div>
 
-          <div className="ui-scroll grid min-h-0 flex-1 grid-cols-2 sm:grid-cols-5" style={{ gap: 'var(--ui-gap-sm)' }}>
+          <div className="ui-scroll ultra-skins-grid grid min-h-0 flex-1 grid-cols-2 sm:grid-cols-5" style={{ gap: 'var(--ui-gap-sm)' }}>
             {visible.map((spec, idx) => {
               const unlocked = isSkinUnlocked(spec, collectedCount);
               const active = save.selectedSkinId === spec.id;
@@ -67,7 +67,7 @@ export const SkinsScreen: React.FC<SkinsScreenProps> = ({ save, isEnglish, onSel
                     <span className="truncate font-body font-bold" style={{ color: spec.primaryColorHex, fontSize: 'var(--ui-text-xs)' }}>
                       {isEnglish ? spec.tierLabelEn : spec.tierLabelCz}
                     </span>
-                    <div className={`my-0.5 ${unlocked ? '' : 'grayscale opacity-50'}`}>
+                    <div className={`ultra-skin-sprite my-0.5 ${unlocked ? '' : 'grayscale opacity-50'}`}>
                       <DominikSpriteCanvas skin={spec.id} elapsedSeconds={elapsed} actionState={active ? PlayerActionState.RUNNING : PlayerActionState.IDLE} size={46} />
                     </div>
                     <h2 className="line-clamp-1 font-body font-extrabold leading-tight text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-sm)' }}>

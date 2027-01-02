@@ -49,7 +49,7 @@ export const AudioDiagnosticStrip: React.FC<AudioDiagnosticStripProps> = ({
 
   return (
     <div
-      className="flex flex-wrap items-center justify-between rounded-xl border border-[#35547A] bg-[#0B1624]/90"
+      className="settings-audio-diag flex flex-wrap items-center justify-between rounded-xl border border-[#35547A] bg-[#0B1624]/90"
       style={{ padding: 'clamp(4px, 0.8dvh, 8px) var(--ui-pad)', gap: 'var(--ui-gap-sm)' }}
     >
       <div

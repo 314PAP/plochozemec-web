@@ -1,6 +1,7 @@
 import { ActiveAbilityState, EnemyKind, GameSnapshot, isEnemyBoss, LevelDefinition, PlayerState, SpecialAbilityType } from "../../types/game";
 import { abilityDuration, localizedBossStrategyHint, localizedBossTitle, localizedPhysicsName } from "../../i18n/locale";
 import { getLocalizedLevelTitle } from "./levels/levelLocalizationsEn";
+import { COMBO_WINDOW_SECONDS } from "./gameplayPolishHelpers";
 import { BossEncounterState, ScoreBossEncounterManager } from "./ScoreBossEncounterManager";
 import { SWING_COOLDOWN_SECONDS } from "./SwatterCombatDetector";
 import { WeatherManager } from "./WeatherManager";
@@ -50,7 +51,7 @@ export function buildGameSnapshot(host: SnapshotHost): GameSnapshot {
       Math.min(1, host.player.slapCooldown / Math.max(0.05, maxCooldown))
     );
     const comboRemainingFraction =
-      host.comboCount > 1 ? Math.max(0, Math.min(1, host.comboResetTimer / 5.0)) : 0;
+      host.comboCount > 1 ? Math.max(0, Math.min(1, host.comboResetTimer / COMBO_WINDOW_SECONDS)) : 0;
 
     const activeBoss = host.enemies.find(
       (e) => isEnemyBoss(e.kind) && !e.convertedToFlatEarther

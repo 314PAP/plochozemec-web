@@ -61,7 +61,7 @@ export const BossRushScreen: React.FC<BossRushScreenProps> = ({ save, repo, isEn
                 <p className="fluid-sub-opt font-body leading-snug text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
                   {s.bossRushDesc}
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-3" style={{ gap: 'var(--ui-gap-sm)' }}>
+                <div className="ultra-boss-arenas-grid grid grid-cols-2 sm:grid-cols-3" style={{ gap: 'var(--ui-gap-sm)' }}>
                   {BOSS_RUSH_ORDERED_IDS.map((id, idx) => {
                     const unlocked = unlockedBossIds.includes(id);
                     return (
@@ -90,7 +90,7 @@ export const BossRushScreen: React.FC<BossRushScreenProps> = ({ save, repo, isEn
                 </button>
               </>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 'var(--ui-gap-sm)' }}>
+              <div className="ultra-boss-rewards-grid grid grid-cols-1 sm:grid-cols-2" style={{ gap: 'var(--ui-gap-sm)' }}>
                 {BOSS_RUSH_REWARD_TIERS.map((tier) => {
                   const unlocked = save.bossRushUnlockedRewards.includes(tier.id);
                   return (

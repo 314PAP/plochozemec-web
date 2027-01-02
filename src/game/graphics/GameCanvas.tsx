@@ -33,12 +33,13 @@ export interface GameCanvasProps {
 }
 
 function computeViewportTransform(w: number, h: number, worldHeight: number) {
-  const baseScale = Math.max(0.35, Math.min(h / worldHeight, w / 620));
+  const minScale = h <= 260 ? 0.3 : 0.35;
+  const baseScale = Math.max(minScale, Math.min(h / worldHeight, w / 620));
   const isShortLandscape = w > h && h <= 460;
   // Slight zoom-out on short phone landscape gives wider sightlines + headroom above ground for thin HUD
-  const scale = isShortLandscape ? baseScale * 0.94 : baseScale;
+  const scale = isShortLandscape ? baseScale * (h <= 260 ? 0.9 : 0.94) : baseScale;
   const unusedPx = Math.max(0, h - worldHeight * scale);
-  const verticalOffsetPx = isShortLandscape ? unusedPx : unusedPx * 0.5;
+  const verticalOffsetPx = isShortLandscape ? (h <= 260 ? unusedPx * 0.65 : unusedPx) : unusedPx * 0.5;
   return { scale, verticalOffsetPx };
 }
 
@@ -72,7 +73,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const updateSize = () => {
       const rect = container.getBoundingClientRect();
       const w = Math.max(320, Math.round(rect.width));
-      const h = Math.max(240, Math.round(rect.height));
+      const h = Math.max(160, Math.round(rect.height));
       sizeRef.current = { w, h };
       const dpr = Math.min(3, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
@@ -119,6 +120,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const bottomClearance =
       touchControlsBottomClearancePx > 0
         ? touchControlsBottomClearancePx
+        : logicalH <= 260
+        ? 40
         : logicalH <= 460
         ? 88
         : 16;

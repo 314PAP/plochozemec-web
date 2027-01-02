@@ -23,6 +23,11 @@ import {
 } from '../../i18n/locale';
 import { FlatEarthSatire } from './FlatEarthSatire';
 import { DominikQuips } from './dominikQuips';
+import {
+  COMBO_WINDOW_SECONDS,
+  computeComboBonusPoints,
+  formatComboMultiplierLabel,
+} from './gameplayPolishHelpers';
 import { computeBubbleDurationSeconds } from './subtitleTiming';
 import { overlapsRect } from './FloorCollisionDetector';
 import {
@@ -46,7 +51,7 @@ export interface GameEventObserver {
   onPlayerSlap?: () => void;
   onGloberSaved?: (quote: string, grantedAbility: SpecialAbilityType | null) => void;
   onComboUp?: (comboCount: number) => void;
-  onCollectiblePicked?: (id: string, kind: CollectibleKind, message: string) => void;
+  onCollectiblePicked?: (id: string, kind: CollectibleKind, message: string, streakCount?: number) => void;
   onPlayerHurt?: () => void;
   onShieldBlock?: () => void;
   onShieldBreak?: () => void;
@@ -332,16 +337,15 @@ export function convertEnemyToFlatEarther(ctx: GameSimulationContext, enemy: Ene
   enemy.thankYouMessage = quote;
 
   ctx.comboCount += 1;
-  ctx.comboResetTimer = 5.0;
+  ctx.comboResetTimer = COMBO_WINDOW_SECONDS;
   const isBoss = isEnemyBoss(enemy.kind);
   const basePoints = isBoss ? 1500 : 200;
-  const multiplier = 1 + Math.min(2, (ctx.comboCount - 1) * 0.25);
-  const gainedPoints = Math.round(basePoints * multiplier);
+  const gainedPoints = computeComboBonusPoints(basePoints, ctx.comboCount);
   ctx.score += gainedPoints;
 
   if (ctx.comboCount >= 2) {
     ctx.observer?.onComboUp?.(ctx.comboCount);
-    const multLabel = multiplier.toFixed(2).replace(/\.00$/, '').replace(/0$/, '');
+    const multLabel = formatComboMultiplierLabel(ctx.comboCount);
     ctx.bubbles.push({
       id: `combo_${enemy.id}_${ctx.elapsedSeconds}`,
       x: enemy.x + enemy.width * 0.5,

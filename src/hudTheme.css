@@ -215,3 +215,64 @@ html[data-ui-theme="light"] .touch-pad-btn {
     display: none;
   }
 }
+
+/* Ultra-short gameplay HUD & touch controls (e.g. 495x205 CSS px) */
+:root {
+  --hud-offset-top: calc(max(0.25rem, env(safe-area-inset-top)) + 2.35rem);
+}
+@media (max-height: 260px) {
+  :root {
+    --hud-offset-top: calc(max(2px, env(safe-area-inset-top)) + 27px);
+  }
+  .hud-bar-inner {
+    height: 24px !important;
+    gap: 3px !important;
+  }
+  .hud-pill-compact {
+    height: 22px !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+    font-size: 10px !important;
+    gap: 3px !important;
+  }
+  .hud-pill-compact svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+  .hud-icon-btn-compact {
+    height: 23px !important;
+    width: 23px !important;
+  }
+  .hud-icon-btn-compact svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+  .hud-icon-btn-compact::before {
+    inset: -3px;
+  }
+  .hud-combo-pill {
+    height: 22px !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+  }
+  .touch-pad-wrap {
+    padding-bottom: max(3px, env(safe-area-inset-bottom)) !important;
+    padding-left: max(4px, env(safe-area-inset-left)) !important;
+    padding-right: max(4px, env(safe-area-inset-right)) !important;
+  }
+  .touch-pad-group {
+    gap: 5px !important;
+  }
+  .touch-pad-btn {
+    width: calc(34px * var(--touch-scale, 1)) !important;
+    height: calc(34px * var(--touch-scale, 1)) !important;
+  }
+  .touch-pad-btn::before {
+    inset: -4px;
+  }
+  .touch-pad-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+}
+

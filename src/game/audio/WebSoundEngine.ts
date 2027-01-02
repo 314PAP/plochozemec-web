@@ -356,7 +356,7 @@ export class WebSoundEngine {
     }
   }
 
-  playSoundEvent(event: GameSoundEvent): void {
+  playSoundEvent(event: GameSoundEvent, options?: { pitchRatio?: number }): void {
     if (event === GameSoundEvent.BOSS_ENCOUNTER_START) {
       this.playSoundEvent(GameSoundEvent.BOSS_WARNING);
       this.setMusicState({
@@ -378,7 +378,7 @@ export class WebSoundEngine {
     const spec = SFX_SPECS[event];
     if (!spec || !this.audioCtx || !this.isRunning()) return;
     try {
-      playProceduralSfx(this.audioCtx, spec, this.sfxVolume);
+      playProceduralSfx(this.audioCtx, spec, this.sfxVolume, options?.pitchRatio ?? 1);
     } catch {
       // Ignore synth playback failure
     }

@@ -49,11 +49,19 @@ export function checkAndActivateCheckpoint(
   if (Math.abs(px - cp.x) <= 44 && Math.abs(py - cp.y) <= 72) {
     cp.reached = true;
     spawnBurst(cp.x, cp.y - 36, 0xff39e75f, 14);
-    spawnBurst(cp.x, cp.y - 44, 0xffffd600, 8);
+    spawnBurst(cp.x, cp.y - 44, 0xffffd600, 10);
+    bubbles.push({
+      id: `cp_tag_${Math.round(elapsedSeconds * 10)}`,
+      x: cp.x,
+      y: cp.y - 72,
+      text: 'CHECKPOINT',
+      accentColorArgb: 0xff39e75f,
+      remainingSeconds: 1.5,
+    });
     bubbles.push({
       id: `cp_${Math.round(elapsedSeconds * 10)}`,
       x: cp.x,
-      y: cp.y - 62,
+      y: cp.y - 54,
       text: DominikQuips.checkpoint(elapsedSeconds * 7),
       accentColorArgb: 0xff39e75f,
       remainingSeconds: 2.6,

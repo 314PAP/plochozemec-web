@@ -36,14 +36,18 @@ import {
   detectEnemiesInHitbox,
 } from './SwatterCombatDetector';
 
+import {
+  COIN_STREAK_WINDOW_SECONDS,
+  computeCoinMagnetPull,
+} from './gameplayPolishHelpers';
 import type { GameSimulationContext } from "./GameCombatSystems";
+
+const coinStreakMap = new WeakMap<object, { count: number; lastElapsed: number }>();
 
 export function checkAndPullCollectibles(ctx: GameSimulationContext, dt: number): void {
   const magnetActive = ctx.hasAbility(SpecialAbilityType.COIN_MAGNET);
   const playerCx = ctx.player.x + ctx.player.width * 0.5;
   const playerCy = ctx.player.y + ctx.player.height * 0.5;
-  const pullRadius = magnetActive ? 280 : 78;
-  const pullSpeed = magnetActive ? 390 : 195;
 
   for (let i = 0; i < ctx.collectibles.length; i++) {
     const item = ctx.collectibles[i];
@@ -52,10 +56,11 @@ export function checkAndPullCollectibles(ctx: GameSimulationContext, dt: number)
     const dx = playerCx - (item.x + 14);
     const dy = playerCy - (item.y + 14);
     const dist = Math.hypot(dx, dy);
-    if (dist >= 4 && dist <= pullRadius) {
-      const pull = pullSpeed * dt * (magnetActive ? 1.0 : Math.max(0.45, 1 - dist / pullRadius));
-      item.x += (dx / dist) * pull;
-      item.y += (dy / dist) * pull;
+    const pullSpeed = computeCoinMagnetPull(dist, magnetActive);
+    if (pullSpeed > 0 && dist > 0) {
+      const step = Math.min(dist, pullSpeed * dt);
+      item.x += (dx / dist) * step;
+      item.y += (dy / dist) * step;
     }
 
     if (
@@ -150,13 +155,20 @@ export function checkAndPullCollectibles(ctx: GameSimulationContext, dt: number)
         accentColorArgb: healed ? 0xff39e75f : shieldGranted ? 0xff00e5ff : 0xffffd600,
       });
 
+      const prevStreak = coinStreakMap.get(ctx);
+      const streakCount =
+        prevStreak && ctx.elapsedSeconds - prevStreak.lastElapsed <= COIN_STREAK_WINDOW_SECONDS
+          ? prevStreak.count + 1
+          : 1;
+      coinStreakMap.set(ctx, { count: streakCount, lastElapsed: ctx.elapsedSeconds });
+
       emitCollectibleBurst(
         item.x + 14,
         item.y + 14,
         healed || shieldGranted,
         ctx.particles
       );
-      ctx.observer?.onCollectiblePicked?.(item.id, item.kind, msg);
+      ctx.observer?.onCollectiblePicked?.(item.id, item.kind, msg, streakCount);
     }
   }
 }

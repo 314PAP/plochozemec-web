@@ -206,8 +206,10 @@ export function drawOffscreenObjectiveIndicators(
   verticalOffsetPx: number
 ): void {
   const pulse = Math.sin(snapshot.elapsedSeconds * 5.2) * 0.5 + 0.5;
-  const minY = Math.max(46, height * 0.14);
-  const maxY = Math.max(minY + 18, Math.min(height - 76, height * 0.72));
+  const minY = height <= 260 ? 28 : Math.max(46, height * 0.14);
+  const maxY = height <= 260
+    ? Math.max(minY + 10, height - 42)
+    : Math.max(minY + 18, Math.min(height - 76, height * 0.72));
 
   const drawPill = (label: string, pointsRight: boolean, centerY: number, accentRgb: string) => {
     ctx.save();

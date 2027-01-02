@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ControlsStrip } from '../components/ControlsStrip';
 import { GameEndModal, PauseModal } from '../components/GameEndModal';
+import { LevelBestSnapshot } from '../components/GameEndStatsGrid';
 import { GameHudBar } from '../components/GameHudBar';
 import { RelicPickupFlash } from '../components/RelicPickupFlash';
 import { isBossAlertBanner } from '../components/RunInboxPanel';
@@ -8,15 +9,11 @@ import { TouchGamepadOverlay } from '../components/TouchGamepadOverlay';
 import { evaluateAchievements } from '../data/AchievementEvaluator';
 import { LocalProgressRepository } from '../data/LocalProgressRepository';
 import { getStoryForLevel } from '../data/storyArcData';
-import {
-  shouldShowTouchControls,
-  TOUCH_CONTROLS_DEFAULT_MODE,
-  TOUCH_CONTROLS_DEFAULT_OPACITY,
-  TOUCH_CONTROLS_DEFAULT_SCALE,
-} from '../data/touchControlsHelpers';
+import { TOUCH_CONTROLS_DEFAULT_OPACITY, TOUCH_CONTROLS_DEFAULT_SCALE } from '../data/touchControlsHelpers';
 import { GameSoundEvent, SituationalMusicResolver, WebHapticEngine, WebSoundEngine } from '../game/audio/WebSoundEngine';
 import { FlatEarthSatire } from '../game/engine/FlatEarthSatire';
 import { GameEngine } from '../game/engine/GameEngine';
+import { computeCoinStreakPitchRatio } from '../game/engine/gameplayPolishHelpers';
 import { GameStateManager } from '../game/engine/GameStateManager';
 import { buildLevel, findNextLevelId } from '../game/engine/LevelFactory';
 import { GameCanvas } from '../game/graphics/GameCanvas';
@@ -24,12 +21,14 @@ import { paletteFor } from '../game/graphics/themePalettes';
 import { buildTransitionVeilColor } from '../game/graphics/visualPolishHelpers';
 import { evaluateBossRushRewardTier, GameLocale, getSkinSpec } from '../i18n/locale';
 import { DominikSkin, GameProgressSave, GameSnapshot } from '../types/game';
+import { useDevGameTestHook } from './devGameTestHook';
 import { GameCombatSystemsObserver } from './gameObserverTypes';
 import { useAmbientStory } from './useAmbientStory';
 import { useGameKeyboard } from './useGameKeyboard';
 import { useGameModalKeyboard } from './useGameModalKeyboard';
 import { useRunInbox } from './useRunInbox';
 import { useSubtitleQueue } from './useSubtitleQueue';
+import { useTouchMode } from './useTouchMode';
 
 export interface GameScreenProps {
   levelId: string;
@@ -51,6 +50,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const [runSeed, setRunSeed] = useState(0);
   const [muted, setMuted] = useState(!save.musicEnabled && !save.sfxEnabled);
   const [victoryQuote, setVictoryQuote] = useState('');
+  const [prevBestRecord, setPrevBestRecord] = useState<LevelBestSnapshot | null>(null);
   const [bossRushResult, setBossRushResult] = useState({
     completed: false, totalTimeMs: 0, totalScore: 0, newRecord: false, newRewards: [] as string[],
   });
@@ -114,9 +114,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         syncAchievements(engineRef.current?.snapshot().convertedCount ?? 0);
       },
       onComboUp: () => sound.playSoundEvent(GameSoundEvent.COMBO_UP),
-      onCollectiblePicked: (id, kind) => {
+      onCollectiblePicked: (id, kind, _msg, streakCount = 1) => {
         try {
-          sound.playSoundEvent(GameSoundEvent.COLLECTIBLE);
+          sound.playSoundEvent(GameSoundEvent.COLLECTIBLE, { pitchRatio: computeCoinStreakPitchRatio(streakCount) });
           haptics.vibrateCollectible();
           story.awardStoryCollectible(targetId, true);
           const { newlyUnlockedSkins } = repo.recordAchievementActivity({ collectedItemId: id, collectedKindName: kind });
@@ -191,6 +191,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             setBossRushResult({ completed: true, totalTimeMs: totalMs, totalScore: res.session.accumulatedScore, newRecord: recorded.isNewRecord, newRewards: recorded.newlyUnlockedRewards });
           }
         } else {
+          const prev = repo.getCurrentProgress().levelRecords[targetId];
+          setPrevBestRecord(prev ? { score: prev.bestScore, timeMillis: prev.bestTimeMillis, stars: prev.stars } : { score: 0, timeMillis: 0, stars: 0 });
           story.awardStoryCollectible(targetId, false);
           story.markChapterCleared(targetId);
           repo.recordLevelVictory(targetId, score, savedCount, elapsedMs, Math.max(1, snap?.starsEarned ?? 1));
@@ -214,6 +216,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     blockGameplayBriefly(180);
 
     handledEndRef.current = false;
+    setPrevBestRecord(null);
     setBossRushResult({ completed: false, totalTimeMs: 0, totalScore: 0, newRecord: false, newRewards: [] });
     engineRef.current = engine; lastMusicSigRef.current = '';
     return engine;
@@ -325,32 +328,16 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     setRunSeed((n) => n + 1);
   };
 
-  const selectedSkin = (save.selectedSkinId as DominikSkin) || DominikSkin.CLASSIC;
-  const [isCoarsePointer, setIsCoarsePointer] = useState(() =>
-    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: coarse)').matches)
-  );
-  const [hasSeenTouch, setHasSeenTouch] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia?.('(pointer: coarse)');
-    const onMq = () => setIsCoarsePointer(Boolean(mq?.matches));
-    const onPtr = (e: PointerEvent) => { if (e.pointerType === 'touch') setHasSeenTouch(true); };
-    mq?.addEventListener?.('change', onMq);
-    window.addEventListener('pointerdown', onPtr, { passive: true });
-    return () => {
-      mq?.removeEventListener?.('change', onMq);
-      window.removeEventListener('pointerdown', onPtr);
-    };
-  }, []);
-
-  const showTouchControls = shouldShowTouchControls({
-    mode: save.touchControlsMode ?? TOUCH_CONTROLS_DEFAULT_MODE,
-    isCoarsePointer,
-    hasSeenTouchInput: hasSeenTouch,
+  useDevGameTestHook(engineRef, () => {
+    const eng = engineRef.current;
+    if (!eng) return;
+    setPrevBestRecord({ score: Math.max(0, eng.score - 250), timeMillis: 55000, stars: 2 });
+    setVictoryQuote(FlatEarthSatire.pickVictoryQuote(eng.score));
+    setSnapshot(eng.snapshot());
   });
 
-  const touchClearancePx = showTouchControls ? Math.round(78 * (save.touchControlsScale ?? TOUCH_CONTROLS_DEFAULT_SCALE) + 18) : 16;
+  const selectedSkin = (save.selectedSkinId as DominikSkin) || DominikSkin.CLASSIC;
+  const { showTouchControls, touchClearancePx } = useTouchMode(save.touchControlsMode, save.touchControlsScale);
   const veilColor = buildTransitionVeilColor(paletteFor(snapshot.worldTheme).skyTop);
 
   return (
@@ -407,6 +394,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       {showEndModal && (
         <GameEndModal
           snapshot={snapshot} victoryQuote={victoryQuote} nextLevelId={nextLevelId} runInbox={runInboxItems}
+          prevBestRecord={prevBestRecord}
           bossRushCompleted={bossRushResult.completed} bossRushTotalTimeMs={bossRushResult.totalTimeMs}
           bossRushTotalScore={bossRushResult.totalScore} bossRushNewRecord={bossRushResult.newRecord}
           bossRushNewRewards={bossRushResult.newRewards}

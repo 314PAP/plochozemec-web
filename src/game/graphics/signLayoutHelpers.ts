@@ -57,12 +57,13 @@ export function computeSignBoardBox(input: SignBoardLayoutInput): ScreenRect & {
   }
 
   const rawTop = input.groundScreenY - postH - boardH;
-  const minScreenY = 54 - input.verticalOffsetPx;
+  const hudFloor = input.viewHeight !== undefined && input.viewHeight <= 260 ? 28 : 54;
+  const minScreenY = hudFloor - input.verticalOffsetPx;
   const maxLocalBottom =
     input.viewHeight !== undefined
       ? input.viewHeight - (input.bottomClearancePx ?? 0) - input.verticalOffsetPx
       : Number.POSITIVE_INFINITY;
-  const maxTop = maxLocalBottom - boardH;
+  const maxTop = Math.max(minScreenY, maxLocalBottom - boardH);
   const top = Math.max(minScreenY, Math.min(maxTop, rawTop));
   const left = Math.max(10, Math.min(input.viewWidth - boardW - 10, desiredCenterX - boardW * 0.5));
   const postX = Math.max(left + 12, Math.min(left + boardW - 12, input.anchorScreenX));
@@ -87,13 +88,14 @@ export function computeNpcBubbleBox(input: NpcBubbleLayoutInput): ScreenRect & {
   const s = Math.max(0.72, input.scale);
   const width = Math.min(input.viewWidth - 20, Math.max(132, input.textWidth + 22));
   const height = input.fontSize + 16;
-  const minTop = 54 - input.verticalOffsetPx;
+  const hudFloor = input.viewHeight !== undefined && input.viewHeight <= 260 ? 28 : 54;
+  const minTop = hudFloor - input.verticalOffsetPx;
   const tailSpace = 10;
   const maxLocalBottom =
     input.viewHeight !== undefined
       ? input.viewHeight - (input.bottomClearancePx ?? 0) - input.verticalOffsetPx
       : Number.POSITIVE_INFINITY;
-  const maxTop = maxLocalBottom - height - tailSpace;
+  const maxTop = Math.max(minTop, maxLocalBottom - height - tailSpace);
 
   let top = Math.max(minTop, Math.min(maxTop, input.npcGroundY - 56 * s - height));
   let left = Math.max(10, Math.min(input.viewWidth - width - 10, input.npcScreenX - width * 0.5));

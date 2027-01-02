@@ -89,7 +89,7 @@ export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between"
+      className="touch-pad-wrap pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between"
       style={
         {
           paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
@@ -100,8 +100,8 @@ export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
         } as React.CSSProperties
       }
     >
-      {/* Left/Right compact translucent corner circles (52-60px visual, larger invisible hit area) */}
-      <div className="pointer-events-auto flex items-center gap-2.5">
+      {/* Left/Right compact translucent corner circles (52-60px visual, 34px ultra-short) */}
+      <div className="touch-pad-group pointer-events-auto flex items-center gap-2.5">
         <button
           type="button"
           data-active={leftActive}
@@ -127,7 +127,7 @@ export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
       </div>
 
       {/* Action buttons: Slap + Jump (icon only, translucent, snug right corner) */}
-      <div className="pointer-events-auto flex items-center gap-2.5">
+      <div className="touch-pad-group pointer-events-auto flex items-center gap-2.5">
         <button
           type="button"
           data-active={slapActive}

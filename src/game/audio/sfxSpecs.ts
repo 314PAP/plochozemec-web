@@ -54,16 +54,17 @@ export const SFX_SPECS: Record<Exclude<GameSoundEvent, GameSoundEvent.BOSS_ENCOU
   [GameSoundEvent.VICTORY]: { src: './audio/sfx_victory.wav', volume: 0.9, fallbackStartHz: 440, fallbackEndHz: 880, fallbackMs: 320, wave: 'triangle' },
 };
 
-export function playProceduralSfx(ctx: AudioContext, spec: SfxSpec, sfxVolume: number): void {
+export function playProceduralSfx(ctx: AudioContext, spec: SfxSpec, sfxVolume: number, pitchMultiplier = 1): void {
   if (!Number.isFinite(sfxVolume) || sfxVolume <= 0) return;
   const now = ctx.currentTime;
   const dur = Math.max(0.05, spec.fallbackMs / 1000);
+  const pitch = Number.isFinite(pitchMultiplier) ? Math.max(0.75, Math.min(1.8, pitchMultiplier)) : 1;
   const osc = ctx.createOscillator();
   const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
   osc.type = spec.wave ?? 'triangle';
-  osc.frequency.setValueAtTime(Math.max(120, spec.fallbackStartHz), now);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(90, spec.fallbackEndHz), now + dur);
+  osc.frequency.setValueAtTime(Math.max(120, spec.fallbackStartHz * pitch), now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(90, spec.fallbackEndHz * pitch), now + dur);
 
   filter.type = 'lowpass';
   filter.frequency.setValueAtTime(3200, now);
