@@ -102,7 +102,7 @@ export const ControlsStrip: React.FC<ControlsStripProps> = ({
 
   return (
     <div
-      className="fluid-controls-grid rounded-xl border border-[#35547A] bg-[#0B1726]/88"
+      className="fluid-controls-grid fluid-controls-compact rounded-xl border border-[#35547A] bg-[#0B1726]/88"
       style={{ padding: 'var(--ui-pad-sm)' }}
       aria-label={GameLocale.tr('Ovládání hry', 'Game controls')}
     >
@@ -124,7 +124,7 @@ export const ControlsStrip: React.FC<ControlsStripProps> = ({
               {item.label}
             </span>
             <span
-              className="truncate font-body font-bold text-[#FFE875]"
+              className="fluid-ctrl-sub truncate font-body font-bold text-[#FFE875]"
               style={{ fontSize: 'var(--ui-text-xs)' }}
             >
               {item.keyHint}

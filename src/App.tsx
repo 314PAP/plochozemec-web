@@ -108,15 +108,27 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const unlock = () => {
-      sound.unlockAudio();
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
+      if (!sound.isRunning()) {
+        sound.unlockAudio();
+      }
     };
-    window.addEventListener('pointerdown', unlock, { passive: true });
-    window.addEventListener('keydown', unlock, { passive: true });
+    const onVisibility = () => {
+      sound.handleVisibilityChange(document.hidden);
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true, capture: true });
+    window.addEventListener('touchend', unlock, { passive: true, capture: true });
+    window.addEventListener('keydown', unlock, { passive: true, capture: true });
+    document.addEventListener('visibilitychange', onVisibility);
+    // Expose current AudioContext running state for headless diagnostics only (non-visual)
+    const unsubAudio = sound.onRunningChange(() => {
+      document.body.dataset.audioState = sound.isRunning() ? 'running' : 'locked';
+    });
     return () => {
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
+      unsubAudio();
+      window.removeEventListener('pointerdown', unlock, { capture: true });
+      window.removeEventListener('touchend', unlock, { capture: true });
+      window.removeEventListener('keydown', unlock, { capture: true });
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [sound]);
 
@@ -158,6 +170,7 @@ export const App: React.FC = () => {
   };
 
   const handleStartCampaign = () => {
+    sound.unlockAudio();
     const latestUnlocked = save.unlockedLevelIds.filter((id) => id.startsWith('world_'));
     const nextId =
       latestUnlocked.find((id) => !save.levelRecords[id]?.completed) ??

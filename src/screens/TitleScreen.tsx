@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Award, Flame, Globe, Map, Play, Settings, Shirt, Trophy } from 'lucide-react';
+import { Award, Download, Flame, Globe, Map, RefreshCw, Play, Settings, Shirt, Trophy } from 'lucide-react';
 import { DailyFactTickerCard, PipapDevBadge } from '../components/ArcadeUiComponents';
 import { ControlsStrip } from '../components/ControlsStrip';
 import { FlatEarthTitleBackdropSvg } from '../components/FlatEarthArtwork';
@@ -7,6 +7,7 @@ import { computeLevelsCleared } from '../data/AchievementEvaluator';
 import { computeTotalScore } from '../data/LocalProgressRepository';
 import { DominikSpriteCanvas } from '../game/graphics/DominikRenderer';
 import { strings } from '../i18n/locale';
+import { usePwaLifecycle } from '../pwa/usePwaLifecycle';
 import { DominikSkin, GameProgressSave, PlayerActionState, SubMenuTab } from '../types/game';
 import { useScreenKeyboard } from './useScreenKeyboard';
 
@@ -29,6 +30,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 }) => {
   const s = strings();
   const [animTime, setAnimTime] = useState(0);
+  const pwa = usePwaLifecycle();
   useScreenKeyboard({ onPrimary: onStartCampaign });
 
   useEffect(() => {
@@ -56,10 +58,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
       <div className="fluid-shell relative z-10">
         <div
-          className="fluid-panel mx-auto w-full text-center backdrop-blur-md"
-          style={{ width: 'min(62rem, 100%)', padding: 'clamp(10px, 2.4dvh, 26px) clamp(10px, 2.2dvw, 28px)', gap: 'clamp(6px, 1.8dvh, 18px)' }}
+          className="fluid-panel fluid-title-panel mx-auto w-full text-center backdrop-blur-md"
+          style={{ width: 'min(62rem, 100%)', padding: 'clamp(8px, 2.1dvh, 24px) clamp(10px, 2.2dvw, 28px)', gap: 'clamp(6px, 1.55dvh, 16px)' }}
         >
-          {/* Minimal top bar: player + score + CS/EN */}
+          {/* Minimal top bar: player + score + discreet PWA buttons + CS/EN */}
           <div className="flex shrink-0 items-center justify-between gap-2 min-w-0">
             <div className="flex min-w-0 items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
               <PipapDevBadge className="hidden sm:inline-flex" />
@@ -73,17 +75,39 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={onToggleLanguage}
-              className="fluid-btn-sm flex shrink-0 cursor-pointer items-center border-2 border-[#00E5FF]/65 bg-[#0D1B2A]/90 font-body font-extrabold text-[#5CEEFF] hover:bg-[#00E5FF]/20"
-            >
-              <Globe className="fluid-icon-sm" />
-              <span>{isEnglish ? 'EN' : 'CS'}</span>
-            </button>
+            <div className="flex shrink-0 items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
+              {pwa.updateAvailable && (
+                <button
+                  type="button"
+                  onClick={pwa.applyUpdate}
+                  className="fluid-btn-sm flex shrink-0 cursor-pointer items-center border-2 border-[#39E75F]/80 bg-[#39E75F]/20 font-body font-extrabold text-[#7DFF9C] hover:bg-[#39E75F]/32"
+                >
+                  <RefreshCw className="fluid-icon-sm" />
+                  <span>{isEnglish ? 'Update' : 'Aktualizovat'}</span>
+                </button>
+              )}
+              {pwa.canInstall && (
+                <button
+                  type="button"
+                  onClick={() => { void pwa.installApp(); }}
+                  className="fluid-btn-sm flex shrink-0 cursor-pointer items-center border-2 border-[#FFD600]/75 bg-[#FFD600]/16 font-body font-extrabold text-[#FFE875] hover:bg-[#FFD600]/28"
+                >
+                  <Download className="fluid-icon-sm" />
+                  <span>{isEnglish ? 'Install' : 'Nainstalovat'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onToggleLanguage}
+                className="fluid-btn-sm flex shrink-0 cursor-pointer items-center border-2 border-[#00E5FF]/65 bg-[#0D1B2A]/90 font-body font-extrabold text-[#5CEEFF] hover:bg-[#00E5FF]/20"
+              >
+                <Globe className="fluid-icon-sm" />
+                <span>{isEnglish ? 'EN' : 'CS'}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Title + sprite (sprite sheds first under 500px height, subtitle under 430px) */}
+          {/* Title + sprite (sprite sheds first under 500px height, subtitle under 440px) */}
           <div className="flex shrink-0 items-center justify-center" style={{ gap: 'var(--ui-gap)' }}>
             <div className="fluid-decor-opt hidden sm:block">
               <DominikSpriteCanvas skin={skin} elapsedSeconds={animTime} actionState={PlayerActionState.RUNNING} size={58} />

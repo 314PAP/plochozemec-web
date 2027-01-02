@@ -1,4 +1,5 @@
 import { WorldTheme } from '../../types/game';
+import { isAudioCtxRunning, needsAudioResume, shouldStartMusicAfterUnlock } from './audioUnlockHelpers';
 import { getTrackDisplayTitle, resolveTrackIdForLevel } from './musicTracksBonus';
 import { MusicTrackId } from './musicTrackTypes';
 import { MusicLayersState, WarmSynthMusicEngine } from './WarmSynthMusicEngine';
@@ -93,68 +94,134 @@ export class WebSoundEngine {
   private sfxVolume = 0.85;
   private ducked = false;
   private paused = false;
+  private documentHidden = false;
+  private resumeInFlight = false;
   private currentMusicState: ResolvedMusicState = {
     trackId: 'menu',
     layers: { bossIntensity: false, dangerHeartbeat: false, portalLift: false },
   };
   private synthMusic = new WarmSynthMusicEngine();
-  private sfxPool = new Map<string, HTMLAudioElement[]>();
   private audioCtx: AudioContext | null = null;
-  private userUnlocked = false;
-  private preloaded = false;
+  private unlockListeners = new Set<() => void>();
+  private stateChangeBound = false;
 
-  preloadSfx(): void {
-    if (this.preloaded || typeof Audio === 'undefined') return;
-    this.preloaded = true;
-    for (const spec of Object.values(SFX_SPECS)) {
-      const pool: HTMLAudioElement[] = [];
-      for (let i = 0; i < 2; i++) {
-        const el = new Audio(spec.src);
-        el.preload = 'auto';
-        pool.push(el);
+  isRunning(): boolean {
+    return isAudioCtxRunning(this.audioCtx?.state);
+  }
+
+  onRunningChange(listener: () => void): () => void {
+    this.unlockListeners.add(listener);
+    return () => this.unlockListeners.delete(listener);
+  }
+
+  private notifyStateChange(): void {
+    for (const listener of this.unlockListeners) {
+      try { listener(); } catch { /* ignore listener errors */ }
+    }
+  }
+
+  private ensureContext(): AudioContext | null {
+    if (this.audioCtx) return this.audioCtx;
+    if (typeof window === 'undefined') return null;
+    const Ctx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return null;
+    try {
+      this.audioCtx = new Ctx();
+      this.synthMusic.attachContext(this.audioCtx);
+      if (!this.stateChangeBound) {
+        this.stateChangeBound = true;
+        this.audioCtx.addEventListener?.('statechange', () => {
+          this.syncMusicAfterStateChange();
+          this.notifyStateChange();
+        });
       }
-      this.sfxPool.set(spec.src, pool);
+      // Subtle silent buffer kick unlocks WebKit/Android Chrome reliably inside user gesture
+      try {
+        const silentBuf = this.audioCtx.createBuffer(1, 1, 22050);
+        const src = this.audioCtx.createBufferSource();
+        src.buffer = silentBuf;
+        src.connect(this.audioCtx.destination);
+        src.start(0);
+      } catch { /* ignore silent buffer restriction */ }
+    } catch {
+      return null;
+    }
+    return this.audioCtx;
+  }
+
+  private syncMusicAfterStateChange(): void {
+    if (!this.audioCtx) return;
+    this.synthMusic.setTrack(this.currentMusicState.trackId);
+    this.synthMusic.setLayers(this.currentMusicState.layers);
+    this.synthMusic.setVolume(this.musicVolume);
+    this.synthMusic.setDucked(this.ducked);
+    if (
+      shouldStartMusicAfterUnlock({
+        musicEnabled: this.musicEnabled,
+        paused: this.paused,
+        documentHidden: this.documentHidden,
+        state: this.audioCtx.state,
+      })
+    ) {
+      this.synthMusic.start();
     }
   }
 
   unlockAudio(): void {
-    this.userUnlocked = true;
-    this.preloadSfx();
-    if (!this.audioCtx && typeof window !== 'undefined') {
-      const Ctx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (Ctx) {
-        try {
-          this.audioCtx = new Ctx();
-        } catch {
-          // Ignore AudioContext restriction errors
-        }
-      }
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    this.synthMusic.attachContext(ctx);
+    this.synthMusic.setTrack(this.currentMusicState.trackId);
+    this.synthMusic.setLayers(this.currentMusicState.layers);
+    this.synthMusic.setVolume(this.musicVolume);
+    this.synthMusic.setDucked(this.ducked);
+
+    if (needsAudioResume(ctx.state) && !this.resumeInFlight) {
+      this.resumeInFlight = true;
+      void ctx
+        .resume()
+        .then(() => {
+          this.resumeInFlight = false;
+          this.syncMusicAfterStateChange();
+          this.notifyStateChange();
+        })
+        .catch(() => {
+          this.resumeInFlight = false;
+          this.notifyStateChange();
+        });
+      return;
     }
-    if (this.audioCtx) {
-      this.synthMusic.attachContext(this.audioCtx);
-      if (this.audioCtx.state === 'suspended') {
-        void this.audioCtx.resume().catch(() => {});
-      }
-      this.synthMusic.setTrack(this.currentMusicState.trackId);
-      this.synthMusic.setLayers(this.currentMusicState.layers);
-      this.synthMusic.setVolume(this.musicVolume);
-      this.synthMusic.setDucked(this.ducked);
-      if (this.musicEnabled && !this.paused) {
-        this.synthMusic.start();
-      }
+
+    this.syncMusicAfterStateChange();
+    this.notifyStateChange();
+  }
+
+  handleVisibilityChange(hidden: boolean): void {
+    this.documentHidden = hidden;
+    if (hidden) {
+      this.synthMusic.stop();
+      return;
     }
+    if (this.audioCtx && needsAudioResume(this.audioCtx.state)) {
+      this.unlockAudio();
+      return;
+    }
+    this.syncMusicAfterStateChange();
   }
 
   setMusicEnabled(enabled: boolean): void {
     this.musicEnabled = enabled;
     if (!enabled) {
       this.synthMusic.stop();
-    } else if (this.userUnlocked && !this.paused) {
-      this.synthMusic.setTrack(this.currentMusicState.trackId);
-      this.synthMusic.setLayers(this.currentMusicState.layers);
-      this.synthMusic.start();
+    } else if (!this.paused && !this.documentHidden) {
+      if (this.audioCtx && needsAudioResume(this.audioCtx.state)) {
+        this.unlockAudio();
+      } else {
+        this.syncMusicAfterStateChange();
+      }
     }
   }
 
@@ -186,7 +253,7 @@ export class WebSoundEngine {
     this.currentMusicState = next;
     this.synthMusic.setTrack(next.trackId);
     this.synthMusic.setLayers(next.layers);
-    if (this.musicEnabled && this.userUnlocked && !this.paused) {
+    if (this.musicEnabled && !this.paused && !this.documentHidden && this.isRunning()) {
       this.synthMusic.start();
     }
   }
@@ -218,10 +285,9 @@ export class WebSoundEngine {
   resumeAll(): void {
     this.paused = false;
     this.synthMusic.setPausedMuffled(false);
-    if (this.musicEnabled && this.userUnlocked) {
-      this.synthMusic.setTrack(this.currentMusicState.trackId);
-      this.synthMusic.setLayers(this.currentMusicState.layers);
-      this.synthMusic.start();
+    if (this.musicEnabled && !this.documentHidden) {
+      if (this.isRunning()) this.syncMusicAfterStateChange();
+      else this.unlockAudio();
     }
   }
 
@@ -234,7 +300,10 @@ export class WebSoundEngine {
       });
       return;
     }
-    if (this.musicEnabled && this.userUnlocked) {
+    if (!this.isRunning() && this.audioCtx && needsAudioResume(this.audioCtx.state)) {
+      this.unlockAudio();
+    }
+    if (this.musicEnabled && this.isRunning() && this.musicVolume > 0.01) {
       if (event === GameSoundEvent.VICTORY) this.synthMusic.playJingle('victory');
       else if (event === GameSoundEvent.GAME_OVER) this.synthMusic.playJingle('defeat');
       else if (event === GameSoundEvent.PORTAL_OPEN) this.synthMusic.playJingle('checkpoint');
@@ -243,29 +312,11 @@ export class WebSoundEngine {
     if (!this.sfxEnabled || this.sfxVolume <= 0.01) return;
     const spec = SFX_SPECS[event];
     if (!spec) return;
-
-    this.preloadSfx();
-    const pool = this.sfxPool.get(spec.src);
-    if (pool && pool.length > 0) {
-      const target = pool.find((el) => el.paused || el.ended) ?? pool[0];
-      target.volume = Math.max(0, Math.min(1, spec.volume * this.sfxVolume));
-      try {
-        target.currentTime = 0;
-        const p = target.play();
-        if (p) {
-          void p.catch(() => this.playFallbackSynth(spec));
-        }
-        return;
-      } catch {
-        this.playFallbackSynth(spec);
-        return;
-      }
-    }
     this.playFallbackSynth(spec);
   }
 
   private playFallbackSynth(spec: SfxSpec): void {
-    if (!this.audioCtx || !this.userUnlocked) return;
+    if (!this.audioCtx || !this.isRunning()) return;
     try {
       const now = this.audioCtx.currentTime;
       const dur = spec.fallbackMs / 1000;
@@ -279,7 +330,7 @@ export class WebSoundEngine {
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(1600, now);
 
-      const vol = Math.max(0.01, Math.min(0.28, spec.volume * this.sfxVolume * 0.24));
+      const vol = Math.max(0.015, Math.min(0.32, spec.volume * this.sfxVolume * 0.28));
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(vol, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);

@@ -210,6 +210,10 @@ export class WarmSynthMusicEngine {
     const stepDur = 60 / (cfg.bpm * tempoScale) / 4;
     const lookahead = 0.16;
 
+    if (this.nextStepTime < this.ctx.currentTime - 0.08) {
+      this.nextStepTime = this.ctx.currentTime + 0.03;
+    }
+
     while (this.nextStepTime < this.ctx.currentTime + lookahead) {
       this.scheduleStep(this.stepIndex, this.nextStepTime, stepDur, cfg);
       this.nextStepTime += stepDur;

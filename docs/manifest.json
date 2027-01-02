@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Plochozemec • PIPAP DEV",
+  "short_name": "Plochozemec",
+  "description": "Retro plošinovka o plochozemci Dominikovi s plácačkou na mouchy, 16 světy a 6 bossy. Od PIPAP DEV.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#080E17",
+  "background_color": "#080E17",
+  "lang": "cs",
+  "icons": [
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

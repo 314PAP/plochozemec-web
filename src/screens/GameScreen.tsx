@@ -305,11 +305,18 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
   useGameKeyboard(engineRef, blockedUntilRef, gameplayActive);
 
+  useEffect(() => {
+    setMuted(!save.musicEnabled && !save.sfxEnabled);
+  }, [save.musicEnabled, save.sfxEnabled]);
+
   const handleToggleMute = () => {
     const nextMuted = !muted;
     setMuted(nextMuted);
     sound.setMusicEnabled(!nextMuted);
     sound.setSfxEnabled(!nextMuted);
+    if (!nextMuted) {
+      sound.unlockAudio();
+    }
     repo.updateAudioSettings(!nextMuted, !nextMuted);
   };
 
@@ -343,11 +350,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     hasSeenTouchInput: hasSeenTouch,
   });
 
+  const touchClearancePx = showTouchControls ? Math.round(78 * (save.touchControlsScale ?? TOUCH_CONTROLS_DEFAULT_SCALE) + 18) : 16;
   const veilColor = buildTransitionVeilColor(paletteFor(snapshot.worldTheme).skyTop);
 
   return (
     <div className="fluid-root relative bg-[#080E17]">
-      <GameCanvas snapshot={snapshot} selectedSkin={selectedSkin} messagesMode={messagesMode} onViewportLogicalWidth={(w) => { viewportWidthRef.current = w; }} />
+      <GameCanvas snapshot={snapshot} selectedSkin={selectedSkin} messagesMode={messagesMode} touchControlsBottomClearancePx={touchClearancePx} onViewportLogicalWidth={(w) => { viewportWidthRef.current = w; }} />
       <div
         key={`${levelId}:${runSeed}`}
         aria-hidden="true"
@@ -391,7 +399,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           trackTitle={sound.getCurrentTrackTitle(GameLocale.isEnglish)}
           runInbox={runInboxItems}
           onChangeVolumes={(mv, sv) => { sound.setMusicVolume(mv); sound.setSfxVolume(sv); repo.updateAudioVolumes(mv, sv); }}
-          onToggleAudioEnabled={(me, se) => { setMuted(!me && !se); sound.setMusicEnabled(me); sound.setSfxEnabled(se); repo.updateAudioSettings(me, se); }}
+          onToggleAudioEnabled={(me, se) => { setMuted(!me && !se); sound.setMusicEnabled(me); sound.setSfxEnabled(se); if (me || se) sound.unlockAudio(); repo.updateAudioSettings(me, se); }}
           onResume={resumeFromPause} onRestart={handleRetry} onBackToMap={onBackToMap}
         />
       )}

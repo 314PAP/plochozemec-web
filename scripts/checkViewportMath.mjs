@@ -22,8 +22,8 @@ function tokens(w, h) {
   const textXs = clamp(10.88, Math.min(1.35 * vw, 1.75 * vh), 14.08);
 
   const showDecor = h > 500;
-  const showSub = h > 430 && !(w <= 480 && h <= 680);
-  const showFact = !(h <= 390 && w <= 720);
+  const showSub = h > 440 && !(w <= 480 && h <= 680);
+  const showFact = h > 440;
   const wideTitle = w >= 660;
   const wideCtrl = w >= 520;
 
@@ -38,14 +38,17 @@ function tokens(w, h) {
 
 function measureScreens(w, h) {
   const t = tokens(w, h);
-  const ctrlItemH = 2 * clamp(3, 0.7 * (h / 100), 7) + (t.textSm + t.textXs) * 1.25;
-  const ctrlH = 2 * t.padSm + (t.wideCtrl ? ctrlItemH : 2 * ctrlItemH + t.gapSm) + 2;
+  const isCompactH = h <= 440;
+  const ctrlItemH = 2 * clamp(3, 0.7 * (h / 100), 7) + (t.textSm + (isCompactH ? 0 : t.textXs)) * 1.25;
+  const ctrlH = 2 * (isCompactH ? clamp(2, 0.5 * (h / 100), 5) : t.padSm) + (t.wideCtrl ? ctrlItemH : 2 * ctrlItemH + t.gapSm) + 2;
   const factLineH = t.textSm * 1.38 * 2 + 2 * clamp(5, 1 * (h / 100), 10) + 2;
   const titleHeaderH = t.textXl * 1.2 + (t.showSub ? t.textSm * 1.35 + 2 : 0);
   const titleSecondaryH = t.wideTitle ? t.btnH : 3 * t.btnH + 2 * t.gapSm;
+  const titlePadV = isCompactH ? (h <= 380 ? 6 : clamp(6, 1.5 * (h / 100), 12)) : clamp(8, 2.1 * (h / 100), 24);
+  const titleGapV = isCompactH ? (h <= 380 ? 5 : clamp(5, 1.2 * (h / 100), 9)) : clamp(6, 1.55 * (h / 100), 16);
   const titleItems = [t.btnSm, Math.max(titleHeaderH, t.showDecor && w >= 640 ? 46 : 0), t.btnLg, titleSecondaryH, ctrlH];
   if (t.showFact) titleItems.push(factLineH);
-  const titleH = 2 * t.pad + titleItems.reduce((a, b) => a + b, 0) + (titleItems.length - 1) * t.gap + 3;
+  const titleH = 2 * titlePadV + titleItems.reduce((a, b) => a + b, 0) + (titleItems.length - 1) * titleGapV + 3;
 
   const headerH = 2 * t.padSm + t.btnSm + 3;
   const fbCardH = Math.max(t.btnLg, 2 * t.padSm + t.textBase * 1.25 + t.textXs * 1.25 + 4);
@@ -73,6 +76,7 @@ const MATRIX = [
   ['Phone P 360×640', 360, 640],
   ['Phone L 915×412', 915, 412],
   ['Phone L 915×360', 915, 360],
+  ['Phone L 740×360', 740, 360],
   ['Phone L 640×360', 640, 360],
   ['Tablet 768×1024', 768, 1024],
   ['Tablet 1024×768', 1024, 768],
@@ -99,4 +103,4 @@ for (const [label, w, h] of MATRIX) {
 if (failed > 0) {
   process.exit(1);
 }
-console.log('\nALL_14_VIEWPORTS_FIT_WITH_ZERO_OVERFLOW');
+console.log(`\nALL_${MATRIX.length}_VIEWPORTS_FIT_WITH_ZERO_OVERFLOW`);

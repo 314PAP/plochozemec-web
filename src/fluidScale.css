@@ -223,11 +223,25 @@
 @media (max-height: 500px) {
   .fluid-decor-opt { display: none !important; }
 }
-@media (max-height: 430px) {
-  .fluid-sub-opt { display: none !important; }
-}
-@media (max-height: 390px) and (max-width: 720px) {
+@media (max-height: 440px) {
   .fluid-fact-opt { display: none !important; }
+  .fluid-sub-opt { display: none !important; }
+  .fluid-title-panel {
+    padding: clamp(6px, 1.5dvh, 12px) clamp(10px, 2dvw, 22px) !important;
+    gap: clamp(5px, 1.2dvh, 9px) !important;
+  }
+  .fluid-controls-compact {
+    padding: clamp(2px, 0.5dvh, 5px) clamp(4px, 0.9dvw, 8px) !important;
+  }
+  .fluid-controls-compact .fluid-ctrl-sub {
+    display: none;
+  }
+}
+@media (max-height: 380px) {
+  .fluid-title-panel {
+    padding: 6px clamp(8px, 1.8dvw, 18px) !important;
+    gap: 5px !important;
+  }
 }
 /* In short narrow portrait (e.g. 360x640), keep primary side by side to save vertical room */
 @media (max-width: 480px) and (max-height: 680px) {

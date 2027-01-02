@@ -1,7 +1,18 @@
 import { getStoryForLevel, AmbientNpcRole } from '../../data/storyArcData';
 import { GameSnapshot, Platform } from '../../types/game';
+import {
+  NPC_BUBBLE_CONFIG,
+  ProximityBubbleTracker,
+  SIGN_LABEL_CONFIG,
+} from './npcBubbleState';
 import { computeNpcBubbleBox, computeSignBoardBox, ScreenRect } from './signLayoutHelpers';
 import { roundRectPath } from './skyDrawers';
+
+const ambientBubbleTracker = new ProximityBubbleTracker();
+
+export function resetAmbientBubbleTracker(): void {
+  ambientBubbleTracker.reset();
+}
 
 function findSafeSurfaceY(
   platforms: Platform[],
@@ -57,15 +68,18 @@ export function getStorySignWorldXs(snapshot: GameSnapshot): number[] {
 function drawWorldSignBoard(
   ctx: CanvasRenderingContext2D,
   viewWidth: number,
+  viewHeight: number,
+  bottomClearancePx: number,
   screenX: number,
   groundScreenY: number,
   text: string,
   accent: string,
   scale: number,
   verticalOffsetPx: number,
+  alpha: number,
   avoidPlayerScreenX?: number | null
 ): ScreenRect | null {
-  if (!text || screenX < -180 || screenX > viewWidth + 180) return null;
+  if (!text || alpha <= 0.02 || screenX < -180 || screenX > viewWidth + 180) return null;
   const s = Math.max(0.7, scale);
   const fontSize = Math.round(Math.max(11.5, Math.min(14.5, 12.8 * s)));
 
@@ -74,6 +88,8 @@ function drawWorldSignBoard(
   const textW = ctx.measureText(text).width;
   const box = computeSignBoardBox({
     viewWidth,
+    viewHeight,
+    bottomClearancePx,
     anchorScreenX: screenX,
     groundScreenY,
     textWidth: textW,
@@ -83,13 +99,16 @@ function drawWorldSignBoard(
     avoidPlayerScreenX,
   });
 
+  ctx.globalAlpha = alpha;
   // Wooden post centered cleanly beneath anchor
   const postTop = box.top + box.height - 2;
-  const postHeight = Math.max(6, groundScreenY - postTop);
-  ctx.fillStyle = '#4A2B13';
-  ctx.fillRect(box.postX - 3 * s, postTop, 6 * s, postHeight);
-  ctx.fillStyle = '#8B5529';
-  ctx.fillRect(box.postX - 1.5 * s, postTop, 2.5 * s, postHeight);
+  const postHeight = Math.max(6, Math.min(82 * s, groundScreenY - postTop));
+  if (groundScreenY > postTop + 2) {
+    ctx.fillStyle = '#4A2B13';
+    ctx.fillRect(box.postX - 3 * s, postTop, 6 * s, postHeight);
+    ctx.fillStyle = '#8B5529';
+    ctx.fillRect(box.postX - 1.5 * s, postTop, 2.5 * s, postHeight);
+  }
 
   // Plaque with crisp contrast & subtle drop shadow
   ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
@@ -178,6 +197,8 @@ function drawNpcProp(
 export function drawAmbientStoryElements(
   ctx: CanvasRenderingContext2D,
   viewWidth: number,
+  viewHeight: number,
+  bottomClearancePx: number,
   snapshot: GameSnapshot,
   camX: number,
   scale: number,
@@ -189,20 +210,32 @@ export function drawAmbientStoryElements(
   if (!story) return;
 
   const t = snapshot.elapsedSeconds;
+  const playerCenterX = snapshot.player.x + snapshot.player.width * 0.5;
+  const levelKey = snapshot.levelId;
   const drawnSignBoxes: ScreenRect[] = [];
 
-  // 1) In-world ambient signs (start, checkpoint, boss gate) — readable if pausing, ignorable if running
+  // 1) In-world ambient signs — auto-fade after TTL and stay above touch controls
   const startSpot = resolveSafeWorldX(snapshot, 205);
   if (startSpot) {
+    const startAlpha = ambientBubbleTracker.sample(
+      levelKey,
+      'sign_start',
+      Math.abs(playerCenterX - startSpot.x),
+      t,
+      SIGN_LABEL_CONFIG
+    );
     const rect = drawWorldSignBoard(
       ctx,
       viewWidth,
+      viewHeight,
+      bottomClearancePx,
       (startSpot.x - camX) * scale,
       startSpot.y * scale,
       isEnglish ? story.startSignEn : story.startSignCz,
       '#38BDF8',
       scale,
-      verticalOffsetPx
+      verticalOffsetPx,
+      startAlpha
     );
     if (rect) drawnSignBoxes.push(rect);
   }
@@ -210,15 +243,26 @@ export function drawAmbientStoryElements(
   if (snapshot.hasCheckpoint && (story.checkpointSignCz || story.checkpointSignEn)) {
     const cpText = isEnglish ? (story.checkpointSignEn ?? '') : (story.checkpointSignCz ?? '');
     if (cpText) {
+      const cpX = snapshot.checkpointX - 38;
+      const cpAlpha = ambientBubbleTracker.sample(
+        levelKey,
+        'sign_cp',
+        Math.abs(playerCenterX - cpX),
+        t,
+        SIGN_LABEL_CONFIG
+      );
       const rect = drawWorldSignBoard(
         ctx,
         viewWidth,
-        (snapshot.checkpointX - 38 - camX) * scale,
+        viewHeight,
+        bottomClearancePx,
+        (cpX - camX) * scale,
         snapshot.checkpointY * scale,
         cpText,
         snapshot.checkpointReached ? '#39E75F' : '#94A3B8',
         scale,
-        verticalOffsetPx
+        verticalOffsetPx,
+        cpAlpha
       );
       if (rect) drawnSignBoxes.push(rect);
     }
@@ -228,15 +272,25 @@ export function drawAmbientStoryElements(
     const bossSpot = resolveSafeWorldX(snapshot, snapshot.bossArenaTriggerX - 65);
     const bossText = isEnglish ? (story.bossSignEn ?? '') : (story.bossSignCz ?? '');
     if (bossSpot && bossText) {
+      const bossAlpha = ambientBubbleTracker.sample(
+        levelKey,
+        'sign_boss',
+        Math.abs(playerCenterX - bossSpot.x),
+        t,
+        SIGN_LABEL_CONFIG
+      );
       const rect = drawWorldSignBoard(
         ctx,
         viewWidth,
+        viewHeight,
+        bottomClearancePx,
         (bossSpot.x - camX) * scale,
         bossSpot.y * scale,
         bossText,
         '#FF9F1C',
         scale,
-        verticalOffsetPx
+        verticalOffsetPx,
+        bossAlpha
       );
       if (rect) drawnSignBoxes.push(rect);
     }
@@ -295,11 +349,16 @@ export function drawAmbientStoryElements(
 
   drawNpcProp(ctx, npc.role, sx, sy, s);
 
-  // Proximity speech bubble when Dominik walks near
-  const playerCenterX = snapshot.player.x + snapshot.player.width * 0.5;
+  // Proximity speech bubble with TTL auto-fade and touch-control clearance
   const dist = Math.abs(playerCenterX - npcSpot.x);
-  if (dist < 195) {
-    const fade = Math.min(1, (195 - dist) / 55);
+  const fade = ambientBubbleTracker.sample(
+    levelKey,
+    `npc_${npc.role}`,
+    dist,
+    t,
+    NPC_BUBBLE_CONFIG
+  );
+  if (fade > 0.02) {
     const bubbleLine = isEnglish ? npc.bubbleEn : npc.bubbleCz;
     const npcName = isEnglish ? npc.nameEn : npc.nameCz;
     const fullText = `${npcName}: ${bubbleLine}`;
@@ -307,6 +366,8 @@ export function drawAmbientStoryElements(
     ctx.font = `700 ${bFont}px "Plus Jakarta Sans", system-ui, sans-serif`;
     const bubble = computeNpcBubbleBox({
       viewWidth,
+      viewHeight,
+      bottomClearancePx,
       npcScreenX: sx,
       npcGroundY: sy,
       textWidth: ctx.measureText(fullText).width,

@@ -28,6 +28,7 @@ export interface GameCanvasProps {
   snapshot: GameSnapshot;
   selectedSkin?: DominikSkin;
   messagesMode?: GameplayMessagesMode;
+  touchControlsBottomClearancePx?: number;
   onViewportLogicalWidth?: (logicalWidth: number) => void;
 }
 
@@ -45,6 +46,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   snapshot,
   selectedSkin = DominikSkin.CLASSIC,
   messagesMode = 'menu',
+  touchControlsBottomClearancePx = 0,
   onViewportLogicalWidth,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -114,9 +116,17 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     drawBiomeLandmarkProps(ctx, logicalW, snapshot, camX, scale);
     drawCheckpointFlag(ctx, logicalW, snapshot, camX, scale, reducedMotion);
     drawBossArenaGate(ctx, logicalW, snapshot, camX, scale);
+    const bottomClearance =
+      touchControlsBottomClearancePx > 0
+        ? touchControlsBottomClearancePx
+        : logicalH <= 460
+        ? 88
+        : 16;
     drawAmbientStoryElements(
       ctx,
       logicalW,
+      logicalH,
+      bottomClearance,
       snapshot,
       camX,
       scale,
@@ -154,7 +164,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       const intensity = Math.min(1, shockAbility.remainingSeconds / 1.5);
       drawGravityShockFlatEarthOverlay(ctx, logicalW, logicalH, snapshot.elapsedSeconds, intensity);
     }
-  }, [snapshot, selectedSkin, messagesMode, reducedMotion]);
+  }, [snapshot, selectedSkin, messagesMode, reducedMotion, touchControlsBottomClearancePx]);
 
   const shockAbility = snapshot.activeAbilities.find(
     (a) => a.type === SpecialAbilityType.GRAVITY_SHOCK

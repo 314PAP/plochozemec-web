@@ -31,6 +31,8 @@ export function rectsOverlap(a: ScreenRect, b: ScreenRect, pad = 6): boolean {
 
 export interface SignBoardLayoutInput {
   viewWidth: number;
+  viewHeight?: number;
+  bottomClearancePx?: number;
   anchorScreenX: number;
   groundScreenY: number;
   textWidth: number;
@@ -56,7 +58,12 @@ export function computeSignBoardBox(input: SignBoardLayoutInput): ScreenRect & {
 
   const rawTop = input.groundScreenY - postH - boardH;
   const minScreenY = 54 - input.verticalOffsetPx;
-  const top = Math.max(minScreenY, rawTop);
+  const maxLocalBottom =
+    input.viewHeight !== undefined
+      ? input.viewHeight - (input.bottomClearancePx ?? 0) - input.verticalOffsetPx
+      : Number.POSITIVE_INFINITY;
+  const maxTop = maxLocalBottom - boardH;
+  const top = Math.max(minScreenY, Math.min(maxTop, rawTop));
   const left = Math.max(10, Math.min(input.viewWidth - boardW - 10, desiredCenterX - boardW * 0.5));
   const postX = Math.max(left + 12, Math.min(left + boardW - 12, input.anchorScreenX));
 
@@ -65,6 +72,8 @@ export function computeSignBoardBox(input: SignBoardLayoutInput): ScreenRect & {
 
 export interface NpcBubbleLayoutInput {
   viewWidth: number;
+  viewHeight?: number;
+  bottomClearancePx?: number;
   npcScreenX: number;
   npcGroundY: number;
   textWidth: number;
@@ -79,7 +88,14 @@ export function computeNpcBubbleBox(input: NpcBubbleLayoutInput): ScreenRect & {
   const width = Math.min(input.viewWidth - 20, Math.max(132, input.textWidth + 22));
   const height = input.fontSize + 16;
   const minTop = 54 - input.verticalOffsetPx;
-  let top = Math.max(minTop, input.npcGroundY - 56 * s - height);
+  const tailSpace = 10;
+  const maxLocalBottom =
+    input.viewHeight !== undefined
+      ? input.viewHeight - (input.bottomClearancePx ?? 0) - input.verticalOffsetPx
+      : Number.POSITIVE_INFINITY;
+  const maxTop = maxLocalBottom - height - tailSpace;
+
+  let top = Math.max(minTop, Math.min(maxTop, input.npcGroundY - 56 * s - height));
   let left = Math.max(10, Math.min(input.viewWidth - width - 10, input.npcScreenX - width * 0.5));
 
   const candidate: ScreenRect = { left, top, width, height };
@@ -87,7 +103,7 @@ export function computeNpcBubbleBox(input: NpcBubbleLayoutInput): ScreenRect & {
     if (rectsOverlap(candidate, box, 6)) {
       const liftedTop = box.top - height - 10;
       if (liftedTop >= minTop) {
-        top = liftedTop;
+        top = Math.min(maxTop, liftedTop);
         candidate.top = top;
       } else {
         const pushRight = box.left + box.width + 10;
@@ -105,6 +121,7 @@ export function computeNpcBubbleBox(input: NpcBubbleLayoutInput): ScreenRect & {
     }
   }
 
+  top = Math.max(minTop, Math.min(maxTop, top));
   const tailX = Math.max(left + 16, Math.min(left + width - 16, input.npcScreenX));
   return { left, top, width, height, tailX };
 }
