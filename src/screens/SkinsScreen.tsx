@@ -42,7 +42,7 @@ export const SkinsScreen: React.FC<SkinsScreenProps> = ({ save, isEnglish, onSel
                 <ArrowLeft className="fluid-icon-sm" />
                 <span>{s.navBack}</span>
               </button>
-              <h1 className="truncate py-0.5 font-arcade leading-snug text-[#E0BDFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+              <h1 className="truncate py-1 font-arcade leading-normal text-[#E0BDFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                 {s.skinsTitle}
               </h1>
             </div>
@@ -51,7 +51,7 @@ export const SkinsScreen: React.FC<SkinsScreenProps> = ({ save, isEnglish, onSel
             </div>
           </div>
 
-          <div className="grid min-h-0 flex-1 grid-cols-2 overflow-hidden sm:grid-cols-5" style={{ gap: 'var(--ui-gap-sm)' }}>
+          <div className="ui-scroll grid min-h-0 flex-1 grid-cols-2 sm:grid-cols-5" style={{ gap: 'var(--ui-gap-sm)' }}>
             {visible.map((spec, idx) => {
               const unlocked = isSkinUnlocked(spec, collectedCount);
               const active = save.selectedSkinId === spec.id;

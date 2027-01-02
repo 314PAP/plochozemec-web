@@ -48,14 +48,17 @@ export function computeLevelStars(
   return 1;
 }
 
-export const PipapDevBadge: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <span
-    className={`inline-flex items-center gap-1.5 rounded-lg border border-[#00E5FF]/45 bg-[#0D1B2A]/90 px-3 py-1 font-arcade text-[#00E5FF] shadow-[0_0_12px_rgba(0,229,255,0.2)] whitespace-nowrap shrink-0 ${className}`}
-    style={{ fontSize: 'clamp(0.7rem, 1.3vw, 0.88rem)' }}
-  >
-    PIPAP DEV
-  </span>
-);
+export const PipapDevBadge: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const hasDisplayClass = /\b(hidden|block|inline-block|flex|inline-flex|grid|inline-grid)\b/.test(className);
+  return (
+    <span
+      className={`${hasDisplayClass ? '' : 'inline-flex '}items-center gap-1.5 rounded-lg border border-[#00E5FF]/45 bg-[#0D1B2A]/90 px-2.5 py-1 font-arcade text-[#00E5FF] shadow-[0_0_12px_rgba(0,229,255,0.2)] whitespace-nowrap shrink-0 ${className}`}
+      style={{ fontSize: 'clamp(0.68rem, 1.3vw, 0.86rem)' }}
+    >
+      PIPAP DEV
+    </span>
+  );
+};
 
 export const RotatePhoneOverlay: React.FC<{ isEnglish: boolean; active?: boolean }> = ({
   isEnglish,

@@ -61,9 +61,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           className="fluid-panel fluid-title-panel mx-auto w-full text-center backdrop-blur-md"
           style={{ width: 'min(62rem, 100%)', padding: 'clamp(8px, 2.1dvh, 24px) clamp(10px, 2.2dvw, 28px)', gap: 'clamp(6px, 1.55dvh, 16px)' }}
         >
-          {/* Minimal top bar: player + score + discreet PWA buttons + CS/EN */}
-          <div className="flex shrink-0 items-center justify-between gap-2 min-w-0">
-            <div className="flex min-w-0 items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
+          {/* Minimal top bar: player + score + discreet PWA buttons + CS/EN (never overlaps) */}
+          <div className="title-topbar">
+            <div className="title-player-group">
               <PipapDevBadge className="hidden sm:inline-flex" />
               <span
                 className="truncate font-body font-extrabold text-[#FFE875] tabular-nums"
@@ -75,36 +75,39 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </span>
             </div>
 
-            <div className="flex shrink-0 items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
-              {pwa.updateAvailable && (
-                <button
-                  type="button"
-                  onClick={pwa.applyUpdate}
-                  className="fluid-btn-sm flex shrink-0 cursor-pointer items-center border-2 border-[#39E75F]/80 bg-[#39E75F]/20 font-body font-extrabold text-[#7DFF9C] hover:bg-[#39E75F]/32"
-                >
-                  <RefreshCw className="fluid-icon-sm" />
-                  <span>{isEnglish ? 'Update' : 'Aktualizovat'}</span>
-                </button>
-              )}
-              {pwa.canInstall && (
-                <button
-                  type="button"
-                  onClick={() => { void pwa.installApp(); }}
-                  className="fluid-btn-sm flex shrink-0 cursor-pointer items-center border-2 border-[#FFD600]/75 bg-[#FFD600]/16 font-body font-extrabold text-[#FFE875] hover:bg-[#FFD600]/28"
-                >
-                  <Download className="fluid-icon-sm" />
-                  <span>{isEnglish ? 'Install' : 'Nainstalovat'}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={onToggleLanguage}
-                className="fluid-btn-sm flex shrink-0 cursor-pointer items-center border-2 border-[#00E5FF]/65 bg-[#0D1B2A]/90 font-body font-extrabold text-[#5CEEFF] hover:bg-[#00E5FF]/20"
-              >
-                <Globe className="fluid-icon-sm" />
-                <span>{isEnglish ? 'EN' : 'CS'}</span>
-              </button>
-            </div>
+            {(pwa.updateAvailable || pwa.canInstall) && (
+              <div className="title-pwa-actions">
+                {pwa.updateAvailable && (
+                  <button
+                    type="button"
+                    onClick={pwa.applyUpdate}
+                    className="title-pwa-btn btn-press flex cursor-pointer items-center border-2 border-[#39E75F]/80 bg-[#39E75F]/20 font-body font-extrabold text-[#7DFF9C] hover:bg-[#39E75F]/32"
+                  >
+                    <RefreshCw className="fluid-icon-sm" />
+                    <span>{isEnglish ? 'Update' : 'Aktualizovat'}</span>
+                  </button>
+                )}
+                {pwa.canInstall && (
+                  <button
+                    type="button"
+                    onClick={() => { void pwa.installApp(); }}
+                    className="title-pwa-btn btn-press flex cursor-pointer items-center border-2 border-[#FFD600]/75 bg-[#FFD600]/16 font-body font-extrabold text-[#FFE875] hover:bg-[#FFD600]/28"
+                  >
+                    <Download className="fluid-icon-sm" />
+                    <span>{isEnglish ? 'Install' : 'Nainstalovat'}</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={onToggleLanguage}
+              className="title-lang-btn fluid-btn-sm flex cursor-pointer items-center border-2 border-[#00E5FF]/65 bg-[#0D1B2A]/90 font-body font-extrabold text-[#5CEEFF] hover:bg-[#00E5FF]/20"
+            >
+              <Globe className="fluid-icon-sm" />
+              <span>{isEnglish ? 'EN' : 'CS'}</span>
+            </button>
           </div>
 
           {/* Title + sprite (sprite sheds first under 500px height, subtitle under 440px) */}
@@ -114,7 +117,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </div>
             <div className="min-w-0">
               <h1
-                className="py-0.5 font-arcade leading-snug tracking-wide text-[#45EBFF] drop-shadow-[0_2px_14px_rgba(0,229,255,0.36)]"
+                className="py-0.5 font-arcade leading-normal tracking-wide text-[#45EBFF] drop-shadow-[0_2px_14px_rgba(0,229,255,0.36)]"
                 style={{ fontSize: 'var(--ui-text-xl)' }}
               >
                 {isEnglish ? 'FLAT EARTH' : 'PLOCHÁ ZEM'}

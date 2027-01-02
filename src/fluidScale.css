@@ -101,10 +101,25 @@
   gap: var(--ui-gap);
   max-height: 100%;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ui-border, #35547a) 68%, transparent) transparent;
   display: flex;
   flex-direction: column;
   flex-shrink: 1;
+}
+
+.fluid-auth-panel {
+  flex-direction: column;
+}
+@media (min-width: 640px) {
+  .fluid-auth-panel {
+    flex-direction: row;
+    align-items: center;
+  }
 }
 
 .fluid-header {
@@ -129,7 +144,10 @@
   gap: var(--ui-gap);
   padding: var(--ui-pad);
   border-radius: var(--ui-radius);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   min-height: 0;
 }
 
@@ -175,7 +193,60 @@
   flex-shrink: 0;
 }
 
-/* Title screen secondary buttons: 5 in a single row on wide windows (>=660px), 2-col on narrow */
+/* Title screen header: normal flow wrapping so Install/Update NEVER overlap PIPAP DEV, name/score, or CS */
+.title-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-gap-sm);
+  width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.title-player-group {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0%;
+  min-width: 0;
+  gap: var(--ui-gap-sm);
+  order: 1;
+}
+.title-lang-btn {
+  order: 2;
+  flex-shrink: 0;
+}
+.title-pwa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-gap-sm);
+  order: 3;
+  width: 100%;
+  flex-shrink: 0;
+}
+.title-pwa-btn {
+  min-height: clamp(32px, 5.8dvh, 42px);
+  height: clamp(32px, 5.8dvh, 42px);
+  padding: 0 clamp(8px, 1.4dvw, 12px);
+  border-radius: calc(var(--ui-radius) * 0.78);
+  font-size: var(--ui-text-xs);
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (min-width: 640px) {
+  .title-pwa-actions {
+    order: 2;
+    width: auto;
+  }
+  .title-lang-btn {
+    order: 3;
+  }
+}
+
+/* Title screen secondary buttons: 5 in a single row on >=500px (ALL phone landscape!), 2-col on narrow portrait */
 .title-primary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -193,7 +264,7 @@
 .title-secondary-grid > :last-child {
   grid-column: span 2 / span 2;
 }
-@media (min-width: 660px) {
+@media (min-width: 500px) {
   .title-primary-grid {
     grid-template-columns: 1.45fr 1fr;
   }
@@ -203,9 +274,14 @@
   .title-secondary-grid > :last-child {
     grid-column: auto;
   }
+  .title-secondary-grid .fluid-btn {
+    padding: 0 clamp(3px, 0.7dvw, 10px);
+    font-size: clamp(0.72rem, min(1.55dvw, 2.25dvh), 1.05rem);
+    gap: clamp(3px, 0.55dvw, 7px);
+  }
 }
 
-/* Controls strip grid: 4 cols on >=520px, 2x2 on narrow portrait */
+/* Controls strip grid: 4 cols on >=500px, 2x2 on narrow portrait */
 .fluid-controls-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -213,7 +289,7 @@
   width: 100%;
   flex-shrink: 0;
 }
-@media (min-width: 520px) {
+@media (min-width: 500px) {
   .fluid-controls-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

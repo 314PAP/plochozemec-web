@@ -35,7 +35,7 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({ save, is
                 <ArrowLeft className="fluid-icon-sm" />
                 <span>{s.navBack}</span>
               </button>
-              <h1 className="truncate py-0.5 font-arcade leading-snug text-[#7DFF9C]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+              <h1 className="truncate py-1 font-arcade leading-normal text-[#7DFF9C]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                 {s.achievementsTitle}
               </h1>
             </div>
@@ -49,7 +49,7 @@ export const AchievementsScreen: React.FC<AchievementsScreenProps> = ({ save, is
             <div className="h-full bg-gradient-to-r from-[#00E5FF] to-[#39E75F] transition-all duration-300" style={{ width: `${Math.round((unlockedCount / Math.max(1, items.length)) * 100)}%` }} />
           </div>
 
-          <div className="grid min-h-0 flex-1 grid-cols-2 overflow-hidden sm:grid-cols-3" style={{ gap: 'var(--ui-gap-sm)' }}>
+          <div className="ui-scroll grid min-h-0 flex-1 grid-cols-2 sm:grid-cols-3" style={{ gap: 'var(--ui-gap-sm)' }}>
             {visible.map(({ definition: def, progressCurrent, unlocked }) => {
               const pct = Math.min(100, Math.round((progressCurrent / Math.max(1, def.target)) * 100));
               const title = isEnglish ? def.titleEn : def.title;

@@ -91,7 +91,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 <ArrowLeft className="fluid-icon-sm" />
                 <span>{s.navBack}</span>
               </button>
-              <h1 className="truncate py-0.5 font-arcade leading-snug text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+              <h1 className="truncate py-1 font-arcade leading-normal text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                 {s.settingsTitle}
               </h1>
             </div>
@@ -123,7 +123,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             })}
           </div>
 
-          <div className="fluid-panel justify-center">
+          <div className="fluid-panel justify-start">
             {activeTab === 'audio' && (
               <SettingsAudioTab
                 save={save}

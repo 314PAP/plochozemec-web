@@ -24,8 +24,8 @@ function tokens(w, h) {
   const showDecor = h > 500;
   const showSub = h > 440 && !(w <= 480 && h <= 680);
   const showFact = h > 440;
-  const wideTitle = w >= 660;
-  const wideCtrl = w >= 520;
+  const wideTitle = w >= 500;
+  const wideCtrl = w >= 500;
 
   return {
     safeTop, safeBot, pad, padSm, gap, gapSm,

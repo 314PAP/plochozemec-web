@@ -40,20 +40,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     <RetroArcadeBackdrop>
       <div className="fluid-shell items-center">
         <div
-          className="fluid-panel mx-auto w-full sm:grid sm:grid-cols-[auto_1fr] sm:items-center"
+          className="fluid-panel fluid-auth-panel mx-auto w-full"
           style={{ width: 'min(44rem, 100%)' }}
         >
-          <div className="fluid-decor-opt hide-mobile-port flex flex-col items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
+          <div className="fluid-decor-opt hide-mobile-port flex shrink-0 flex-col items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
             <div style={{ width: 'var(--ui-emblem)', height: 'var(--ui-emblem)' }}>
               <FlatEarthEmblemSvg className="h-full w-full rounded-2xl border-2 border-[#FFD600]/75" />
             </div>
             <PipapDevBadge />
           </div>
 
-          <div className="flex min-w-0 flex-col" style={{ gap: 'var(--ui-gap)' }}>
+          <div className="flex min-w-0 flex-1 flex-col" style={{ gap: 'var(--ui-gap)' }}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h1 className="font-arcade leading-tight text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+                <h1 className="py-0.5 font-arcade leading-normal text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                   {isEnglish ? "WHAT'S YOUR NAME?" : 'JAK SE JMENUJEŠ?'}
                 </h1>
                 <p className="fluid-sub-opt mt-0.5 font-body leading-snug text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-sm)' }}>

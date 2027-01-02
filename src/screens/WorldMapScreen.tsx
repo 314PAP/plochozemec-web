@@ -63,7 +63,7 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
                 <ArrowLeft className="fluid-icon-sm" />
                 <span>{s.navMenu}</span>
               </button>
-              <h1 className="truncate py-0.5 font-arcade leading-snug text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+              <h1 className="truncate py-1 font-arcade leading-normal text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                 {s.mapTitle}
               </h1>
             </div>
@@ -93,7 +93,7 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
           </div>
 
           <div
-            className={`grid min-h-0 flex-1 overflow-hidden ${tab === 'boss' ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}
+            className={`ui-scroll grid min-h-0 flex-1 ${tab === 'boss' ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}
             style={{ gap: 'var(--ui-gap-sm)' }}
           >
             {visibleLevels.map((level) => {

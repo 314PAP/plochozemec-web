@@ -36,8 +36,8 @@ export const PipapDevFacebookCard: React.FC<PipapDevFacebookCardProps> = ({
           <path d="M13.5 21v-8.1h2.7l.4-3.15h-3.1V7.74c0-.91.25-1.53 1.56-1.53h1.66V3.4A22.5 22.5 0 0 0 14.3 3.25c-2.4 0-4.05 1.46-4.05 4.15v2.35H7.53v3.15h2.72V21h3.25Z" />
         </svg>
       </span>
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate font-arcade tracking-wide text-white" style={{ fontSize: 'var(--ui-text-base)' }}>
+      <span className="flex min-w-0 flex-col leading-snug">
+        <span className="whitespace-nowrap py-0.5 font-arcade leading-normal tracking-wide text-white" style={{ fontSize: 'max(12px, var(--ui-text-base))' }}>
           PIPAP DEV
         </span>
         <span className="truncate font-body font-bold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>

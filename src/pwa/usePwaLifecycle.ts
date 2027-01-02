@@ -46,13 +46,34 @@ export function usePwaLifecycle(): PwaLifecycleState {
       setIsInstalled(true);
     };
 
+    const onDevForcePwa = (e: Event) => {
+      if (!import.meta.env.DEV) return;
+      const detail = (e as CustomEvent<{ install?: boolean; update?: boolean }>).detail;
+      if (detail?.install) {
+        setIsInstalled(false);
+        setDeferredPrompt({
+          prompt: async () => {},
+          userChoice: Promise.resolve({ outcome: 'dismissed', platform: 'dev-test' }),
+        } as BeforeInstallPromptEvent);
+      }
+      if (detail?.update) {
+        setWaitingWorker({ postMessage: () => {} } as unknown as ServiceWorker);
+      }
+    };
+
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onAppInstalled);
+    if (import.meta.env.DEV) {
+      window.addEventListener('__pipap_test_pwa_state', onDevForcePwa);
+    }
 
     return () => {
       mq?.removeEventListener?.('change', syncInstalled);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onAppInstalled);
+      if (import.meta.env.DEV) {
+        window.removeEventListener('__pipap_test_pwa_state', onDevForcePwa);
+      }
     };
   }, []);
 
