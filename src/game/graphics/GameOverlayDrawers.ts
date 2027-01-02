@@ -79,15 +79,25 @@ export function drawParticles(
       ctx.fillStyle = `rgba(244, 248, 255, ${alpha.toFixed(3)})`;
       ctx.fillRect(sx - s * 0.3, sy - s * 0.3, Math.max(2, s * 0.6), Math.max(2, s * 0.6));
     } else if (p.shape === ParticleShape.PIXEL_RING) {
-      const radius = s * 0.5;
-      const strokePx = Math.max(2, 3.5 * scale * alpha);
-      const segments = 16;
-      ctx.fillStyle = argbToRgba(p.colorArgb, alpha);
-      for (let step = 0; step < segments; step++) {
-        const angle = (step / segments) * 6.283;
-        const px = Math.round((sx + Math.cos(angle) * radius) / 2) * 2;
-        const py = Math.round((sy + Math.sin(angle) * radius) / 2) * 2;
-        ctx.fillRect(px - strokePx * 0.5, py - strokePx * 0.5, strokePx, strokePx);
+      const radius = Math.max(2, s * 0.5);
+      const strokePx = Math.max(1.8, 3.2 * scale * alpha);
+      ctx.strokeStyle = argbToRgba(p.colorArgb, alpha * 0.34);
+      ctx.lineWidth = strokePx * 2.2;
+      ctx.beginPath();
+      ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = argbToRgba(p.colorArgb, alpha);
+      ctx.lineWidth = strokePx;
+      ctx.beginPath();
+      ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Four crisp cardinal 8-bit diamond glints preserve retro charm
+      const glint = Math.max(2, 3.4 * scale * alpha);
+      ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.9).toFixed(3)})`;
+      for (const [dx, dy] of [[radius, 0], [-radius, 0], [0, radius], [0, -radius]]) {
+        ctx.fillRect(sx + dx - glint * 0.5, sy + dy - glint * 0.5, glint, glint);
       }
     }
   }

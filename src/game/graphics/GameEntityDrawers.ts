@@ -1,17 +1,19 @@
 import { CollectibleKind, EnemyKind, GameSnapshot, isEnemyBoss, ProjectileKind, SpecialAbilityType } from "../../types/game";
 import { getCollectibleSprite, getEnemySprite, getSavedFlatEartherSprite } from "./PixelArtSprites";
 import { drawEnemyPersonalityOverlay } from "./characterExpressiveness";
+import { calmPulse, findGroundBelowRect } from "./visualPolishHelpers";
 
 export function drawCollectibles(
   ctx: CanvasRenderingContext2D,
   viewWidth: number,
   snapshot: GameSnapshot,
   camX: number,
-  scale: number
+  scale: number,
+  reducedMotion = false
 ): void {
   for (const item of snapshot.collectibles) {
     if (item.collected) continue;
-    const bob = Math.sin(snapshot.elapsedSeconds * 4.5 + item.x * 0.05) * 4;
+    const bob = reducedMotion ? 0 : Math.sin(snapshot.elapsedSeconds * 4.0 + item.x * 0.05) * 3.5;
     const sx = Math.round((item.x - camX) * scale);
     const sy = Math.round((item.y + bob) * scale);
     const sizePx = Math.max(1, Math.round(28 * scale));
@@ -47,7 +49,17 @@ export function drawCollectibles(
 
     const cx = sx + sizePx * 0.5;
     const cy = sy + sizePx * 0.5;
-    const pulse = Math.sin(snapshot.elapsedSeconds * 6 + item.x * 0.1) * 2.8;
+    // Grounded contact shadow on the nearest platform below so pickups feel anchored in space
+    const ground = findGroundBelowRect(snapshot.platforms, item.x + 14, item.y + 28, 120);
+    if (ground) {
+      const dropRatio = Math.max(0.28, 1 - ground.drop / 120);
+      ctx.fillStyle = `rgba(3, 7, 18, ${(0.36 * dropRatio).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, ground.y * scale, sizePx * 0.34 * dropRatio, Math.max(1.5, 3.2 * scale * dropRatio), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const pulse = reducedMotion ? 0 : Math.sin(snapshot.elapsedSeconds * 4.5 + item.x * 0.1) * 2.4;
     const glowR = Math.max(4, sizePx * 0.78 + pulse);
 
     const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
@@ -81,7 +93,8 @@ export function drawEnemies(
   viewWidth: number,
   snapshot: GameSnapshot,
   camX: number,
-  scale: number
+  scale: number,
+  reducedMotion = false
 ): void {
   const shockActive = snapshot.activeAbilities.some(
     (a) => a.type === SpecialAbilityType.GRAVITY_SHOCK
@@ -97,8 +110,8 @@ export function drawEnemies(
         enemy.kind === EnemyKind.BOSS_CAPTAIN_NASA ||
         enemy.kind === EnemyKind.BOSS_GREAT_GLOBE ||
         enemy.kind === EnemyKind.BOSS_FIRMAMENT_EMPEROR);
-    const hoverOffset = isHovering
-      ? Math.sin(snapshot.elapsedSeconds * 5.2 + enemy.x * 0.04) * 2.6
+    const hoverOffset = isHovering && !reducedMotion
+      ? Math.sin(snapshot.elapsedSeconds * 4.4 + enemy.x * 0.04) * 2.5
       : 0;
     const sx = Math.round((enemy.x - camX) * scale);
     const sy = Math.round((enemy.y + hoverOffset) * scale);
@@ -110,9 +123,17 @@ export function drawEnemies(
     const cx = sx + sw * 0.5;
     const cy = sy + sh * 0.5;
 
-    ctx.fillStyle = isHovering ? 'rgba(3, 7, 18, 0.2)' : 'rgba(3, 7, 18, 0.28)';
+    const ground = findGroundBelowRect(
+      snapshot.platforms,
+      enemy.x + enemy.width * 0.5,
+      enemy.y + enemy.height,
+      160
+    );
+    const shadowY = ground ? ground.y * scale : baseSy + sh;
+    const shadowFactor = ground ? Math.max(0.28, 1 - ground.drop / 160) : (isHovering ? 0.65 : 1);
+    ctx.fillStyle = `rgba(3, 7, 18, ${(0.34 * shadowFactor).toFixed(3)})`;
     ctx.beginPath();
-    ctx.ellipse(cx, baseSy + sh, sw * 0.36, 3 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, shadowY, sw * 0.38 * shadowFactor, Math.max(2, 3.6 * scale * shadowFactor), 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (enemy.convertedToFlatEarther) {
@@ -160,10 +181,10 @@ export function drawEnemies(
     }
 
     if (!enemy.convertedToFlatEarther && (enemy.isTelegraphingCharge || enemy.isCharging)) {
-      const pulse = 4 + Math.sin(snapshot.elapsedSeconds * 18) * 4;
+      const pulse = calmPulse(snapshot.elapsedSeconds, 5.2, 2, 7, reducedMotion);
       const rgb = enemy.isCharging ? '255, 61, 87' : '255, 214, 0';
       const cGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, sw * 0.95 + pulse);
-      cGlow.addColorStop(0, `rgba(${rgb}, 0.25)`);
+      cGlow.addColorStop(0, `rgba(${rgb}, 0.24)`);
       cGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = cGlow;
       ctx.beginPath();
@@ -171,7 +192,7 @@ export function drawEnemies(
       ctx.fill();
 
       ctx.strokeStyle = `rgba(${rgb}, 0.85)`;
-      ctx.lineWidth = 4.5;
+      ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(cx, cy, sw * 0.78 + pulse, 0, Math.PI * 2);
       ctx.stroke();
@@ -186,7 +207,7 @@ export function drawEnemies(
       else if (enemy.kind === EnemyKind.BOSS_CARTOGRAPHER) rgb = '255, 159, 28';
       else if (enemy.kind === EnemyKind.BOSS_FIRMAMENT_EMPEROR) rgb = '255, 42, 133';
 
-      const pulse = 3 + Math.sin(snapshot.elapsedSeconds * 9.5) * 3.5;
+      const pulse = calmPulse(snapshot.elapsedSeconds, 4.2, 1.5, 5.5, reducedMotion);
       const bGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, sw * 0.88 + pulse);
       bGlow.addColorStop(0, `rgba(${rgb}, 0.16)`);
       bGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -202,14 +223,14 @@ export function drawEnemies(
       ctx.stroke();
 
       // Soft boss ground reflection light
-      ctx.fillStyle = `rgba(${rgb}, 0.18)`;
+      ctx.fillStyle = `rgba(${rgb}, 0.22)`;
       ctx.beginPath();
-      ctx.ellipse(cx, baseSy + sh + 2 * scale, sw * 0.72, 6 * scale, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, shadowY + 1.5 * scale, sw * 0.76, 6.5 * scale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Rotating outer boss energy arcs for extra finale punch
-      const rot = snapshot.elapsedSeconds * 1.8;
-      ctx.strokeStyle = `rgba(${rgb}, 0.48)`;
+      const rot = reducedMotion ? 0 : snapshot.elapsedSeconds * 1.45;
+      ctx.strokeStyle = `rgba(${rgb}, 0.52)`;
       ctx.lineWidth = 2.8 * scale;
       for (let arc = 0; arc < 3; arc++) {
         const a0 = rot + arc * ((Math.PI * 2) / 3);

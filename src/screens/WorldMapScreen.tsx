@@ -9,6 +9,7 @@ import { getStoryForLevel } from '../data/storyArcData';
 import { getBonusBossLevels, getMainCampaignLevels } from '../game/engine/LevelFactory';
 import { getLocalizedLevelTitle } from '../game/engine/levels/levelLocalizationsEn';
 import { paletteFor } from '../game/graphics/themePalettes';
+import { biomeCardSilhouettePath, resolveBiomeSilhouetteKind } from '../game/graphics/visualPolishHelpers';
 import { strings } from '../i18n/locale';
 import { GameProgressSave, SubMenuTab } from '../types/game';
 import { useScreenKeyboard } from './useScreenKeyboard';
@@ -104,6 +105,7 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
               const factLine = story ? (isEnglish ? story.checkpointFactEn : story.checkpointFactCz) : '';
               const pal = paletteFor(level.worldTheme);
               const thumbBg = `linear-gradient(90deg, ${pal.thumbnailStops[0]}, ${pal.thumbnailStops[1]}, ${pal.thumbnailStops[2]})`;
+              const silhouetteD = biomeCardSilhouettePath(resolveBiomeSilhouetteKind(level.worldTheme));
 
               return (
                 <button
@@ -131,7 +133,16 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
                     className="pointer-events-none absolute inset-x-0 top-0 h-[5px]"
                     style={{ backgroundImage: thumbBg, opacity: unlocked ? 0.96 : 0.45 }}
                   />
-                  <div className="min-w-0">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 240 48"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] w-full"
+                    style={{ opacity: unlocked ? 0.16 : 0.08 }}
+                  >
+                    <path d={silhouetteD} fill={pal.domeAccent} />
+                  </svg>
+                  <div className="relative z-10 min-w-0">
                     <div className="flex items-start justify-between gap-1.5">
                       <span
                         className="line-clamp-2 font-body font-extrabold leading-snug text-[#F4F8FF]"
@@ -157,7 +168,7 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
                   </div>
 
                   <div
-                    className="mt-1.5 flex items-center justify-between gap-1 border-t border-[#2B4466]/65 pt-1.5"
+                    className="relative z-10 mt-1.5 flex items-center justify-between gap-1 border-t border-[#2B4466]/65 pt-1.5"
                     style={{ fontSize: 'var(--ui-text-sm)' }}
                   >
                     <span

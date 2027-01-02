@@ -13,14 +13,15 @@ export function drawSignposts(
   snapshot: GameSnapshot,
   camX: number,
   scale: number,
-  reservedWorldXs: number[] = []
+  reservedWorldXs: number[] = [],
+  reducedMotion = false
 ): void {
   const visibleSigns = filterNonOverlappingSignposts(snapshot.signposts, reservedWorldXs, 125);
   for (const s of visibleSigns) {
     const sx = (s.x - camX) * scale;
     const sy = s.y * scale;
     if (sx < -50 || sx > viewWidth + 50) continue;
-    const bob = Math.sin(snapshot.elapsedSeconds * 4 + s.x * 0.05) * 2.5 * scale;
+    const bob = reducedMotion ? 0 : Math.sin(snapshot.elapsedSeconds * 3.4 + s.x * 0.05) * 2.2 * scale;
 
     ctx.fillStyle = '#4D2A10';
     ctx.fillRect(sx + 13 * scale, sy + 18 * scale, 7.5 * scale, 28 * scale);
@@ -169,7 +170,8 @@ export function drawCheckpointFlag(
   viewWidth: number,
   snapshot: GameSnapshot,
   camX: number,
-  scale: number
+  scale: number,
+  reducedMotion = false
 ): void {
   if (!snapshot.hasCheckpoint) return;
   const cx = (snapshot.checkpointX - camX) * scale;
@@ -182,15 +184,23 @@ export function drawCheckpointFlag(
 
   ctx.save();
   if (reached) {
-    const haloR = 34 * scale + Math.sin(t * 4) * 3.5 * scale;
+    const pulse = reducedMotion ? 0 : Math.sin(t * 3.2) * 3 * scale;
+    const haloR = 34 * scale + pulse;
     const halo = ctx.createRadialGradient(cx + 8 * scale, topY + 12 * scale, 0, cx + 8 * scale, topY + 12 * scale, haloR);
-    halo.addColorStop(0, 'rgba(57, 231, 95, 0.48)');
+    halo.addColorStop(0, 'rgba(57, 231, 95, 0.44)');
     halo.addColorStop(0.55, 'rgba(255, 214, 0, 0.16)');
     halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
     ctx.arc(cx + 8 * scale, topY + 12 * scale, haloR, 0, Math.PI * 2);
     ctx.fill();
+
+    // Soft ground anchor ring so activated checkpoint reads immediately from afar
+    ctx.strokeStyle = 'rgba(57, 231, 95, 0.55)';
+    ctx.lineWidth = Math.max(1.2, 2 * scale);
+    ctx.beginPath();
+    ctx.ellipse(cx, groundY - 1 * scale, 18 * scale + pulse * 0.5, 4.5 * scale, 0, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
   // Stone base
@@ -213,12 +223,12 @@ export function drawCheckpointFlag(
   ctx.fill();
 
   // Fluttering banner
-  const wave = Math.sin(t * (reached ? 6.5 : 3.2)) * 3.5 * scale;
-  const flagW = 28 * scale;
-  const flagH = 18 * scale;
+  const wave = reducedMotion ? 0 : Math.sin(t * (reached ? 4.8 : 2.6)) * 3 * scale;
+  const flagW = 30 * scale;
+  const flagH = 19 * scale;
   const flagGrad = ctx.createLinearGradient(cx + 2 * scale, topY + 2 * scale, cx + flagW, topY + flagH);
   if (reached) {
-    flagGrad.addColorStop(0, '#39E75F');
+    flagGrad.addColorStop(0, '#22C55E');
     flagGrad.addColorStop(1, '#FFD600');
   } else {
     flagGrad.addColorStop(0, '#475569');
@@ -235,8 +245,21 @@ export function drawCheckpointFlag(
   ctx.fill();
 
   ctx.strokeStyle = reached ? '#FFFFFF' : '#94A3B8';
-  ctx.lineWidth = 1.4 * scale;
+  ctx.lineWidth = 1.5 * scale;
   ctx.stroke();
+
+  // Crisp checkmark emblem when activated (colorblind + older-player friendly)
+  if (reached) {
+    ctx.strokeStyle = '#052E16';
+    ctx.lineWidth = Math.max(1.8, 2.4 * scale);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx + 8 * scale, topY + 11.5 * scale + wave * 0.25);
+    ctx.lineTo(cx + 12 * scale, topY + 15.5 * scale + wave * 0.3);
+    ctx.lineTo(cx + 19.5 * scale, topY + 7.5 * scale + wave * 0.35);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 

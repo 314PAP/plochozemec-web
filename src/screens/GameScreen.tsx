@@ -20,6 +20,8 @@ import { GameEngine } from '../game/engine/GameEngine';
 import { GameStateManager } from '../game/engine/GameStateManager';
 import { buildLevel, findNextLevelId } from '../game/engine/LevelFactory';
 import { GameCanvas } from '../game/graphics/GameCanvas';
+import { paletteFor } from '../game/graphics/themePalettes';
+import { buildTransitionVeilColor } from '../game/graphics/visualPolishHelpers';
 import { evaluateBossRushRewardTier, GameLocale, getSkinSpec } from '../i18n/locale';
 import { DominikSkin, GameProgressSave, GameSnapshot } from '../types/game';
 import { GameCombatSystemsObserver } from './gameObserverTypes';
@@ -341,9 +343,17 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     hasSeenTouchInput: hasSeenTouch,
   });
 
+  const veilColor = buildTransitionVeilColor(paletteFor(snapshot.worldTheme).skyTop);
+
   return (
     <div className="fluid-root relative bg-[#080E17]">
       <GameCanvas snapshot={snapshot} selectedSkin={selectedSkin} messagesMode={messagesMode} onViewportLogicalWidth={(w) => { viewportWidthRef.current = w; }} />
+      <div
+        key={`${levelId}:${runSeed}`}
+        aria-hidden="true"
+        className="level-enter-veil"
+        style={{ backgroundColor: veilColor }}
+      />
       <GameHudBar
         snapshot={snapshot}
         muted={muted}

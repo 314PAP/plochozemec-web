@@ -50,8 +50,9 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 - `themePalettes.ts` — 22 odlišných atmosférických palet pro všechny `WorldTheme` (nebe, barvy plošin, mlha, `thumbnailStops`)
 - `biomeAmbientEffects.ts` + `biomeDecorDrawers.ts` + `biomeLandmarkProps.ts` — částice atmosféry (pyl, sníh, kapky, data, jiskry), biomové dekorace a orientační rekvizity bezpečně mimo pasti
 - `signLayoutHelpers.ts` — filtrování překrývajících se cedulí, výpočet rámečků cedulí a NPC bublin bez kolize s hráčem
-- `GameBackdropRenderer.ts` + `paintedWorldRenderer.ts` + `ambientStoryDrawer.ts` + `skyDrawers.ts` + `weatherOverlayDrawer.ts` + `worldPropDrawers.ts` — parallax pozadí, šetrné počasí bez blikání, biomově obarvené plošiny, pasti, portál, ambientní cedule a NPC v dosahu bez překryvu
-- `GameCanvas.tsx` + `GameEntityDrawers.ts` + `GameOverlayDrawers.ts` — hlavní responzivní DPR canvas (`prefers-reduced-motion` kompatibilní)
+- `visualPolishHelpers.ts` — uzemněné kontaktní stíny pod mincemi/nepřáteli (`findGroundBelowRect`), šetrný `calmPulse` (`prefers-reduced-motion`, limit proti blikání), siluety biomů pro karty světů a barva přechodové clony
+- `GameBackdropRenderer.ts` + `paintedWorldRenderer.ts` + `ambientStoryDrawer.ts` + `skyDrawers.ts` + `weatherOverlayDrawer.ts` + `worldPropDrawers.ts` — parallax pozadí (deduplikovaná polární záře, `reducedMotion` napříč oblohou), klidnější boss horizont + vstupní pylony arény, čitelnější hrany plošin a pasti bez blikání, checkpoint fajfka, ambientní cedule a NPC v dosahu bez překryvu
+- `GameCanvas.tsx` + `GameEntityDrawers.ts` + `GameOverlayDrawers.ts` — hlavní responzivní DPR canvas, uzemněné stíny, hladké částicové prstence s 8bit odlesky (`prefers-reduced-motion` kompatibilní)
 
 ## `src/components/`, `src/screens/` a `tests/`
 - `ArcadeUiComponents.tsx` + `FlatEarthArtwork.tsx` — `PipapDevBadge`, `RotatePhoneOverlay`, `RetroArcadeBackdrop` s polární září (`.aurora-drift`), `DailyFactTickerCard`, `ArcadeStarsRow`, `PrivacyPolicyDialog`, `PixelSpritePreview`, `ErrorBoundary`, vektorové ilustrace desky
@@ -59,8 +60,8 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 - `GameHudBar.tsx` — tenký kontrastní HUD proužek (36 px na mobilu, 40 px na desktopu, čitelné ikony + čísla, výrazné tlačítko pauzy, tenký boss bar s příběhovým názvem bosse)
 - `src/fluidScale.css` + `src/index.css` — jednotný fluidní škálovací systém (`--ui-*` z `min(dvw, dvh)` a `dvh`, `.fluid-stack-fill` pro vyvážené vyplnění výšky, živé `visualViewport` přes `App.tsx`, `.aurora-drift`, `.play-cta-sheen`)
 - `scripts/checkViewportMath.mjs` — automatický matematický test přetečení na 14 rozlišeních (DeX, monitory, telefony, tablety, ultrawide, short-wide)
-- `tests/musicTracks.test.ts` + `tests/themePalettes.test.ts` + `tests/uiPolishHelpers.test.ts` — jednotkové testy (`node:test`) pro unikátnost 25 skladeb, harmonizaci fanfár, 22 biomových palet, layout cedulí/bublin a adaptivní dotykové ovládání
-- `src/hudTheme.css` — sdílené kontrastní průhledné styly HUD, `--touch-scale`/`--touch-opacity` proměnné dotykového ovládání a animace karty PIPAP DEV
+- `tests/musicTracks.test.ts` + `tests/themePalettes.test.ts` + `tests/uiPolishHelpers.test.ts` + `tests/visualPolishHelpers.test.ts` — jednotkové testy (`node:test`) pro 25 skladeb, 22 palet, layout cedulí/bublin, adaptivní dotykové ovládání, stíny, `calmPulse` a siluety biomů
+- `src/hudTheme.css` — sdílené kontrastní průhledné styly HUD, `--touch-scale`/`--touch-opacity` proměnné dotykového ovládání, klidný fade-in přechod mezi světy (`.level-enter-veil`) a animace karty PIPAP DEV
 - `ControlsStrip.tsx` — okamžitě viditelný přehled ovládání (menu i neblokující nápověda při startu hry)
 - `PipapDevFacebookCard.tsx` — jemně animovaný odkaz PIPAP DEV na Facebook (min. 56 px, `prefers-reduced-motion`)
 - `SettingsTabPanels.tsx` — 3 kompaktní záložky Nastavení bez scrollování a bez JSON zálohy (včetně nastavení dotykového ovládání)

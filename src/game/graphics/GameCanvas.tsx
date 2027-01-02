@@ -102,16 +102,17 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const camX = snapshot.cameraX + snapshot.shakeOffsetX;
     const shakeY = snapshot.shakeOffsetY * scale;
 
-    drawParallaxBackground(ctx, logicalW, logicalH, snapshot.worldTheme, camX, snapshot.elapsedSeconds, reducedMotion);
+    const bossActive = Boolean(snapshot.scoreBossEncounterActive || snapshot.isBonusBoss);
+    drawParallaxBackground(ctx, logicalW, logicalH, snapshot.worldTheme, camX, snapshot.elapsedSeconds, reducedMotion, bossActive);
     drawWeatherOverlay(ctx, logicalW, logicalH, snapshot.weather, snapshot.elapsedSeconds);
 
     ctx.save();
     ctx.translate(0, shakeY + verticalOffsetPx);
     const storySignXs = getStorySignWorldXs(snapshot);
-    drawSignposts(ctx, logicalW, snapshot, camX, scale, storySignXs);
-    drawPlatforms(ctx, logicalW, snapshot, camX, scale);
+    drawSignposts(ctx, logicalW, snapshot, camX, scale, storySignXs, reducedMotion);
+    drawPlatforms(ctx, logicalW, snapshot, camX, scale, reducedMotion);
     drawBiomeLandmarkProps(ctx, logicalW, snapshot, camX, scale);
-    drawCheckpointFlag(ctx, logicalW, snapshot, camX, scale);
+    drawCheckpointFlag(ctx, logicalW, snapshot, camX, scale, reducedMotion);
     drawBossArenaGate(ctx, logicalW, snapshot, camX, scale);
     drawAmbientStoryElements(
       ctx,
@@ -123,11 +124,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       GameLocale.isEnglish,
       reducedMotion
     );
-    drawHazards(ctx, logicalW, snapshot, camX, scale);
+    drawHazards(ctx, logicalW, snapshot, camX, scale, reducedMotion);
     drawPortal(ctx, snapshot, camX, scale);
     drawCoinMagnetLines(ctx, logicalW, snapshot, camX, scale);
-    drawCollectibles(ctx, logicalW, snapshot, camX, scale);
-    drawEnemies(ctx, logicalW, snapshot, camX, scale);
+    drawCollectibles(ctx, logicalW, snapshot, camX, scale, reducedMotion);
+    drawEnemies(ctx, logicalW, snapshot, camX, scale, reducedMotion);
     drawDominik(
       ctx,
       snapshot.player,

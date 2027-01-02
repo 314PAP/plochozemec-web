@@ -36,31 +36,6 @@ export function drawPaintedSunRays(
   ctx.fillStyle = mistGrad;
   ctx.fillRect(0, height * 0.56, width, height * 0.44);
 
-  // Soft aurora ribbons in cold / cosmic / studio skies (calm slow drift, epilepsy-safe)
-  const showAurora =
-    theme === WorldTheme.ICE_WALL ||
-    theme === WorldTheme.PENGUIN_FORTRESS ||
-    theme === WorldTheme.SILICON_TUNDRA ||
-    theme === WorldTheme.BOSS_ANTARCTICA ||
-    theme === WorldTheme.FIRMAMENT_DOME ||
-    theme === WorldTheme.STAR_PROJECTOR ||
-    theme === WorldTheme.EDGE_ABYSS;
-  if (showAurora) {
-    for (let r = 0; r < 2; r++) {
-      ctx.beginPath();
-      const baseY = height * (0.2 + r * 0.09);
-      ctx.moveTo(0, baseY);
-      for (let x = 0; x <= width + 40; x += 40) {
-        const y = baseY + Math.sin(x * 0.006 + time * 0.32 + r * 2.1) * 18;
-        ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = r === 0 ? 'rgba(56, 239, 125, 0.14)' : 'rgba(56, 189, 248, 0.13)';
-      ctx.lineWidth = 22;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-    }
-  }
-
   ctx.restore();
 }
 
@@ -209,19 +184,6 @@ export function drawPaintedBiomeScenery(
     }
   }
 
-  // Soft drifting ambient dust motes / warm fireflies for living painted atmosphere
-  for (let m = 0; m < 10; m++) {
-    const mx = ((((m * 173 - camX * 0.32 + time * (10 + (m % 3) * 4)) % (width + 60)) + (width + 60)) % (width + 60)) - 30;
-    const my = height * (0.26 + ((m * 0.17) % 0.56)) + Math.sin(time * 0.9 + m * 1.6) * 14;
-    const alpha = 0.22 + 0.18 * Math.sin(time * 1.3 + m * 2.3);
-    const radius = 1.8 + (m % 3) * 1.1;
-    const colHex = isIce ? '#E0F7FF' : isTech || isStudio ? pal.domeAccent : '#FFE875';
-    ctx.fillStyle = rgba(colHex, alpha);
-    ctx.beginPath();
-    ctx.arc(mx, my, radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
   ctx.restore();
 }
 
@@ -327,6 +289,36 @@ export function drawBossArenaGate(
   ctx.stroke();
   ctx.setLineDash([]);
 
+  // Twin subtle ground pylons framing the Boss Arena entrance
+  const pylonW = 10 * scale;
+  const pylonH = 38 * scale;
+  const pylonY = snapshot.worldHeight * scale - 24 * scale - pylonH;
+  for (const side of [-1, 1]) {
+    const px = x + side * 26 * scale - pylonW * 0.5;
+    ctx.fillStyle = '#1C2636';
+    ctx.strokeStyle = `rgba(${rgb}, ${(ready ? 0.85 : 0.45).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.2, 1.8 * scale);
+    ctx.beginPath();
+    ctx.roundRect(px, pylonY, pylonW, pylonH, 3 * scale);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing brazier cap
+    ctx.fillStyle = ready ? '#FFE875' : '#94A3B8';
+    ctx.beginPath();
+    ctx.arc(px + pylonW * 0.5, pylonY, 4.2 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    if (ready) {
+      const capGlow = ctx.createRadialGradient(px + pylonW * 0.5, pylonY, 0, px + pylonW * 0.5, pylonY, 18 * scale);
+      capGlow.addColorStop(0, 'rgba(255, 159, 28, 0.36)');
+      capGlow.addColorStop(1, 'rgba(255, 159, 28, 0)');
+      ctx.fillStyle = capGlow;
+      ctx.beginPath();
+      ctx.arc(px + pylonW * 0.5, pylonY, 18 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   // Clear floating "BOSS ARÉNA" sign above the gate
   if (ready) {
     const label = GameLocale.tr('BOSS ARÉNA', 'BOSS ARENA');
@@ -334,8 +326,8 @@ export function drawBossArenaGate(
     const tw = ctx.measureText(label).width;
     const bw = tw + 22;
     const bh = 26;
-    const ly = pillarTop + Math.sin(t * 3.5) * 4;
-    ctx.fillStyle = 'rgba(24, 10, 6, 0.9)';
+    const ly = pillarTop + Math.sin(t * 2.8) * 3.5;
+    ctx.fillStyle = 'rgba(24, 10, 6, 0.92)';
     ctx.strokeStyle = '#FF9F1C';
     ctx.lineWidth = 2.2;
     ctx.beginPath();

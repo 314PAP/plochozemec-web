@@ -193,12 +193,25 @@ html[data-ui-theme="light"] .touch-pad-btn {
   );
   animation: pipap-slow-sheen 6.5s ease-in-out infinite;
 }
+/* Calm non-blocking veil fade-in when switching worlds/levels */
+@keyframes level-enter-veil {
+  from { opacity: 0.72; }
+  to { opacity: 0; }
+}
+.level-enter-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  animation: level-enter-veil 320ms ease-out forwards;
+}
 @media (prefers-reduced-motion: reduce) {
   .pipap-fb-card,
   .pipap-fb-shine {
     animation: none !important;
   }
-  .pipap-fb-shine {
+  .pipap-fb-shine,
+  .level-enter-veil {
     display: none;
   }
 }

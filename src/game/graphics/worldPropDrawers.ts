@@ -2,12 +2,14 @@ import { GameSnapshot, HazardKind, PlatformType, SpecialAbilityType, WorldTheme 
 import { paletteFor, rgba } from "./themePalettes";
 import { roundRectPath } from "./skyDrawers";
 import { drawPlatformThemeDecor } from "./paintedWorldRenderer";
+import { calmPulse } from "./visualPolishHelpers";
 export function drawPlatforms(
   ctx: CanvasRenderingContext2D,
   viewWidth: number,
   snapshot: GameSnapshot,
   camX: number,
-  scale: number
+  scale: number,
+  reducedMotion = false
 ): void {
   const curvedActive = snapshot.activeAbilities.some(
     (a) => a.type === SpecialAbilityType.CURVED_ATTACK
@@ -42,12 +44,23 @@ export function drawPlatforms(
         for (let py = sy; py < sy + sh - 4; py += step) {
           ctx.fillRect(sx + 2, py, Math.max(2, sw - 4), 3.5 * scale);
         }
-        const scanY = sy + ((t * 62 * scale) % Math.max(8, sh));
-        ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.65).toFixed(3)})`;
-        ctx.fillRect(sx, scanY, sw, 3 * scale);
+        const scanSpeed = reducedMotion ? 16 : 38;
+        const scanY = sy + ((t * scanSpeed * scale) % Math.max(8, sh));
+        ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.45).toFixed(3)})`;
+        ctx.fillRect(sx, scanY, sw, 2.5 * scale);
         ctx.strokeStyle = rgba(curvedActive ? '#FFF3B0' : '#F4F8FF', alpha);
         ctx.lineWidth = 2.2;
         ctx.strokeRect(sx, sy, sw, sh);
+        // Subtle corner hazard brackets for fast readability
+        const br = Math.min(8 * scale, sw * 0.28, sh * 0.2);
+        ctx.strokeStyle = rgba(curvedActive ? '#FFD600' : '#FF85A1', alpha);
+        ctx.lineWidth = Math.max(1.5, 2.2 * scale);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + br); ctx.lineTo(sx, sy); ctx.lineTo(sx + br, sy);
+        ctx.moveTo(sx + sw - br, sy); ctx.lineTo(sx + sw, sy); ctx.lineTo(sx + sw, sy + br);
+        ctx.moveTo(sx, sy + sh - br); ctx.lineTo(sx, sy + sh); ctx.lineTo(sx + br, sy + sh);
+        ctx.moveTo(sx + sw - br, sy + sh); ctx.lineTo(sx + sw, sy + sh); ctx.lineTo(sx + sw - br, sy + sh);
+        ctx.stroke();
         break;
       }
       case PlatformType.BOUNCE_PAD: {
@@ -175,7 +188,9 @@ export function drawPlatforms(
       }
       case PlatformType.CLOUD_FADING: {
         const aboutToFade = (p.fadeTimer % 4.0) > 2.0;
-        const alpha = aboutToFade ? 0.36 + Math.sin(t * 18) * 0.14 : 0.96;
+        const alpha = aboutToFade
+          ? calmPulse(t, 4.5, 0.38, 0.68, reducedMotion)
+          : 0.96;
         const bodyHex = aboutToFade ? '#B3E5FC' : '#EBFBFF';
         ctx.fillStyle = rgba('#8CCAE0', alpha * 0.7);
         roundRectPath(ctx, sx + 2 * scale, sy + sh * 0.45, Math.max(4, sw - 4 * scale), sh * 0.55, 8 * scale);
@@ -194,6 +209,15 @@ export function drawPlatforms(
           ctx.beginPath();
           ctx.arc(px - 2 * scale, sy + 1.5 * scale, 4.2 * scale, 0, Math.PI * 2);
           ctx.fill();
+        }
+        // Calm dashed warning outline replaces rapid flashing when cloud is about to fade
+        if (aboutToFade) {
+          ctx.strokeStyle = 'rgba(255, 214, 0, 0.72)';
+          ctx.lineWidth = Math.max(1.2, 1.8 * scale);
+          ctx.setLineDash([5 * scale, 4 * scale]);
+          roundRectPath(ctx, sx, sy + 2 * scale, sw, sh * 0.78, 9 * scale);
+          ctx.stroke();
+          ctx.setLineDash([]);
         }
         break;
       }
@@ -231,24 +255,28 @@ export function drawPlatforms(
           }
         }
 
+        // Subtle AO band directly beneath the top cap for crisp 3D platform depth
+        ctx.fillStyle = 'rgba(2, 6, 15, 0.34)';
+        ctx.fillRect(sx, sy + 7.5 * scale, sw, Math.min(sh - 7.5 * scale, 6 * scale));
+
         ctx.fillStyle = rgba(topStrip, 0.22);
         ctx.fillRect(sx, sy - 3 * scale, sw, 4 * scale);
 
         ctx.fillStyle = topStrip;
         roundRectPath(ctx, sx, sy, sw, 8 * scale, 2.5 * scale);
         ctx.fill();
-        ctx.fillStyle = rgba(pal.platformRim, 0.72);
-        ctx.fillRect(sx + 2, sy + 0.5, Math.max(2, sw - 4), 2.4 * scale);
+        ctx.fillStyle = rgba(pal.platformRim, 0.82);
+        ctx.fillRect(sx + 2, sy + 0.5, Math.max(2, sw - 4), 2.5 * scale);
         ctx.fillStyle = rgba(topStrip, 0.85);
         const tuftStep = Math.max(10, 18 * scale);
         for (let tuftX = sx + 4 * scale; tuftX < sx + sw - 8 * scale; tuftX += tuftStep) {
           ctx.fillRect(tuftX, sy + 7.5 * scale, 5 * scale, 3 * scale);
         }
-        ctx.strokeStyle = rgba(pal.domeAccent, 0.24);
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = rgba(pal.domeAccent, 0.34);
+        ctx.lineWidth = 1.4;
         ctx.strokeRect(sx, sy, sw, sh);
-        ctx.fillStyle = 'rgba(6, 11, 18, 0.42)';
-        ctx.fillRect(sx, sy + sh - 2.5 * scale, sw, 2.5 * scale);
+        ctx.fillStyle = 'rgba(6, 11, 18, 0.45)';
+        ctx.fillRect(sx, sy + sh - 3 * scale, sw, 3 * scale);
         drawPlatformThemeDecor(ctx, snapshot.worldTheme, sx, sy, sw, scale, p.x * 0.13, t);
         break;
       }
@@ -261,7 +289,8 @@ export function drawHazards(
   viewWidth: number,
   snapshot: GameSnapshot,
   camX: number,
-  scale: number
+  scale: number,
+  reducedMotion = false
 ): void {
   const phased = snapshot.activeAbilities.some((a) => a.type === SpecialAbilityType.CURVED_ATTACK);
   const alpha = phased ? 0.35 : 1.0;
@@ -274,6 +303,10 @@ export function drawHazards(
     if (sx + sw < -20 || sx > viewWidth + 20) continue;
 
     if (h.kind === HazardKind.ICE_SPIKE) {
+      // Soft coral danger strip at spike base so hazards read clearly even on bright ice
+      ctx.fillStyle = rgba('#FF4D6D', alpha * 0.28);
+      ctx.fillRect(sx - 2 * scale, sy + sh - 4 * scale, sw + 4 * scale, 6 * scale);
+
       const spikes = 3;
       const wEach = sw / spikes;
       for (let i = 0; i < spikes; i++) {
@@ -296,9 +329,19 @@ export function drawHazards(
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.9).toFixed(3)})`;
+        // Crisp dark outline + tip sheen for high contrast
+        ctx.strokeStyle = rgba('#0F172A', alpha * 0.85);
+        ctx.lineWidth = Math.max(1.2, 1.6 * scale);
         ctx.beginPath();
-        ctx.arc(mx, sy + 1, 1.8 * scale, 0, Math.PI * 2);
+        ctx.moveTo(lx, sy + sh);
+        ctx.lineTo(mx, sy);
+        ctx.lineTo(rx, sy + sh);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.92).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(mx, sy + 1, 1.9 * scale, 0, Math.PI * 2);
         ctx.fill();
       }
     } else if (h.kind === HazardKind.DENSITY_APPLE) {
@@ -324,18 +367,27 @@ export function drawHazards(
       ctx.ellipse(cx + 4.5 * scale, sy + 3 * scale, 3.5 * scale, 2 * scale, 0, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      const pulse = 0.72 + Math.sin(snapshot.elapsedSeconds * 18) * 0.28;
-      ctx.fillStyle = rgba('#FF2A55', alpha * pulse * 0.33);
+      // Calm glowing laser beam (replaces harsh 18 rad/s strobe)
+      const pulse = calmPulse(snapshot.elapsedSeconds, 3.8, 0.78, 1.0, reducedMotion);
+      ctx.fillStyle = rgba('#FF2A55', alpha * pulse * 0.3);
       ctx.fillRect(sx - 2, sy - 4, sw + 4, sh + 8);
       ctx.fillStyle = rgba('#FF2A55', alpha * pulse);
-      ctx.fillRect(sx, sy + sh * 0.28, sw, sh * 0.44);
+      ctx.fillRect(sx, sy + sh * 0.26, sw, sh * 0.48);
       ctx.fillStyle = rgba('#FFF8CC', alpha);
       ctx.fillRect(sx + 4, sy + sh * 0.38, Math.max(2, sw - 8), sh * 0.24);
       ctx.fillStyle = '#2D3F54';
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = Math.max(1, 1.4 * scale);
       roundRectPath(ctx, sx - 3 * scale, sy, 8 * scale, sh, 2);
       ctx.fill();
+      ctx.stroke();
       roundRectPath(ctx, sx + sw - 5 * scale, sy, 8 * scale, sh, 2);
       ctx.fill();
+      ctx.stroke();
+      // Amber emitter lenses
+      ctx.fillStyle = '#FF9F1C';
+      ctx.fillRect(sx + 3 * scale, sy + sh * 0.34, 2.5 * scale, sh * 0.32);
+      ctx.fillRect(sx + sw - 5.5 * scale, sy + sh * 0.34, 2.5 * scale, sh * 0.32);
     }
   }
 }

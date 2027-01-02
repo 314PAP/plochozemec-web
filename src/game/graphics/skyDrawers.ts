@@ -23,9 +23,11 @@ export function drawParallaxBackground(
   theme: WorldTheme,
   camX: number,
   time: number,
-  reducedMotion = false
+  reducedMotion = false,
+  bossActive = false
 ): void {
   const pal = paletteFor(theme);
+  const animTime = reducedMotion ? time * 0.14 : time;
 
   // Sky vertical gradient
   const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
@@ -128,10 +130,10 @@ export function drawParallaxBackground(
   for (let i = 0; i <= 38; i++) {
     const sx = (((i * 157 - camX * 0.14) % width) + width) % width;
     const sy = 14 + ((i * 61) % Math.max(20, height * 0.56));
-    const phase = Math.sin(time * 2.8 + i * 1.37) * 0.5 + 0.5;
-    const starSize = i % 7 === 0 ? 4 + phase * 2.5 : 2 + phase * 2.2;
+    const phase = reducedMotion ? 0.65 : Math.sin(animTime * 2.2 + i * 1.37) * 0.5 + 0.5;
+    const starSize = i % 7 === 0 ? 4 + phase * 2.2 : 2 + phase * 1.8;
     const starHex = i % 5 === 0 ? pal.domeAccent : i % 3 === 0 ? '#FFE599' : '#F4F8FF';
-    const starAlpha = i % 5 === 0 ? 0.45 + phase * 0.5 : i % 3 === 0 ? 0.35 + phase * 0.48 : 0.28 + phase * 0.58;
+    const starAlpha = i % 5 === 0 ? 0.45 + phase * 0.45 : i % 3 === 0 ? 0.35 + phase * 0.42 : 0.28 + phase * 0.5;
     ctx.fillStyle = rgba(starHex, starAlpha);
     ctx.fillRect(sx, sy, starSize, starSize);
     if (i % 7 === 0) {
@@ -156,9 +158,9 @@ export function drawParallaxBackground(
     }
   }
 
-  // Occasional shooting star
-  const meteorCycle = (time * 0.24) % 1;
-  if (meteorCycle < 0.22) {
+  // Occasional shooting star (hidden under reduced motion)
+  const meteorCycle = (animTime * 0.24) % 1;
+  if (!reducedMotion && meteorCycle < 0.22) {
     const t = meteorCycle / 0.22;
     const mx = width * (0.18 + t * 0.58);
     const my = height * (0.08 + t * 0.22);
@@ -230,8 +232,8 @@ export function drawParallaxBackground(
   ctx.fill();
   ctx.restore();
 
-  drawVolumetricClouds(ctx, width, height, theme, camX, time);
-  drawPaintedSunRays(ctx, width, height, theme, time);
+  drawVolumetricClouds(ctx, width, height, theme, camX, animTime);
+  drawPaintedSunRays(ctx, width, height, theme, animTime);
 
   // Biome landmarks
   if (theme === WorldTheme.MOON_STUDIO || theme === WorldTheme.BOSS_STUDIO) {
@@ -364,17 +366,22 @@ export function drawParallaxBackground(
   }
 
   // Rich painted biome scenery (pines, lighthouses, domes, ice spires, neon rings)
-  drawPaintedBiomeScenery(ctx, width, height, theme, camX, time);
+  drawPaintedBiomeScenery(ctx, width, height, theme, camX, animTime);
 
   // Animated water waves / ice sheen at the horizon
-  drawBiomeHorizonWaterOrIce(ctx, width, height, theme, camX, time);
+  drawBiomeHorizonWaterOrIce(ctx, width, height, theme, camX, animTime);
 
-  // Horizon mist glow
-  const hGlow = ctx.createLinearGradient(0, height * 0.7, 0, height);
+  // Horizon mist glow (warm amber rim during boss encounters — calm, non-claustrophobic)
+  const hGlow = ctx.createLinearGradient(0, height * (bossActive ? 0.58 : 0.7), 0, height);
   hGlow.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  hGlow.addColorStop(1, rgba(pal.horizonGlow, 0.14));
+  if (bossActive) {
+    hGlow.addColorStop(0.65, 'rgba(255, 61, 87, 0.08)');
+    hGlow.addColorStop(1, 'rgba(255, 159, 28, 0.18)');
+  } else {
+    hGlow.addColorStop(1, rgba(pal.horizonGlow, 0.14));
+  }
   ctx.fillStyle = hGlow;
-  ctx.fillRect(0, height * 0.7, width, height * 0.3);
+  ctx.fillRect(0, height * (bossActive ? 0.58 : 0.7), width, height * (bossActive ? 0.42 : 0.3));
 
   // Rich biome ambient atmosphere, depth fog & reduced-motion aware particles
   drawBiomeAmbientAtmosphere(ctx, width, height, theme, camX, time, reducedMotion);
