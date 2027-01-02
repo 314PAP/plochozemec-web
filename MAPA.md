@@ -23,7 +23,8 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 ## `src/data/`
 - `AchievementEvaluator.ts` — výpočet postupů achievementů, bonus skóre
 - `progressHelpers.ts` — sanitizace `GameProgressSave`, `unlockNextStages`, `computeTotalScore`, klíče `localStorage`
-- `LocalProgressRepository.ts` — třída `LocalProgressRepository` (lokální profil, rekordy, žebříček, Boss Rush, `recordStoryProgress`, reset; bez JSON zálohy)
+- `touchControlsHelpers.ts` — nastavení dotykového ovládání (`auto`/`always`/`off`, velikost, průsvitnost) a detekce zobrazení pro dotyková zařízení vs. desktop
+- `LocalProgressRepository.ts` — třída `LocalProgressRepository` (lokální profil, rekordy, žebříček, Boss Rush, `recordStoryProgress`, `updateTouchControls`, reset; bez JSON zálohy)
 - `storyTypes.ts`, `storyArcWorlds1to8.ts`, `storyArcWorlds9to16.ts`, `storyArcBonus.ts`, `storyArcData.ts` — integrovaný ambientní příběh „Dominik a kotel“ (cedule do světa, přátelští NPC u trasy, fakta pro menu, relikvie, názvy bossů pro 16 světů + 6 bonus bossů, CZ/EN)
 
 ## `src/game/audio/`
@@ -48,20 +49,21 @@ Všechny zdrojové soubory v `src/` splňují limit **max 420 řádků**.
 - `DominikRenderer.tsx` + `DominikSkinFlair.ts` + `characterExpressiveness.ts` — vykreslení Dominika s kontrastní obrysovou září, efekty skinů a plácačky + `DominikSpriteCanvas`
 - `themePalettes.ts` — 22 odlišných atmosférických palet pro všechny `WorldTheme` (nebe, barvy plošin, mlha, `thumbnailStops`)
 - `biomeAmbientEffects.ts` + `biomeDecorDrawers.ts` + `biomeLandmarkProps.ts` — částice atmosféry (pyl, sníh, kapky, data, jiskry), biomové dekorace a orientační rekvizity bezpečně mimo pasti
-- `GameBackdropRenderer.ts` + `paintedWorldRenderer.ts` + `ambientStoryDrawer.ts` + `skyDrawers.ts` + `weatherOverlayDrawer.ts` + `worldPropDrawers.ts` — parallax pozadí, šetrné počasí bez blikání, biomově obarvené plošiny, pasti, portál, ambientní cedule a NPC v dosahu
+- `signLayoutHelpers.ts` — filtrování překrývajících se cedulí, výpočet rámečků cedulí a NPC bublin bez kolize s hráčem
+- `GameBackdropRenderer.ts` + `paintedWorldRenderer.ts` + `ambientStoryDrawer.ts` + `skyDrawers.ts` + `weatherOverlayDrawer.ts` + `worldPropDrawers.ts` — parallax pozadí, šetrné počasí bez blikání, biomově obarvené plošiny, pasti, portál, ambientní cedule a NPC v dosahu bez překryvu
 - `GameCanvas.tsx` + `GameEntityDrawers.ts` + `GameOverlayDrawers.ts` — hlavní responzivní DPR canvas (`prefers-reduced-motion` kompatibilní)
 
 ## `src/components/`, `src/screens/` a `tests/`
 - `ArcadeUiComponents.tsx` + `FlatEarthArtwork.tsx` — `PipapDevBadge`, `RotatePhoneOverlay`, `RetroArcadeBackdrop` s polární září (`.aurora-drift`), `DailyFactTickerCard`, `ArcadeStarsRow`, `PrivacyPolicyDialog`, `PixelSpritePreview`, `ErrorBoundary`, vektorové ilustrace desky
-- `TouchGamepadOverlay.tsx` — kompaktní průhledná rohová dotyková tlačítka (52–60 px, ~28 % opacity, rozšířený hit area, ikony, safe-area)
-- `GameHudBar.tsx` — jeden tenký průhledný HUD proužek (36 px na mobilu, 40 px na desktopu, ikony + čísla, tenký boss bar s příběhovým názvem bosse)
-- `src/fluidScale.css` + `src/index.css` — jednotný fluidní škálovací systém (`--ui-*` z `min(dvw, dvh)` a `dvh`, živé `visualViewport` přes `App.tsx`, `.aurora-drift`, `.play-cta-sheen`)
+- `TouchGamepadOverlay.tsx` — kompaktní průhledná rohová dotyková tlačítka (auto-hide na desktopu s myší/klávesnicí, volitelný režim, velikost a průsvitnost, safe-area)
+- `GameHudBar.tsx` — tenký kontrastní HUD proužek (36 px na mobilu, 40 px na desktopu, čitelné ikony + čísla, výrazné tlačítko pauzy, tenký boss bar s příběhovým názvem bosse)
+- `src/fluidScale.css` + `src/index.css` — jednotný fluidní škálovací systém (`--ui-*` z `min(dvw, dvh)` a `dvh`, `.fluid-stack-fill` pro vyvážené vyplnění výšky, živé `visualViewport` přes `App.tsx`, `.aurora-drift`, `.play-cta-sheen`)
 - `scripts/checkViewportMath.mjs` — automatický matematický test přetečení na 14 rozlišeních (DeX, monitory, telefony, tablety, ultrawide, short-wide)
-- `tests/musicTracks.test.ts` + `tests/themePalettes.test.ts` — jednotkové testy (`node:test`) pro unikátnost 25 skladeb, harmonizaci fanfár a všech 22 biomových palet
-- `src/hudTheme.css` — sdílené průhledné styly HUD, dotykového ovládání a animace karty PIPAP DEV
+- `tests/musicTracks.test.ts` + `tests/themePalettes.test.ts` + `tests/uiPolishHelpers.test.ts` — jednotkové testy (`node:test`) pro unikátnost 25 skladeb, harmonizaci fanfár, 22 biomových palet, layout cedulí/bublin a adaptivní dotykové ovládání
+- `src/hudTheme.css` — sdílené kontrastní průhledné styly HUD, `--touch-scale`/`--touch-opacity` proměnné dotykového ovládání a animace karty PIPAP DEV
 - `ControlsStrip.tsx` — okamžitě viditelný přehled ovládání (menu i neblokující nápověda při startu hry)
 - `PipapDevFacebookCard.tsx` — jemně animovaný odkaz PIPAP DEV na Facebook (min. 56 px, `prefers-reduced-motion`)
-- `SettingsTabPanels.tsx` — 3 kompaktní záložky Nastavení bez scrollování a bez JSON zálohy
+- `SettingsTabPanels.tsx` — 3 kompaktní záložky Nastavení bez scrollování a bez JSON zálohy (včetně nastavení dotykového ovládání)
 - `RelicPickupFlash.tsx` + `useAmbientStory.ts` — miniaturní neblokující záblesk relikvie pod HUD bez faktů a bez klikání
 - `GameEndModal.tsx` — pauza (včetně názvu aktuální skladby) a výsledkový modal bez scrollování
 - `AuthScreen.tsx`, `TitleScreen.tsx`, `WorldMapScreen.tsx` (3 taby + mini biomové gradient pruhy a fakta v kartách), `LeaderboardScreen.tsx` (5/str), `AchievementsScreen.tsx` (6/str), `SkinsScreen.tsx` (5/str), `BossRushScreen.tsx` (Arény/Odměny), `SettingsScreen.tsx`, `GameScreen.tsx`, `gameObserverTypes.ts`

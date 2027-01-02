@@ -8,6 +8,12 @@ import { TouchGamepadOverlay } from '../components/TouchGamepadOverlay';
 import { evaluateAchievements } from '../data/AchievementEvaluator';
 import { LocalProgressRepository } from '../data/LocalProgressRepository';
 import { getStoryForLevel } from '../data/storyArcData';
+import {
+  shouldShowTouchControls,
+  TOUCH_CONTROLS_DEFAULT_MODE,
+  TOUCH_CONTROLS_DEFAULT_OPACITY,
+  TOUCH_CONTROLS_DEFAULT_SCALE,
+} from '../data/touchControlsHelpers';
 import { GameSoundEvent, SituationalMusicResolver, WebHapticEngine, WebSoundEngine } from '../game/audio/WebSoundEngine';
 import { FlatEarthSatire } from '../game/engine/FlatEarthSatire';
 import { GameEngine } from '../game/engine/GameEngine';
@@ -311,6 +317,29 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   };
 
   const selectedSkin = (save.selectedSkinId as DominikSkin) || DominikSkin.CLASSIC;
+  const [isCoarsePointer, setIsCoarsePointer] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: coarse)').matches)
+  );
+  const [hasSeenTouch, setHasSeenTouch] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia?.('(pointer: coarse)');
+    const onMq = () => setIsCoarsePointer(Boolean(mq?.matches));
+    const onPtr = (e: PointerEvent) => { if (e.pointerType === 'touch') setHasSeenTouch(true); };
+    mq?.addEventListener?.('change', onMq);
+    window.addEventListener('pointerdown', onPtr, { passive: true });
+    return () => {
+      mq?.removeEventListener?.('change', onMq);
+      window.removeEventListener('pointerdown', onPtr);
+    };
+  }, []);
+
+  const showTouchControls = shouldShowTouchControls({
+    mode: save.touchControlsMode ?? TOUCH_CONTROLS_DEFAULT_MODE,
+    isCoarsePointer,
+    hasSeenTouchInput: hasSeenTouch,
+  });
 
   return (
     <div className="fluid-root relative bg-[#080E17]">
@@ -335,8 +364,15 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       {gameplayActive && (
         <ControlsStrip isEnglish={GameLocale.isEnglish} variant="gameplay" autoHideMs={snapshot.levelId === 'world_1' ? 8500 : 5000} resetKey={`${levelId}:${runSeed}`} />
       )}
-      {gameplayActive && (
-        <TouchGamepadOverlay onMoveChange={(dir) => engineRef.current?.dispatchMove(dir)} onJumpChange={(p) => engineRef.current?.dispatchJump(p)} onSlap={() => engineRef.current?.dispatchSlap()} slapCooldownFraction={snapshot.slapCooldownFraction} />
+      {gameplayActive && showTouchControls && (
+        <TouchGamepadOverlay
+          onMoveChange={(dir) => engineRef.current?.dispatchMove(dir)}
+          onJumpChange={(p) => engineRef.current?.dispatchJump(p)}
+          onSlap={() => engineRef.current?.dispatchSlap()}
+          slapCooldownFraction={snapshot.slapCooldownFraction}
+          scale={save.touchControlsScale ?? TOUCH_CONTROLS_DEFAULT_SCALE}
+          opacity={save.touchControlsOpacity ?? TOUCH_CONTROLS_DEFAULT_OPACITY}
+        />
       )}
 
       {snapshot.isPaused && !showEndModal && (

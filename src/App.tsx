@@ -269,6 +269,7 @@ export const App: React.FC = () => {
           onUpdateLanguage={(code) => repo.updateLanguage(code)}
           onUpdateReadingSpeed={(speed) => repo.updateReadingSpeed(speed)}
           onUpdateGameplayMessagesMode={(mode) => repo.updateGameplayMessagesMode(mode)}
+          onUpdateTouchControls={(patch) => repo.updateTouchControls(patch)}
           onUpdateUiTheme={(theme) => repo.updateUiTheme(theme)}
           onResetProgress={() => repo.resetProgress()}
           onSwitchProfile={() => {

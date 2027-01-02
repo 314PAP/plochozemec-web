@@ -1,4 +1,5 @@
 import { GameSnapshot } from "../../types/game";
+import { filterNonOverlappingSignposts } from "./signLayoutHelpers";
 import { rgba } from "./themePalettes";
 import { roundRectPath } from "./skyDrawers";
 export { paletteFor } from "./themePalettes";
@@ -11,9 +12,11 @@ export function drawSignposts(
   viewWidth: number,
   snapshot: GameSnapshot,
   camX: number,
-  scale: number
+  scale: number,
+  reservedWorldXs: number[] = []
 ): void {
-  for (const s of snapshot.signposts) {
+  const visibleSigns = filterNonOverlappingSignposts(snapshot.signposts, reservedWorldXs, 125);
+  for (const s of visibleSigns) {
     const sx = (s.x - camX) * scale;
     const sy = s.y * scale;
     if (sx < -50 || sx > viewWidth + 50) continue;

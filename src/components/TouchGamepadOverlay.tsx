@@ -7,6 +7,8 @@ export interface TouchGamepadOverlayProps {
   onJumpChange: (pressed: boolean) => void;
   onSlap: () => void;
   slapCooldownFraction: number;
+  scale?: number;
+  opacity?: number;
 }
 
 export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
@@ -14,6 +16,8 @@ export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
   onJumpChange,
   onSlap,
   slapCooldownFraction,
+  scale = 1,
+  opacity = 0.78,
 }) => {
   const s = strings();
   const [leftActive, setLeftActive] = useState(false);
@@ -86,11 +90,15 @@ export const TouchGamepadOverlay: React.FC<TouchGamepadOverlayProps> = ({
   return (
     <div
       className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between"
-      style={{
-        paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
-        paddingRight: 'max(0.5rem, env(safe-area-inset-right))',
-        paddingBottom: 'max(0.45rem, env(safe-area-inset-bottom))',
-      }}
+      style={
+        {
+          paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
+          paddingRight: 'max(0.5rem, env(safe-area-inset-right))',
+          paddingBottom: 'max(0.45rem, env(safe-area-inset-bottom))',
+          '--touch-scale': String(scale),
+          '--touch-opacity': String(opacity),
+        } as React.CSSProperties
+      }
     >
       {/* Left/Right compact translucent corner circles (52-60px visual, larger invisible hit area) */}
       <div className="pointer-events-auto flex items-center gap-2.5">

@@ -34,15 +34,15 @@ export const SkinsScreen: React.FC<SkinsScreenProps> = ({ save, isEnglish, onSel
 
   return (
     <RetroArcadeBackdrop>
-      <div className="fluid-shell mx-auto" style={{ width: 'min(64rem, 100%)' }}>
-        <div className="fluid-stack my-auto">
+      <div className="fluid-shell mx-auto" style={{ width: 'min(68rem, 100%)' }}>
+        <div className="fluid-stack fluid-stack-fill my-auto">
           <div className="fluid-header">
             <div className="flex min-w-0 items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
               <button type="button" onClick={onBack} className="fluid-btn-sm flex shrink-0 cursor-pointer items-center border-2 border-[#35547A] bg-[#16263A] font-body font-extrabold text-[#D8ECFF] hover:border-[#00E5FF]">
                 <ArrowLeft className="fluid-icon-sm" />
                 <span>{s.navBack}</span>
               </button>
-              <h1 className="truncate font-arcade text-[#E0BDFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+              <h1 className="truncate py-0.5 font-arcade leading-snug text-[#E0BDFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                 {s.skinsTitle}
               </h1>
             </div>

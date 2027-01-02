@@ -50,8 +50,8 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
 
   return (
     <RetroArcadeBackdrop>
-      <div className="fluid-shell mx-auto" style={{ width: 'min(64rem, 100%)' }}>
-        <div className="fluid-stack my-auto">
+      <div className="fluid-shell mx-auto" style={{ width: 'min(70rem, 100%)' }}>
+        <div className="fluid-stack fluid-stack-fill my-auto">
           <div className="fluid-header">
             <div className="flex min-w-0 items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
               <button
@@ -62,7 +62,7 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
                 <ArrowLeft className="fluid-icon-sm" />
                 <span>{s.navMenu}</span>
               </button>
-              <h1 className="truncate font-arcade leading-tight text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+              <h1 className="truncate py-0.5 font-arcade leading-snug text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                 {s.mapTitle}
               </h1>
             </div>
@@ -128,26 +128,27 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
                 >
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[4px]"
-                    style={{ backgroundImage: thumbBg, opacity: unlocked ? 0.92 : 0.4 }}
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[5px]"
+                    style={{ backgroundImage: thumbBg, opacity: unlocked ? 0.96 : 0.45 }}
                   />
                   <div className="min-w-0">
-                    <div className="flex items-start justify-between gap-1">
+                    <div className="flex items-start justify-between gap-1.5">
                       <span
-                        className="line-clamp-2 font-body font-extrabold leading-tight text-[#F4F8FF]"
-                        style={{ fontSize: 'var(--ui-text-sm)' }}
+                        className="line-clamp-2 font-body font-extrabold leading-snug text-[#F4F8FF]"
+                        style={{ fontSize: 'var(--ui-text-base)' }}
                       >
                         {getLocalizedLevelTitle(level, isEnglish)}
                       </span>
-                      {unlocked ? (
-                        <ArcadeStarsRow stars={stars} sizeClass="h-3.5 w-3.5 shrink-0" />
-                      ) : (
-                        <Lock className="fluid-icon-sm text-[#7F9ABB]" />
-                      )}
+                      {!unlocked && <Lock className="fluid-icon-sm mt-0.5 text-[#7F9ABB]" />}
                     </div>
+                    {unlocked && (
+                      <div className="mt-1 flex items-center">
+                        <ArcadeStarsRow stars={stars} sizeClass="h-4 w-4 shrink-0" />
+                      </div>
+                    )}
                     {factLine && (
                       <p
-                        className="fluid-sub-opt mt-0.5 line-clamp-1 font-body font-medium text-[#CBE8FF]/85"
+                        className="fluid-sub-opt mt-1 line-clamp-2 font-body font-medium leading-snug text-[#CBE8FF]/90"
                         style={{ fontSize: 'var(--ui-text-xs)' }}
                       >
                         {factLine}
@@ -156,8 +157,8 @@ export const WorldMapScreen: React.FC<WorldMapScreenProps> = ({
                   </div>
 
                   <div
-                    className="mt-1 flex items-center justify-between gap-1 border-t border-[#2B4466]/65 pt-1"
-                    style={{ fontSize: 'var(--ui-text-xs)' }}
+                    className="mt-1.5 flex items-center justify-between gap-1 border-t border-[#2B4466]/65 pt-1.5"
+                    style={{ fontSize: 'var(--ui-text-sm)' }}
                   >
                     <span
                       className={`inline-flex min-w-0 items-center gap-1 truncate font-body font-bold tabular-nums ${

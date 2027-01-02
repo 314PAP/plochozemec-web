@@ -66,34 +66,34 @@ export const GameHudBar: React.FC<GameHudBarProps> = ({
         paddingRight: 'max(0.45rem, env(safe-area-inset-right))',
       }}
     >
-      {/* Single thin translucent bar: 32px row (max ~36–40px total on phone landscape, ~40–44px desktop) */}
-      <div className="flex h-8 flex-nowrap items-center justify-between gap-1 md:h-9">
+      {/* Single crisp compact bar: 36px phone landscape / 40px desktop */}
+      <div className="flex h-9 flex-nowrap items-center justify-between gap-1.5 md:h-10">
         {/* Left: HP + Coins + Objective */}
-        <div className="flex shrink-0 items-center gap-1">
-          <div className="hud-pill flex h-7 items-center gap-0.5 rounded-full px-1.5 md:h-8 md:gap-1 md:px-2">
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div className="hud-pill flex h-8 items-center gap-1 rounded-full px-2 md:h-9 md:gap-1.5 md:px-2.5">
             {Array.from({ length: snapshot.player.maxHp }, (_, idx) => (
               <Heart
                 key={idx}
-                className={`h-3.5 w-3.5 md:h-4 md:w-4 ${
+                className={`h-4 w-4 md:h-[18px] md:w-[18px] ${
                   idx < snapshot.player.hp
                     ? 'fill-[var(--hud-red)] text-[var(--hud-red)]'
-                    : 'fill-transparent opacity-35'
+                    : 'fill-transparent opacity-40'
                 }`}
               />
             ))}
             {snapshot.player.domeShieldCharges > 0 && (
-              <span className="ml-0.5 inline-flex items-center gap-0.5 font-body text-[11px] font-extrabold text-[var(--hud-accent)] tabular-nums md:text-xs">
-                <Shield className="h-3 w-3" />
+              <span className="ml-0.5 inline-flex items-center gap-0.5 font-body text-xs font-extrabold text-[var(--hud-accent)] tabular-nums md:text-[13px]">
+                <Shield className="h-3.5 w-3.5" />
                 {snapshot.player.domeShieldCharges}
               </span>
             )}
           </div>
 
           <div
-            className="hud-pill-gold flex h-7 items-center gap-1 rounded-full px-1.5 font-body text-[11px] font-extrabold tabular-nums md:h-8 md:px-2 md:text-xs"
+            className="hud-pill-gold flex h-8 items-center gap-1.5 rounded-full px-2 font-body text-xs font-extrabold tabular-nums md:h-9 md:px-2.5 md:text-[13.5px]"
             title={GameLocale.tr('Mince / relikvie', 'Coins / relics')}
           >
-            <Coins className="h-3.5 w-3.5 shrink-0" />
+            <Coins className="h-4 w-4 shrink-0 md:h-[18px] md:w-[18px]" />
             <span>
               {snapshot.collectedItemsCount}/{snapshot.totalCollectiblesCount}
             </span>
@@ -101,18 +101,18 @@ export const GameHudBar: React.FC<GameHudBarProps> = ({
 
           {!hasBoss && (
             <div
-              className={`flex h-7 items-center gap-1 rounded-full px-1.5 font-body text-[11px] font-extrabold whitespace-nowrap tabular-nums md:h-8 md:px-2 md:text-xs ${
+              className={`flex h-8 items-center gap-1.5 rounded-full px-2 font-body text-xs font-extrabold whitespace-nowrap tabular-nums md:h-9 md:px-2.5 md:text-[13.5px] ${
                 snapshot.portalUnlocked ? 'hud-pill-green' : 'hud-pill'
               }`}
             >
               {snapshot.portalUnlocked ? (
                 <>
-                  <DoorOpen className="h-3.5 w-3.5 shrink-0" />
+                  <DoorOpen className="h-4 w-4 shrink-0 md:h-[18px] md:w-[18px]" />
                   <span className="hidden sm:inline">{GameLocale.tr('PORTÁL', 'PORTAL')}</span>
                 </>
               ) : (
                 <>
-                  <Crosshair className="h-3.5 w-3.5 shrink-0 opacity-85" />
+                  <Crosshair className="h-4 w-4 shrink-0 md:h-[18px] md:w-[18px]" />
                   <span>
                     {snapshot.convertedCount}/{snapshot.totalEnemiesCount}
                   </span>
@@ -122,8 +122,8 @@ export const GameHudBar: React.FC<GameHudBarProps> = ({
           )}
 
           {snapshot.checkpointReached && !hasBoss && (
-            <div className="hud-pill-green hidden h-7 w-7 items-center justify-center rounded-full sm:flex md:h-8 md:w-8" title="Checkpoint">
-              <Flag className="h-3.5 w-3.5" />
+            <div className="hud-pill-green hidden h-8 w-8 items-center justify-center rounded-full sm:flex md:h-9 md:w-9" title="Checkpoint">
+              <Flag className="h-4 w-4" />
             </div>
           )}
         </div>
@@ -176,33 +176,33 @@ export const GameHudBar: React.FC<GameHudBarProps> = ({
           )}
         </div>
 
-        {/* Right: Small timer + Score + Mute + Pause */}
-        <div className="pointer-events-auto flex shrink-0 items-center gap-1">
-          <div className="hud-pill hidden h-7 items-center gap-1 rounded-full px-2 font-body text-[11px] font-bold tabular-nums sm:flex md:h-8 md:text-xs">
-            <Clock className="h-3 w-3 text-[var(--hud-accent)]" />
+        {/* Right: Clear timer + Crisp Score + Mute + Prominent Pause */}
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
+          <div className="hud-pill hidden h-8 items-center gap-1.5 rounded-full px-2.5 font-body text-xs font-extrabold tabular-nums sm:flex md:h-9 md:text-[13.5px]">
+            <Clock className="h-3.5 w-3.5 text-[var(--hud-accent)] md:h-4 md:w-4" />
             <span>{compactTimer}</span>
           </div>
 
-          <div className="hud-pill-accent flex h-7 items-center rounded-full px-2 font-arcade text-[11px] font-bold tabular-nums md:h-8 md:px-2.5 md:text-xs">
+          <div className="hud-pill-accent flex h-8 items-center rounded-full px-2.5 font-body text-[13px] font-extrabold tabular-nums md:h-9 md:px-3 md:text-[15px]">
             {snapshot.score.toLocaleString(GameLocale.isEnglish ? 'en-US' : 'cs-CZ')}
           </div>
 
           <button
             type="button"
             onClick={onToggleMute}
-            className="hud-icon-btn flex h-7 w-7 cursor-pointer items-center justify-center rounded-full md:h-8 md:w-8"
+            className="hud-icon-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-full md:h-9 md:w-9"
             aria-label={muted ? 'Unmute' : 'Mute'}
           >
-            {muted ? <VolumeX className="h-3.5 w-3.5 text-[var(--hud-red)]" /> : <Volume2 className="h-3.5 w-3.5" />}
+            {muted ? <VolumeX className="h-4 w-4 text-[var(--hud-red)] md:h-[18px] md:w-[18px]" /> : <Volume2 className="h-4 w-4 md:h-[18px] md:w-[18px]" />}
           </button>
 
           <button
             type="button"
             onClick={onTogglePause}
-            className="hud-icon-btn flex h-7 w-7 cursor-pointer items-center justify-center rounded-full md:h-8 md:w-8"
+            className="hud-icon-btn hud-pause-btn flex h-8 w-8 cursor-pointer items-center justify-center rounded-full md:h-9 md:w-9"
             aria-label={s.hudPause}
           >
-            <Pause className="h-3.5 w-3.5" />
+            <Pause className="h-4 w-4 md:h-[18px] md:w-[18px]" strokeWidth={2.4} />
           </button>
         </div>
       </div>

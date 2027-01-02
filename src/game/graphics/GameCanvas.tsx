@@ -6,7 +6,7 @@ import {
   GameSnapshot,
   SpecialAbilityType,
 } from '../../types/game';
-import { drawAmbientStoryElements } from './ambientStoryDrawer';
+import { drawAmbientStoryElements, getStorySignWorldXs } from './ambientStoryDrawer';
 import { drawDominik } from './DominikRenderer';
 import {
   drawCheckpointFlag,
@@ -107,7 +107,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     ctx.save();
     ctx.translate(0, shakeY + verticalOffsetPx);
-    drawSignposts(ctx, logicalW, snapshot, camX, scale);
+    const storySignXs = getStorySignWorldXs(snapshot);
+    drawSignposts(ctx, logicalW, snapshot, camX, scale, storySignXs);
     drawPlatforms(ctx, logicalW, snapshot, camX, scale);
     drawBiomeLandmarkProps(ctx, logicalW, snapshot, camX, scale);
     drawCheckpointFlag(ctx, logicalW, snapshot, camX, scale);

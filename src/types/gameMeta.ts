@@ -1,6 +1,7 @@
 import { Collectible, EnemyEntity, EnemyKind, FloatingBubble, Hazard, Particle, Platform, PlayerState, Projectile, Signpost, SpecialAbilityType, WeatherState, ActiveAbilityState, WorldTheme, PhysicsKind } from "./gameEntities";
 import { UiThemeId } from "../game/engine/uiThemes";
-export type { UiThemeId };
+import { TouchControlsMode } from "../data/touchControlsHelpers";
+export type { UiThemeId, TouchControlsMode };
 
 export interface LevelDefinition {
   id: string;
@@ -244,6 +245,9 @@ export interface GameProgressSave {
   uiTheme: UiThemeId;
   storySeenIds: string[];
   storyCollectibleIds: string[];
+  touchControlsMode?: TouchControlsMode;
+  touchControlsScale?: number;
+  touchControlsOpacity?: number;
 }
 
 export interface LeaderboardEntry {

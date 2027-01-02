@@ -9,7 +9,7 @@ import {
   SettingsTabId,
 } from '../components/SettingsTabPanels';
 import { strings } from '../i18n/locale';
-import { GameplayMessagesMode, GameProgressSave, ReadingSpeed, UiThemeId } from '../types/game';
+import { GameplayMessagesMode, GameProgressSave, ReadingSpeed, TouchControlsMode, UiThemeId } from '../types/game';
 import { useScreenKeyboard } from './useScreenKeyboard';
 
 export interface SettingsScreenProps {
@@ -23,6 +23,7 @@ export interface SettingsScreenProps {
   onUpdateLanguage: (code: 'cs' | 'en') => void;
   onUpdateReadingSpeed: (speed: ReadingSpeed) => void;
   onUpdateGameplayMessagesMode: (mode: GameplayMessagesMode) => void;
+  onUpdateTouchControls: (patch: { mode?: TouchControlsMode; scale?: number; opacity?: number }) => void;
   onUpdateUiTheme: (theme: UiThemeId) => void;
   onResetProgress: () => void;
   onSwitchProfile: () => void;
@@ -40,6 +41,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onUpdateLanguage,
   onUpdateReadingSpeed,
   onUpdateGameplayMessagesMode,
+  onUpdateTouchControls,
   onUpdateUiTheme,
   onResetProgress,
   onSwitchProfile,
@@ -89,7 +91,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 <ArrowLeft className="fluid-icon-sm" />
                 <span>{s.navBack}</span>
               </button>
-              <h1 className="truncate font-arcade text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+              <h1 className="truncate py-0.5 font-arcade leading-snug text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                 {s.settingsTitle}
               </h1>
             </div>
@@ -140,6 +142,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 onUpdateHaptics={onUpdateHaptics}
                 onUpdateReadingSpeed={onUpdateReadingSpeed}
                 onUpdateGameplayMessagesMode={onUpdateGameplayMessagesMode}
+                onUpdateTouchControls={onUpdateTouchControls}
               />
             )}
             {activeTab === 'profile' && (

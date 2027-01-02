@@ -57,7 +57,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <div className="fluid-shell relative z-10">
         <div
           className="fluid-panel mx-auto w-full text-center backdrop-blur-md"
-          style={{ width: 'min(54rem, 100%)' }}
+          style={{ width: 'min(62rem, 100%)', padding: 'clamp(10px, 2.4dvh, 26px) clamp(10px, 2.2dvw, 28px)', gap: 'clamp(6px, 1.8dvh, 18px)' }}
         >
           {/* Minimal top bar: player + score + CS/EN */}
           <div className="flex shrink-0 items-center justify-between gap-2 min-w-0">
@@ -86,11 +86,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {/* Title + sprite (sprite sheds first under 500px height, subtitle under 430px) */}
           <div className="flex shrink-0 items-center justify-center" style={{ gap: 'var(--ui-gap)' }}>
             <div className="fluid-decor-opt hidden sm:block">
-              <DominikSpriteCanvas skin={skin} elapsedSeconds={animTime} actionState={PlayerActionState.RUNNING} size={46} />
+              <DominikSpriteCanvas skin={skin} elapsedSeconds={animTime} actionState={PlayerActionState.RUNNING} size={58} />
             </div>
             <div className="min-w-0">
               <h1
-                className="font-arcade leading-tight tracking-wide text-[#45EBFF] drop-shadow-[0_2px_12px_rgba(0,229,255,0.32)]"
+                className="py-0.5 font-arcade leading-snug tracking-wide text-[#45EBFF] drop-shadow-[0_2px_14px_rgba(0,229,255,0.36)]"
                 style={{ fontSize: 'var(--ui-text-xl)' }}
               >
                 {isEnglish ? 'FLAT EARTH' : 'PLOCHÁ ZEM'}

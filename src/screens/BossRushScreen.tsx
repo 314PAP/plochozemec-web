@@ -34,7 +34,7 @@ export const BossRushScreen: React.FC<BossRushScreenProps> = ({ save, repo, isEn
                 <ArrowLeft className="fluid-icon-sm" />
                 <span>{s.navBack}</span>
               </button>
-              <h1 className="truncate font-arcade text-[#FFB35C]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+              <h1 className="truncate py-0.5 font-arcade leading-snug text-[#FFB35C]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                 {s.bossRushTitle}
               </h1>
             </div>

@@ -10,16 +10,16 @@ function tokens(w, h) {
   const padSm = clamp(4, Math.min(1.25 * vw, 1.25 * vh), 12);
   const gap = clamp(4, Math.min(1.15 * vw, 1.15 * vh), 11);
   const gapSm = clamp(3, Math.min(0.85 * vw, 0.85 * vh), 8);
-  const btnH = clamp(38, 7.6 * vh, 56);
-  const btnLg = clamp(42, 8.2 * vh, 60);
-  const btnSm = clamp(34, 6.4 * vh, 48);
-  const rowH = clamp(30, 6.8 * vh, 52);
-  const textXl = clamp(16, Math.min(3.4 * vw, 4.1 * vh), 36);
-  const textLg = clamp(14.08, Math.min(2.2 * vw, 2.75 * vh), 22.08);
-  const textMd = clamp(13.44, Math.min(2 * vw, 2.5 * vh), 18.88);
-  const textBase = clamp(12.48, Math.min(1.75 * vw, 2.25 * vh), 16.64);
-  const textSm = clamp(11.36, Math.min(1.5 * vw, 1.9 * vh), 15.04);
-  const textXs = clamp(10.24, Math.min(1.25 * vw, 1.65 * vh), 13.12);
+  const btnH = clamp(38, 8.2 * vh, 60);
+  const btnLg = clamp(42, 9.0 * vh, 66);
+  const btnSm = clamp(34, 6.8 * vh, 50);
+  const rowH = clamp(32, 7.6 * vh, 60);
+  const textXl = clamp(17.6, Math.min(3.8 * vw, 4.9 * vh), 44);
+  const textLg = clamp(14.72, Math.min(2.45 * vw, 3.1 * vh), 25.28);
+  const textMd = clamp(14.08, Math.min(2.15 * vw, 2.75 * vh), 21.12);
+  const textBase = clamp(13.12, Math.min(1.85 * vw, 2.4 * vh), 17.92);
+  const textSm = clamp(11.84, Math.min(1.6 * vw, 2.05 * vh), 16.0);
+  const textXs = clamp(10.88, Math.min(1.35 * vw, 1.75 * vh), 14.08);
 
   const showDecor = h > 500;
   const showSub = h > 430 && !(w <= 480 && h <= 680);

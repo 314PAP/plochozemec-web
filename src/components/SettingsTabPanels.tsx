@@ -14,8 +14,9 @@ import {
 } from 'lucide-react';
 import { getReadingSpeedLabel, READING_SPEED_OPTIONS } from '../game/engine/subtitleTiming';
 import { UI_THEME_OPTIONS, UiThemeId } from '../game/engine/uiThemes';
+import { TOUCH_CONTROLS_DEFAULT_MODE, TOUCH_CONTROLS_DEFAULT_OPACITY, TOUCH_CONTROLS_DEFAULT_SCALE } from '../data/touchControlsHelpers';
 import { strings } from '../i18n/locale';
-import { GameplayMessagesMode, GameProgressSave, ReadingSpeed } from '../types/game';
+import { GameplayMessagesMode, GameProgressSave, ReadingSpeed, TouchControlsMode } from '../types/game';
 
 export type SettingsTabId = 'audio' | 'game' | 'profile';
 
@@ -162,6 +163,7 @@ export interface SettingsGameTabProps {
   onUpdateHaptics: (enabled: boolean) => void;
   onUpdateReadingSpeed: (speed: ReadingSpeed) => void;
   onUpdateGameplayMessagesMode: (mode: GameplayMessagesMode) => void;
+  onUpdateTouchControls: (patch: { mode?: TouchControlsMode; scale?: number; opacity?: number }) => void;
 }
 
 export const SettingsGameTab: React.FC<SettingsGameTabProps> = ({
@@ -171,8 +173,9 @@ export const SettingsGameTab: React.FC<SettingsGameTabProps> = ({
   onUpdateHaptics,
   onUpdateReadingSpeed,
   onUpdateGameplayMessagesMode,
+  onUpdateTouchControls,
 }) => (
-  <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 'var(--ui-gap)' }}>
+  <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: 'var(--ui-gap-sm)' }}>
     <div>
       <div className="mb-1 flex items-center gap-1.5 font-body font-extrabold text-[#5CEEFF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
         <Globe className="fluid-icon-sm" />
@@ -265,6 +268,38 @@ export const SettingsGameTab: React.FC<SettingsGameTabProps> = ({
             </button>
           );
         })}
+      </div>
+    </div>
+
+    <div className="sm:col-span-2 rounded-xl border border-[#35547A] bg-[#122235]/90" style={{ padding: 'var(--ui-pad-sm) var(--ui-pad)' }}>
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr] items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
+        <div className="grid grid-cols-3" style={{ gap: 'var(--ui-gap-sm)' }}>
+          {([{ id: 'auto', cz: 'Auto', en: 'Auto' }, { id: 'always', cz: 'Vždy', en: 'On' }, { id: 'off', cz: 'Vyp.', en: 'Off' }] as const).map((opt) => {
+            const active = (save.touchControlsMode ?? TOUCH_CONTROLS_DEFAULT_MODE) === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onUpdateTouchControls({ mode: opt.id })}
+                className={`fluid-btn-sm cursor-pointer border-2 font-body font-bold ${
+                  active ? 'border-[#00E5FF] bg-[#00E5FF]/22 text-[#7CEEFF]' : 'border-[#35547A] bg-[#16263A] text-[#D8ECFF]'
+                }`}
+                style={{ padding: '0 4px', fontSize: 'var(--ui-text-xs)' }}
+              >
+                <span className="truncate">{isEnglish ? opt.en : opt.cz}</span>
+              </button>
+            );
+          })}
+        </div>
+        <label className="flex flex-col font-body font-bold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>
+          <span>{isEnglish ? 'Touch size' : 'Velikost tlačítek'} · {Math.round((save.touchControlsScale ?? TOUCH_CONTROLS_DEFAULT_SCALE) * 100)}%</span>
+          <input type="range" min={0.7} max={1.35} step={0.05} value={save.touchControlsScale ?? TOUCH_CONTROLS_DEFAULT_SCALE} onChange={(e) => onUpdateTouchControls({ scale: Number(e.target.value) })} className="mt-1 w-full accent-[#00E5FF]" />
+        </label>
+        <label className="flex flex-col font-body font-bold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>
+          <span>{isEnglish ? 'Touch opacity' : 'Průsvitnost tlačítek'} · {Math.round((save.touchControlsOpacity ?? TOUCH_CONTROLS_DEFAULT_OPACITY) * 100)}%</span>
+          <input type="range" min={0.25} max={0.95} step={0.05} value={save.touchControlsOpacity ?? TOUCH_CONTROLS_DEFAULT_OPACITY} onChange={(e) => onUpdateTouchControls({ opacity: Number(e.target.value) })} className="mt-1 w-full accent-[#FFD600]" />
+        </label>
       </div>
     </div>
   </div>

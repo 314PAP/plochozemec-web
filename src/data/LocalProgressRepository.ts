@@ -1,11 +1,12 @@
 import { BOSS_RUSH_REWARD_TIERS, DOMINIK_SKINS, GameLocale, getSkinSpec, isSkinUnlocked } from "../i18n/locale";
-import { AuthUser, BossRushRecord, BossRushRewardTier, DominikSkin, GameplayMessagesMode, GameProgressSave, LeaderboardEntry, LevelRecord, ReadingSpeed, UiThemeId } from "../types/game";
+import { AuthUser, BossRushRecord, BossRushRewardTier, DominikSkin, GameplayMessagesMode, GameProgressSave, LeaderboardEntry, LevelRecord, ReadingSpeed, TouchControlsMode, UiThemeId } from "../types/game";
 import { sanitizeReadingSpeed } from "../game/engine/subtitleTiming";
 import { applyUiThemeToDocument, sanitizeUiTheme } from "../game/engine/uiThemes";
 import { computeBossesDefeated, computeLevelsCleared } from "./AchievementEvaluator";
 import { slugifyPlayerName } from "./onlineLeaderboard";
 import { ACTIVE_PROFILE_KEY, clearPendingMigrationSave, isValidConfirmedName, loadInitialProgressSave, readPendingMigrationSave, readPlayerSaveFromStorage, writePlayerSaveToStorage } from "./playerProfileStorage";
 import { BOSSRUSH_STORAGE_KEY, LEADERBOARD_STORAGE_KEY, AUTH_STORAGE_KEY, computeTotalScore, createDefaultProgressSave, sanitizeGameplayMessagesMode, sanitizeVolume, unlockNextStages } from "./progressHelpers";
+import { sanitizeTouchControlsMode, sanitizeTouchOpacity, sanitizeTouchScale } from "./touchControlsHelpers";
 export { createDefaultProgressSave, computeTotalScore, computeBestRecordScore, extractUnlockedBossIds } from "./progressHelpers";
 
 export class LocalProgressRepository {
@@ -256,12 +257,16 @@ export class LocalProgressRepository {
   }
 
   updateGameplayMessagesMode(mode: GameplayMessagesMode): GameProgressSave {
+    return this.commit({ ...this.currentSave, gameplayMessagesMode: sanitizeGameplayMessagesMode(mode) });
+  }
+  updateTouchControls(patch: { mode?: TouchControlsMode; scale?: number; opacity?: number }): GameProgressSave {
     return this.commit({
       ...this.currentSave,
-      gameplayMessagesMode: sanitizeGameplayMessagesMode(mode),
+      touchControlsMode: patch.mode !== undefined ? sanitizeTouchControlsMode(patch.mode) : this.currentSave.touchControlsMode,
+      touchControlsScale: patch.scale !== undefined ? sanitizeTouchScale(patch.scale) : this.currentSave.touchControlsScale,
+      touchControlsOpacity: patch.opacity !== undefined ? sanitizeTouchOpacity(patch.opacity) : this.currentSave.touchControlsOpacity,
     });
   }
-
   updateUiTheme(theme: UiThemeId): GameProgressSave {
     const safeTheme = sanitizeUiTheme(theme);
     applyUiThemeToDocument(safeTheme);

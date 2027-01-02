@@ -1,5 +1,6 @@
 import { getStoryForLevel, AmbientNpcRole } from '../../data/storyArcData';
 import { GameSnapshot, Platform } from '../../types/game';
+import { computeNpcBubbleBox, computeSignBoardBox, ScreenRect } from './signLayoutHelpers';
 import { roundRectPath } from './skyDrawers';
 
 function findSafeSurfaceY(
@@ -24,7 +25,7 @@ function resolveSafeWorldX(
   snapshot: GameSnapshot,
   preferredX: number
 ): { x: number; y: number } | null {
-  const candidates = [preferredX, preferredX - 48, preferredX + 48, preferredX - 96, preferredX + 96];
+  const candidates = [preferredX, preferredX + 42, preferredX - 42, preferredX + 86, preferredX - 86];
   for (const cx of candidates) {
     if (cx < 90 || cx > snapshot.portalX - 90) continue;
     const nearHazard = snapshot.hazards.some(
@@ -37,6 +38,22 @@ function resolveSafeWorldX(
   return null;
 }
 
+export function getStorySignWorldXs(snapshot: GameSnapshot): number[] {
+  const story = getStoryForLevel(snapshot.levelId);
+  if (!story) return [];
+  const xs: number[] = [];
+  const startSpot = resolveSafeWorldX(snapshot, 205);
+  if (startSpot) xs.push(startSpot.x);
+  if (snapshot.hasCheckpoint && (story.checkpointSignCz || story.checkpointSignEn)) {
+    xs.push(snapshot.checkpointX - 38);
+  }
+  if (!snapshot.isBonusBoss && !snapshot.portalUnlocked && (story.bossSignCz || story.bossSignEn)) {
+    const bossSpot = resolveSafeWorldX(snapshot, snapshot.bossArenaTriggerX - 65);
+    if (bossSpot) xs.push(bossSpot.x);
+  }
+  return xs;
+}
+
 function drawWorldSignBoard(
   ctx: CanvasRenderingContext2D,
   viewWidth: number,
@@ -45,46 +62,53 @@ function drawWorldSignBoard(
   text: string,
   accent: string,
   scale: number,
-  verticalOffsetPx: number
-): void {
-  if (!text || screenX < -180 || screenX > viewWidth + 180) return;
-  const s = Math.max(0.68, scale);
-  const fontSize = Math.round(Math.max(10, Math.min(13, 11.2 * s)));
+  verticalOffsetPx: number,
+  avoidPlayerScreenX?: number | null
+): ScreenRect | null {
+  if (!text || screenX < -180 || screenX > viewWidth + 180) return null;
+  const s = Math.max(0.7, scale);
+  const fontSize = Math.round(Math.max(11.5, Math.min(14.5, 12.8 * s)));
 
   ctx.save();
   ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
   const textW = ctx.measureText(text).width;
-  const boardW = Math.min(viewWidth * 0.44, Math.max(76, textW + 16));
-  const boardH = fontSize + 11;
-  const postH = 42 * s;
+  const box = computeSignBoardBox({
+    viewWidth,
+    anchorScreenX: screenX,
+    groundScreenY,
+    textWidth: textW,
+    fontSize,
+    scale: s,
+    verticalOffsetPx,
+    avoidPlayerScreenX,
+  });
 
-  // Clamp top away from HUD (top ~44px in screen space)
-  const rawBoardTop = groundScreenY - postH - boardH;
-  const minScreenY = 48 - verticalOffsetPx;
-  const boardTop = Math.max(minScreenY, rawBoardTop);
-  const boardLeft = Math.max(8, Math.min(viewWidth - boardW - 8, screenX - boardW * 0.5));
-
-  // Wooden post
-  const postTop = boardTop + boardH - 2;
+  // Wooden post centered cleanly beneath anchor
+  const postTop = box.top + box.height - 2;
   const postHeight = Math.max(6, groundScreenY - postTop);
   ctx.fillStyle = '#4A2B13';
-  ctx.fillRect(screenX - 3 * s, postTop, 6 * s, postHeight);
-  ctx.fillStyle = '#7A4922';
-  ctx.fillRect(screenX - 1.5 * s, postTop, 2.5 * s, postHeight);
+  ctx.fillRect(box.postX - 3 * s, postTop, 6 * s, postHeight);
+  ctx.fillStyle = '#8B5529';
+  ctx.fillRect(box.postX - 1.5 * s, postTop, 2.5 * s, postHeight);
 
-  // Sign plaque
-  ctx.fillStyle = 'rgba(13, 24, 38, 0.88)';
+  // Plaque with crisp contrast & subtle drop shadow
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = 'rgba(10, 20, 34, 0.94)';
   ctx.strokeStyle = accent;
-  ctx.lineWidth = 1.6;
-  roundRectPath(ctx, boardLeft, boardTop, boardW, boardH, 7);
+  ctx.lineWidth = 2;
+  roundRectPath(ctx, box.left, box.top, box.width, box.height, 8);
   ctx.fill();
+  ctx.shadowColor = 'transparent';
   ctx.stroke();
 
-  ctx.fillStyle = '#F1F7FF';
+  ctx.fillStyle = '#F5F9FF';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, boardLeft + boardW * 0.5, boardTop + boardH * 0.5 + 0.5, boardW - 10);
+  ctx.fillText(text, box.left + box.width * 0.5, box.top + box.height * 0.5 + 0.5, box.width - 14);
   ctx.restore();
+  return box;
 }
 
 function roleColors(role: AmbientNpcRole): { coat: string; hat: string } {
@@ -165,11 +189,12 @@ export function drawAmbientStoryElements(
   if (!story) return;
 
   const t = snapshot.elapsedSeconds;
+  const drawnSignBoxes: ScreenRect[] = [];
 
   // 1) In-world ambient signs (start, checkpoint, boss gate) — readable if pausing, ignorable if running
-  const startSpot = resolveSafeWorldX(snapshot, 188);
+  const startSpot = resolveSafeWorldX(snapshot, 205);
   if (startSpot) {
-    drawWorldSignBoard(
+    const rect = drawWorldSignBoard(
       ctx,
       viewWidth,
       (startSpot.x - camX) * scale,
@@ -179,12 +204,13 @@ export function drawAmbientStoryElements(
       scale,
       verticalOffsetPx
     );
+    if (rect) drawnSignBoxes.push(rect);
   }
 
   if (snapshot.hasCheckpoint && (story.checkpointSignCz || story.checkpointSignEn)) {
     const cpText = isEnglish ? (story.checkpointSignEn ?? '') : (story.checkpointSignCz ?? '');
     if (cpText) {
-      drawWorldSignBoard(
+      const rect = drawWorldSignBoard(
         ctx,
         viewWidth,
         (snapshot.checkpointX - 38 - camX) * scale,
@@ -194,6 +220,7 @@ export function drawAmbientStoryElements(
         scale,
         verticalOffsetPx
       );
+      if (rect) drawnSignBoxes.push(rect);
     }
   }
 
@@ -201,7 +228,7 @@ export function drawAmbientStoryElements(
     const bossSpot = resolveSafeWorldX(snapshot, snapshot.bossArenaTriggerX - 65);
     const bossText = isEnglish ? (story.bossSignEn ?? '') : (story.bossSignCz ?? '');
     if (bossSpot && bossText) {
-      drawWorldSignBoard(
+      const rect = drawWorldSignBoard(
         ctx,
         viewWidth,
         (bossSpot.x - camX) * scale,
@@ -211,13 +238,14 @@ export function drawAmbientStoryElements(
         scale,
         verticalOffsetPx
       );
+      if (rect) drawnSignBoxes.push(rect);
     }
   }
 
   // 2) Standing ambient NPC + proximity auto-fading speech bubble (no pause, no click)
   const npc = story.npc;
   if (!npc) return;
-  const preferredNpcX = Math.max(255, Math.min(snapshot.portalX - 240, snapshot.worldWidth * npc.xRatio));
+  const preferredNpcX = Math.max(330, Math.min(snapshot.portalX - 240, snapshot.worldWidth * npc.xRatio));
   const npcSpot = resolveSafeWorldX(snapshot, preferredNpcX);
   if (!npcSpot) return;
 
@@ -275,26 +303,44 @@ export function drawAmbientStoryElements(
     const bubbleLine = isEnglish ? npc.bubbleEn : npc.bubbleCz;
     const npcName = isEnglish ? npc.nameEn : npc.nameCz;
     const fullText = `${npcName}: ${bubbleLine}`;
-    const bFont = Math.round(Math.max(10.5, Math.min(13.5, 11.8 * s)));
+    const bFont = Math.round(Math.max(12, Math.min(15, 13.2 * s)));
     ctx.font = `700 ${bFont}px "Plus Jakarta Sans", system-ui, sans-serif`;
-    const bw = Math.min(viewWidth - 20, Math.max(120, ctx.measureText(fullText).width + 18));
-    const bh = bFont + 14;
-    const bx = Math.max(10, Math.min(viewWidth - bw - 10, sx - bw * 0.5));
-    const minTop = 48 - verticalOffsetPx;
-    const by = Math.max(minTop, sy - 42 * s - bh);
+    const bubble = computeNpcBubbleBox({
+      viewWidth,
+      npcScreenX: sx,
+      npcGroundY: sy,
+      textWidth: ctx.measureText(fullText).width,
+      fontSize: bFont,
+      scale: s,
+      verticalOffsetPx,
+      reservedBoxes: drawnSignBoxes,
+    });
 
     ctx.globalAlpha = fade;
-    ctx.fillStyle = 'rgba(11, 21, 34, 0.92)';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetY = 2;
+    ctx.fillStyle = 'rgba(10, 20, 34, 0.95)';
     ctx.strokeStyle = npc.accent;
-    ctx.lineWidth = 1.8;
-    roundRectPath(ctx, bx, by, bw, bh, 9);
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, bubble.left, bubble.top, bubble.width, bubble.height, 9);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.stroke();
+
+    // Pointer tail toward NPC head
+    ctx.beginPath();
+    ctx.moveTo(bubble.tailX - 6, bubble.top + bubble.height - 1);
+    ctx.lineTo(bubble.tailX, bubble.top + bubble.height + 7);
+    ctx.lineTo(bubble.tailX + 6, bubble.top + bubble.height - 1);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#F8FAFC';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(fullText, bx + bw * 0.5, by + bh * 0.5 + 0.5, bw - 14);
+    ctx.fillText(fullText, bubble.left + bubble.width * 0.5, bubble.top + bubble.height * 0.5 + 0.5, bubble.width - 16);
   }
   ctx.restore();
 }

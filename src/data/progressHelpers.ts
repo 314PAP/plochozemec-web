@@ -24,6 +24,14 @@ import {
 } from './AchievementEvaluator';
 import { sanitizeReadingSpeed } from '../game/engine/subtitleTiming';
 import { DEFAULT_UI_THEME, sanitizeUiTheme } from '../game/engine/uiThemes';
+import {
+  sanitizeTouchControlsMode,
+  sanitizeTouchOpacity,
+  sanitizeTouchScale,
+  TOUCH_CONTROLS_DEFAULT_MODE,
+  TOUCH_CONTROLS_DEFAULT_OPACITY,
+  TOUCH_CONTROLS_DEFAULT_SCALE,
+} from './touchControlsHelpers';
 
 export const PROGRESS_STORAGE_KEY = 'plochozemec_progress_v1';
 export const LEADERBOARD_STORAGE_KEY = 'plochozemec_leaderboard_v1';
@@ -63,6 +71,9 @@ export function createDefaultProgressSave(): GameProgressSave {
     uiTheme: DEFAULT_UI_THEME,
     storySeenIds: [],
     storyCollectibleIds: [],
+    touchControlsMode: TOUCH_CONTROLS_DEFAULT_MODE,
+    touchControlsScale: TOUCH_CONTROLS_DEFAULT_SCALE,
+    touchControlsOpacity: TOUCH_CONTROLS_DEFAULT_OPACITY,
   };
 }
 
@@ -176,6 +187,9 @@ export function sanitizeSave(raw: Partial<GameProgressSave> | null | undefined):
     storyCollectibleIds: Array.isArray(raw.storyCollectibleIds)
       ? Array.from(new Set(raw.storyCollectibleIds.filter((x): x is string => typeof x === 'string' && x.trim().length > 0))).slice(0, 40)
       : [],
+    touchControlsMode: sanitizeTouchControlsMode(raw.touchControlsMode),
+    touchControlsScale: sanitizeTouchScale(raw.touchControlsScale),
+    touchControlsOpacity: sanitizeTouchOpacity(raw.touchControlsOpacity),
   };
 }
 

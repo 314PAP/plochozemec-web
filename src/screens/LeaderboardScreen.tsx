@@ -84,7 +84,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
 
   return (
     <RetroArcadeBackdrop>
-      <div className="fluid-shell mx-auto" style={{ width: 'min(54rem, 100%)' }}>
+      <div className="fluid-shell mx-auto" style={{ width: 'min(62rem, 100%)' }}>
         <div className="fluid-stack my-auto">
           <div className="fluid-header">
             <div className="flex min-w-0 items-center" style={{ gap: 'var(--ui-gap-sm)' }}>
@@ -92,7 +92,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                 <ArrowLeft className="fluid-icon-sm" />
                 <span>{s.navBack}</span>
               </button>
-              <h1 className="truncate font-arcade text-[#FFE875]" style={{ fontSize: 'var(--ui-text-lg)' }}>
+              <h1 className="truncate pt-1 pb-0.5 font-arcade leading-normal text-[#FFE875]" style={{ fontSize: 'var(--ui-text-lg)' }}>
                 {s.leaderboardTitle}
               </h1>
             </div>
@@ -121,7 +121,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
           </div>
 
           <div className="fluid-panel">
-            <div className="flex shrink-0 items-center justify-between gap-2 font-body font-bold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>
+            <div className="flex shrink-0 items-center justify-between gap-2 font-body font-bold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
               <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
                 <Globe className="fluid-icon-sm text-[#5CEEFF]" />
                 {statusText ?? (tab === 'score'
@@ -133,21 +133,22 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
 
             {tab === 'score' ? (
               showingOnline ? (
-                <div className="flex flex-col" style={{ gap: 'var(--ui-gap-sm)' }}>
+                <div className="flex flex-1 flex-col justify-start" style={{ gap: 'var(--ui-gap-sm)' }}>
                   {onlineEntries.slice(start, start + PAGE_SIZE).map((entry, i) => {
                     const rank = start + i + 1;
                     const isYou = entry.id === mySlug;
+                    const rankBadge = rank === 1 ? 'bg-[#FFD600]/25 text-[#FFE875] border-[#FFD600]/75' : rank === 2 ? 'bg-[#CBD5E1]/20 text-[#F1F5F9] border-[#CBD5E1]/65' : rank === 3 ? 'bg-[#F59E0B]/20 text-[#FCD34D] border-[#F59E0B]/65' : 'bg-[#16263A] text-[#CBE8FF] border-[#35547A]';
                     return (
-                      <div key={entry.id} className={`flex items-center justify-between gap-2 rounded-xl border-2 px-2.5 ${isYou ? 'border-[#00E5FF] bg-[#00E5FF]/16' : 'border-[#35547A] bg-[#0D1B2A]/90'}`} style={{ minHeight: 'var(--ui-row-h)', paddingTop: '2px', paddingBottom: '2px' }}>
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span className="w-7 shrink-0 font-arcade text-[#FFE875] tabular-nums" style={{ fontSize: 'var(--ui-text-xs)' }}>#{rank}</span>
-                          <span className="shrink-0" style={{ fontSize: 'var(--ui-text-md)' }} aria-hidden="true">{entry.avatar}</span>
-                          <span className="truncate font-body font-extrabold text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
+                      <div key={entry.id} className={`flex items-center justify-between gap-2.5 rounded-xl border-2 px-3 ${isYou ? 'border-[#00E5FF] bg-[#00E5FF]/18' : 'border-[#35547A] bg-[#0D1B2A]/92'}`} style={{ minHeight: 'var(--ui-row-h)', paddingTop: '4px', paddingBottom: '4px' }}>
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className={`inline-flex w-9 shrink-0 items-center justify-center rounded-lg border font-body font-extrabold tabular-nums ${rankBadge}`} style={{ fontSize: 'var(--ui-text-sm)' }}>#{rank}</span>
+                          <span className="shrink-0" style={{ fontSize: 'var(--ui-text-lg)' }} aria-hidden="true">{entry.avatar}</span>
+                          <span className="truncate font-body font-extrabold text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-base)' }}>
                             {entry.name} {isYou && <span className="text-[#5CEEFF]">({s.leaderboardYouTag})</span>}
-                            <span className="ml-1.5 font-semibold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>{entry.level}/22</span>
+                            <span className="ml-2 font-bold text-[#CBE8FF]/90" style={{ fontSize: 'var(--ui-text-sm)' }}>{entry.level}/22</span>
                           </span>
                         </div>
-                        <span className="shrink-0 font-arcade text-[#7DFF9C] tabular-nums" style={{ fontSize: 'var(--ui-text-sm)' }}>
+                        <span className="shrink-0 font-body font-extrabold tracking-tight text-[#7DFF9C] tabular-nums" style={{ fontSize: 'var(--ui-text-md)' }}>
                           {entry.score.toLocaleString(isEnglish ? 'en-US' : 'cs-CZ')}
                         </span>
                       </div>
@@ -155,23 +156,23 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                   })}
                 </div>
               ) : localScores.length === 0 ? (
-                <div className="rounded-xl border border-[#35547A] bg-[#0D1B2A]/90 p-3 text-center font-body text-[#D8ECFF]" style={{ fontSize: 'var(--ui-text-base)' }}>
+                <div className="flex items-center justify-center rounded-xl border border-[#35547A] bg-[#0D1B2A]/90 px-4 py-8 text-center font-body text-[#D8ECFF]" style={{ fontSize: 'var(--ui-text-base)' }}>
                   {s.leaderboardEmpty}
                 </div>
               ) : (
-                <div className="flex flex-col" style={{ gap: 'var(--ui-gap-sm)' }}>
+                <div className="flex flex-1 flex-col justify-start" style={{ gap: 'var(--ui-gap-sm)' }}>
                   {localScores.slice(start, start + PAGE_SIZE).map((entry, i) => {
                     const rank = start + i + 1;
                     const isYou = entry.userId === currentUid;
                     return (
-                      <div key={`${entry.userId}_${rank}`} className={`flex items-center justify-between gap-2 rounded-xl border-2 px-2.5 ${isYou ? 'border-[#00E5FF] bg-[#00E5FF]/16' : 'border-[#35547A] bg-[#0D1B2A]/90'}`} style={{ minHeight: 'var(--ui-row-h)' }}>
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span className="w-7 shrink-0 font-arcade text-[#FFE875] tabular-nums" style={{ fontSize: 'var(--ui-text-xs)' }}>#{rank}</span>
-                          <span className="truncate font-body font-extrabold text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
-                            {entry.displayName} <span className="font-semibold text-[#CBE8FF]" style={{ fontSize: 'var(--ui-text-xs)' }}>{entry.levelsCleared}/22</span>
+                      <div key={`${entry.userId}_${rank}`} className={`flex items-center justify-between gap-2.5 rounded-xl border-2 px-3 ${isYou ? 'border-[#00E5FF] bg-[#00E5FF]/18' : 'border-[#35547A] bg-[#0D1B2A]/92'}`} style={{ minHeight: 'var(--ui-row-h)' }}>
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className="w-8 shrink-0 font-body font-extrabold text-[#FFE875] tabular-nums" style={{ fontSize: 'var(--ui-text-sm)' }}>#{rank}</span>
+                          <span className="truncate font-body font-extrabold text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-base)' }}>
+                            {entry.displayName} <span className="ml-1.5 font-bold text-[#CBE8FF]/90" style={{ fontSize: 'var(--ui-text-sm)' }}>{entry.levelsCleared}/22</span>
                           </span>
                         </div>
-                        <span className="shrink-0 font-arcade text-[#7DFF9C] tabular-nums" style={{ fontSize: 'var(--ui-text-sm)' }}>
+                        <span className="shrink-0 font-body font-extrabold tracking-tight text-[#7DFF9C] tabular-nums" style={{ fontSize: 'var(--ui-text-md)' }}>
                           {entry.totalScore.toLocaleString(isEnglish ? 'en-US' : 'cs-CZ')}
                         </span>
                       </div>
@@ -180,20 +181,20 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                 </div>
               )
             ) : rushRecords.length === 0 ? (
-              <div className="rounded-xl border border-[#35547A] bg-[#0D1B2A]/90 p-3 text-center font-body text-[#D8ECFF]" style={{ fontSize: 'var(--ui-text-base)' }}>
+              <div className="flex items-center justify-center rounded-xl border border-[#35547A] bg-[#0D1B2A]/90 px-4 py-8 text-center font-body text-[#D8ECFF]" style={{ fontSize: 'var(--ui-text-base)' }}>
                 {s.leaderboardEmptyBossRush}
               </div>
             ) : (
-              <div className="flex flex-col" style={{ gap: 'var(--ui-gap-sm)' }}>
+              <div className="flex flex-1 flex-col justify-start" style={{ gap: 'var(--ui-gap-sm)' }}>
                 {rushRecords.slice(start, start + PAGE_SIZE).map((rec, i) => (
-                  <div key={`${rec.userId}_${rec.updatedAtMillis}_${i}`} className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#FF3D57]/55 bg-[#1B1220]/90 px-2.5" style={{ minHeight: 'var(--ui-row-h)' }}>
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="w-7 shrink-0 font-arcade text-[#FFB35C] tabular-nums" style={{ fontSize: 'var(--ui-text-xs)' }}>#{start + i + 1}</span>
-                      <span className="truncate font-body font-extrabold text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-sm)' }}>
+                  <div key={`${rec.userId}_${rec.updatedAtMillis}_${i}`} className="flex items-center justify-between gap-2.5 rounded-xl border-2 border-[#FF3D57]/55 bg-[#1B1220]/90 px-3" style={{ minHeight: 'var(--ui-row-h)' }}>
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="w-8 shrink-0 font-body font-extrabold text-[#FFB35C] tabular-nums" style={{ fontSize: 'var(--ui-text-sm)' }}>#{start + i + 1}</span>
+                      <span className="truncate font-body font-extrabold text-[#F4F8FF]" style={{ fontSize: 'var(--ui-text-base)' }}>
                         {rec.displayName} · {rec.bossesClearedCount}
                       </span>
                     </div>
-                    <span className="shrink-0 font-arcade text-[#5CEEFF] tabular-nums" style={{ fontSize: 'var(--ui-text-xs)' }}>
+                    <span className="shrink-0 font-body font-extrabold text-[#5CEEFF] tabular-nums" style={{ fontSize: 'var(--ui-text-md)' }}>
                       {formatTimeMillis(rec.bestTimeMillis)}
                     </span>
                   </div>
